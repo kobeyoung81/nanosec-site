@@ -1,5 +1,16 @@
 /* NanoSec 站点样式：在 Starlight 主题变量之上加一组官网/文档共用组件。 */
 
+:root:root {
+  /* 44px：手机/平板触控目标的最小边长（Starlight 的 :root 声明在后面，需更高优先级覆盖）。 */
+  --sl-menu-button-size: 2.75rem;
+}
+
+/* 手机侧栏菜单打开时锁住页面滚动；宽屏没有这条菜单。 */
+html[data-menu-open] body { overflow: hidden; }
+@media (min-width: 50rem) {
+  html[data-menu-open] body { overflow: auto; }
+}
+
 .ns-header {
   display: flex;
   align-items: center;
@@ -16,6 +27,7 @@
   color: var(--sl-color-white);
   text-decoration: none;
   white-space: nowrap;
+  min-height: 2.75rem;
 }
 .ns-brand img { display: block; }
 .ns-brand:hover { color: var(--sl-color-text-accent); }
@@ -26,11 +38,11 @@
   gap: 0.15rem;
   flex: 1 1 auto;
   min-width: 0;
-  overflow-x: auto;
-  scrollbar-width: none;
 }
-.ns-nav::-webkit-scrollbar { display: none; }
 .ns-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
   padding: 0.3rem 0.6rem;
   border-radius: 0.4rem;
   font-size: var(--sl-text-sm);
@@ -45,6 +57,11 @@
 }
 
 .ns-source {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
   margin-inline-start: auto;
   font-size: var(--sl-text-sm);
   color: var(--sl-color-gray-2);
@@ -53,9 +70,71 @@
 }
 .ns-source:hover { color: var(--sl-color-white); }
 
+/* 窄屏用原生 details 折叠菜单，避免顶部导航横滑（不再依赖横向滚动）。 */
+.ns-mobile-nav { display: none; }
 @media (max-width: 40rem) {
   .ns-header { gap: 0.6rem; }
+  .ns-nav,
   .ns-source { display: none; }
+  .ns-mobile-nav {
+    display: block;
+    margin-inline-start: auto;
+  }
+  .ns-mobile-nav > summary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    padding: 0 0.75rem;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 0.4rem;
+    font-size: var(--sl-text-sm);
+    color: var(--sl-color-gray-2);
+    cursor: pointer;
+    list-style: none;
+    white-space: nowrap;
+  }
+  .ns-mobile-nav > summary::-webkit-details-marker { display: none; }
+  .ns-mobile-nav > summary:hover { color: var(--sl-color-white); }
+  .ns-mobile-panel {
+    position: fixed;
+    top: var(--sl-nav-height);
+    inset-inline: 0;
+    z-index: var(--sl-z-index-menu);
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    padding: 0.5rem 1rem 1rem;
+    background: var(--sl-color-bg-nav);
+    border-bottom: 1px solid var(--sl-color-hairline-shade);
+    box-shadow: var(--sl-shadow-md);
+    max-height: calc(100vh - var(--sl-nav-height));
+    overflow-y: auto;
+  }
+  .ns-mobile-nav:not([open]) .ns-mobile-panel { display: none; }
+  .ns-mobile-panel a {
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0 0.5rem;
+    border-radius: 0.4rem;
+    font-size: var(--sl-text-base);
+    color: var(--sl-color-gray-2);
+    text-decoration: none;
+  }
+  .ns-mobile-panel a:hover { color: var(--sl-color-white); background: var(--sl-color-gray-6); }
+  .ns-mobile-panel a[aria-current='page'] {
+    color: var(--sl-color-white);
+    background: var(--sl-color-gray-5);
+  }
+}
+
+/* 侧栏链接也给足 44px 触控高度（文档侧栏目前只有一个条目）。 */
+#starlight__sidebar a {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
 }
 
 /* ---- 官网页面组件 ---- */
@@ -147,6 +226,7 @@
   margin: 1.25rem 0 2rem;
 }
 .ns-card {
+  min-width: 0;
   padding: 1rem 1.1rem;
   border: 1px solid var(--sl-color-gray-5);
   border-radius: 0.6rem;
@@ -156,7 +236,11 @@
 .ns-card h3 { margin: 0 0 0.4rem; font-size: var(--sl-text-h5); }
 .ns-card p { margin: 0 0 0.5rem; font-size: var(--sl-text-sm); color: var(--sl-color-gray-2); }
 .ns-card a { display: inline-block; font-size: var(--sl-text-sm); }
-.ns-card .ns-card-footnote { font-size: var(--sl-text-xs); color: var(--sl-color-gray-3); }
+.ns-card .ns-card-footnote {
+  font-size: var(--sl-text-xs);
+  color: var(--sl-color-gray-3);
+  overflow-wrap: anywhere;
+}
 
 .ns-section {
   margin-top: 2rem;

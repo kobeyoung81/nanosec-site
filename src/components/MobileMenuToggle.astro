@@ -1,0 +1,55 @@
+---
+import Icon from './Icon.astro';
+---
+
+<button
+  type="button"
+  class="sl-menu-button sl-flex md:sl-hidden print:hidden"
+  aria-controls="starlight__sidebar"
+  aria-expanded="false"
+>
+  <Icon name="bars" class="open-menu" />
+  <Icon name="close" class="close-menu" />
+  <span class="sr-only">{Astro.locals.t('menuButton.accessibleLabel')}</span>
+</button>
+
+<style>
+  @layer starlight.core {
+    button {
+      position: fixed;
+      top: calc((var(--sl-nav-height) - var(--sl-menu-button-size)) / 2);
+      inset-inline-end: var(--sl-nav-pad-x);
+      z-index: var(--sl-z-index-navbar);
+      border: 0;
+      border-radius: 50%;
+      width: var(--sl-menu-button-size);
+      height: var(--sl-menu-button-size);
+      padding: 0.5rem;
+      background-color: var(--sl-color-white);
+      color: var(--sl-color-black);
+      box-shadow: var(--sl-shadow-md);
+      cursor: pointer;
+    }
+
+    :global(html[data-menu-open]) .open-menu {
+      display: none;
+    }
+
+    .close-menu {
+      display: none;
+    }
+
+    :global(html[data-menu-open]) .close-menu {
+      display: block;
+    }
+
+    :global([data-theme='light']) button {
+      background-color: var(--sl-color-black);
+      color: var(--sl-color-white);
+    }
+
+    :global([data-theme='light']) button[aria-expanded='true'] {
+      background-color: var(--sl-color-gray-5);
+    }
+  }
+</style>

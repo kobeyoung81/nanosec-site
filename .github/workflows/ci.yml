@@ -16,5 +16,53 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci
-      - name: Build and check links
+      - name: Build and check links (includes legacy-browser artifact scan)
         run: npm run check
+
+  external-links:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - name: Build
+        run: npm run build
+      - name: Check external links
+        run: npm run check:external
+
+  smoke:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: chromium-103
+            browser: chromium-103
+          - name: latest
+            browser: latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - name: Build
+        run: npm run build
+      - name: Prepare browser
+        run: |
+          if [ "${{ matrix.browser }}" = "chromium-103" ]; then
+            curl -fsSL --retry 3 -o "$RUNNER_TEMP/chromium103.zip" \
+              https://storage.googleapis.com/chromium-browser-snapshots/Linux_x64/1002910/chrome-linux.zip
+            unzip -q "$RUNNER_TEMP/chromium103.zip" -d "$RUNNER_TEMP/chromium103"
+            echo "CHROME_BIN=$RUNNER_TEMP/chromium103/chrome-linux/chrome" >> "$GITHUB_ENV"
+          else
+            echo "CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)" >> "$GITHUB_ENV"
+          fi
+      - name: Smoke (1440 / 1024 / 768 / 390 / 360)
+        env:
+          SMOKE_LABEL: ${{ matrix.name }}
+        run: npm run smoke

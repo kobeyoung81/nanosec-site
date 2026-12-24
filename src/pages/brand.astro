@@ -31,48 +31,56 @@ const screenshots = [
     src: '/assets/shot-brand-console-light-en-2020x1263.png',
     alt: '英文工作台，浅色主题，演示数据',
     title: '英文工作台 · 浅色',
+    page: '工作台',
     file: 'shot-brand-console-light-en-2020x1263.png',
   },
   {
     src: '/assets/shot-brand-console-dark-en-2020x1263.png',
     alt: '英文工作台，深色主题，演示数据',
     title: '英文工作台 · 深色',
+    page: '工作台',
     file: 'shot-brand-console-dark-en-2020x1263.png',
   },
   {
     src: '/assets/shot-brand-admin-2020x1263.png',
     alt: '管理端总览，演示数据',
     title: '管理端总览',
+    page: '管理端总览',
     file: 'shot-brand-admin-2020x1263.png',
   },
   {
     src: '/assets/shot-brand-artifacts-2020x1263.png',
     alt: '作品库，演示数据',
     title: '作品库',
+    page: '作品库',
     file: 'shot-brand-artifacts-2020x1263.png',
   },
   {
     src: '/assets/diagram-deploy-architecture-en-1040x600.svg',
     alt: '部署架构示意（英文原件）',
     title: '部署架构示意（英文原件）',
+    page: '部署',
     file: 'diagram-deploy-architecture-en-1040x600.svg',
   },
   {
     src: '/assets/diagram-deploy-architecture-zh-1040x600.svg',
     alt: '部署架构示意（中文版）',
     title: '部署架构示意（中文版）',
+    page: '部署',
     file: 'diagram-deploy-architecture-zh-1040x600.svg',
   },
   {
     src: '/assets/shot-home-console-light-zh-2020x1263.png',
     alt: '中文工作台，浅色主题，演示数据',
     title: '中文工作台 · 浅色',
+    page: '工作台',
     file: 'shot-home-console-light-zh-2020x1263.png',
   },
   {
     src: '/assets/shot-home-console-dark-zh-2020x1263.png',
     alt: '中文工作台，深色主题，演示数据',
     title: '中文工作台 · 深色',
+    page: '工作台',
     file: 'shot-home-console-dark-zh-2020x1263.png',
   },
 ];
@@ -116,7 +124,9 @@ const screenshots = [
         <figure>
           <img src={item.src} alt={item.alt} loading="lazy" />
           <figcaption>
-            {item.title} · {item.file}
+            {item.title} · 来源页面：{item.page}
+            <br />
+            {item.file}
             <br />
             <a href={item.src} download>下载</a>
           </figcaption>
@@ -124,7 +134,8 @@ const screenshots = [
       ))}
     </div>
     <p class="ns-card-footnote">
-      出处：<a href={srcUrl('README.md', 28, 37)}>README.md:28-37</a>（<code>docs/assets/</code> 工作台截图）、
+      截图使用演示数据，出自主仓 <code>docs/assets/</code>；工作台 4 张截图界面内显示时间为 2026-11-21（管理端与作品库截图未显示可辨日期）。出处：
+      <a href={srcUrl('README.md', 28, 37)}>README.md:28-37</a>（<code>docs/assets/</code> 工作台截图）、
       <a href={srcUrl('README.md', 106, 112)}>README.md:106-112</a>（管理端与作品库截图）、
       <a href={srcUrl('README.md', 91, 91)}>README.md:91</a>（架构图）、
       <a href={srcUrl('docs/ARCHITECTURE.md', 732, 734)}>ARCHITECTURE.md:732-734</a>（配额）。
@@ -141,7 +152,7 @@ const screenshots = [
     <p class="ns-card-footnote">
       出处：<a href={srcUrl('README.md', 22, 22)}>README.md:22</a>、
       <a href={srcUrl('NOTICE', 10, 11)}>NOTICE:10-11</a>、
-      <a href={srcUrl('SECURITY.md', 16, 18)}>SECURITY.md:16-18</a>
+      <a href={srcUrl('SECURITY.md', 13, 16)}>SECURITY.md:13-16</a>
     </p>
   </section>
 

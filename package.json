@@ -8,6 +8,8 @@
     "build": "astro build",
     "preview": "astro preview",
     "check:links": "node scripts/check-links.mjs",
+    "check:external": "node scripts/check-external.mjs",
+    "smoke": "node scripts/smoke.mjs",
     "check": "astro build && node scripts/check-links.mjs"
   },
   "dependencies": {

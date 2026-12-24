@@ -228,6 +228,44 @@ if (sitemapFiles.length === 0) {
   ok(`sitemap 含 ${paths.size} 个地址：${[...paths].sort().join(' ')}`);
 }
 
+// --- 旧浏览器产物扫描：Chrome 103 看不懂的东西不能漏进 dist ---
+//   B-10 媒体查询范围语法（width>= / width<=，Chrome 104+）
+//   B-11 Popover API（popovertarget / :popover-open，Chrome 114+）
+//   B-12 :has()（Chrome 105+；CSS 选择器与 JS 里的 querySelectorAll）
+const distFiles = walk(DIST);
+const cssFiles = distFiles.filter((f) => f.endsWith('.css'));
+const jsFiles = distFiles.filter((f) => f.endsWith('.js'));
+for (const file of [...cssFiles, ...jsFiles]) {
+  const text = readFileSync(file, 'utf8');
+  const name = relative(DIST, file);
+  if (file.endsWith('.css')) {
+    for (const m of text.matchAll(/\b(?:width|height)\s*[<>]=?/g)) {
+      fail(`${name}: 还有媒体查询范围语法 ${m[0]}（Chrome 104+）`);
+    }
+    for (const m of text.matchAll(/:popover-open/g)) {
+      fail(`${name}: 还有 :popover-open（Chrome 114+）`);
+    }
+  }
+  const hasCount = (text.match(/:has\(/g) ?? []).length;
+  if (hasCount > 0) fail(`${name}: 还有 ${hasCount} 处 :has()（Chrome 105+）`);
+}
+for (const file of htmlFiles) {
+  const html = readFileSync(file, 'utf8');
+  const name = relative(DIST, file);
+  if (/popovertarget\s*=/i.test(html)) fail(`${name}: 还有 popovertarget（Popover API，Chrome 114+）`);
+  if (/<[a-z][^>]*\spopover(?:\s|=|>)/i.test(html)) fail(`${name}: 还有 popover 属性（Popover API）`);
+}
+const quickstartHtml = readFileSync(join(DIST, 'docs/quickstart/index.html'), 'utf8');
+if (!/<button[^>]*aria-controls="starlight__sidebar"/.test(quickstartHtml)) {
+  fail('文档页缺少不依赖 popover 的侧栏菜单按钮（应有 aria-controls="starlight__sidebar"）');
+}
+if (!quickstartHtml.includes('id="starlight__sidebar"')) {
+  fail('文档页缺少侧栏面板 #starlight__sidebar');
+}
+ok(
+  `旧浏览器产物扫描：${cssFiles.length} 份 CSS 无媒体范围语法，CSS/JS 无 :has()，HTML 无 popover / popovertarget`,
+);
+
 // --- 资源文件存在性：public/assets 全部进 dist ---
 const assetFiles = readdirSync(join(DIST, 'assets'));
 for (const f of assetFiles) {

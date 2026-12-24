@@ -35,7 +35,7 @@ import { srcUrl } from '../../lib/sources';
       <tbody>
         <tr>
           <td>隔离</td>
-          <td>一人一容器，可销毁重建 <a href={srcUrl('README.md', 47, 49)}>（README.md:47-49）</a></td>
+          <td>一人一容器，可销毁重建 <a href={srcUrl('README.md', 47, 49)}>（README.md:47-49）</a> <a href={srcUrl('docs/ARCHITECTURE.md', 741, 745)}>（ARCHITECTURE.md:741-745）</a></td>
           <td>待锁定</td>
         </tr>
         <tr>
@@ -55,17 +55,17 @@ import { srcUrl } from '../../lib/sources';
         </tr>
         <tr>
           <td>审计</td>
-          <td><code>admin_audit_log</code> 与容器内逐会话 JSONL <a href={srcUrl('docs/ARCHITECTURE.md', 797, 799)}>（ARCHITECTURE.md:797-799）</a></td>
+          <td><code>admin_audit_log</code> 与容器内逐会话 JSONL <a href={srcUrl('docs/ARCHITECTURE.md', 797, 799)}>（ARCHITECTURE.md:797-799）</a> <a href={srcUrl('docs/ARCHITECTURE.md', 649, 650)}>（ARCHITECTURE.md:649-650）</a></td>
           <td>待锁定</td>
         </tr>
         <tr>
           <td>配额</td>
-          <td>容器按层级 512 MB / 1 CPU 起；存储去重后计 <a href={srcUrl('docs/ARCHITECTURE.md', 732, 734)}>（ARCHITECTURE.md:732-734）</a></td>
+          <td>容器按层级 512 MB / 1 CPU 起 <a href={srcUrl('docs/ARCHITECTURE.md', 732, 734)}>（ARCHITECTURE.md:732-734）</a>；存储去重后计 <a href={srcUrl('docs/ARCHITECTURE.md', 812, 814)}>（ARCHITECTURE.md:812-814）</a></td>
           <td>待锁定</td>
         </tr>
         <tr>
           <td>技术栈</td>
-          <td>Go 单仓，一个 MongoDB <a href={srcUrl('README.md', 57, 59)}>（README.md:57-59）</a></td>
+          <td>Go 单仓 <a href={srcUrl('README.md', 9, 10)}>（README.md:9-10）</a>、<a href={srcUrl('README.md', 173, 173)}>（README.md:173）</a>，一个 MongoDB <a href={srcUrl('README.md', 57, 59)}>（README.md:57-59）</a></td>
           <td>待锁定</td>
         </tr>
         <tr>
@@ -86,12 +86,16 @@ import { srcUrl } from '../../lib/sources';
     <h2>事实出处（主仓 9dffdce）</h2>
     <ul>
       <li><a href={srcUrl('README.md', 44, 49)}>README.md:44-49</a> 渠道与一人一容器</li>
+      <li><a href={srcUrl('README.md', 9, 10)}>README.md:9-10</a>、<a href={srcUrl('README.md', 173, 173)}>README.md:173</a> Go 单仓</li>
       <li><a href={srcUrl('README.md', 57, 59)}>README.md:57-59</a> 一个 MongoDB，每模块一个前缀</li>
       <li><a href={srcUrl('README.md', 22, 22)}>README.md:22</a> AGPL-3.0</li>
       <li><a href={srcUrl('docs/DEPLOYMENT.md', 22, 27)}>DEPLOYMENT.md:22-27</a> 三种部署形态</li>
       <li><a href={srcUrl('docs/MANAGEMENT_PORTAL_DESIGN.md', 693, 705)}>MANAGEMENT_PORTAL_DESIGN.md:693-705</a> 五角色</li>
-      <li><a href={srcUrl('docs/ARCHITECTURE.md', 732, 734)}>ARCHITECTURE.md:732-734</a> 配额</li>
+      <li><a href={srcUrl('docs/ARCHITECTURE.md', 649, 650)}>ARCHITECTURE.md:649-650</a> 容器内逐会话 JSONL</li>
+      <li><a href={srcUrl('docs/ARCHITECTURE.md', 732, 734)}>ARCHITECTURE.md:732-734</a> 配额档位</li>
+      <li><a href={srcUrl('docs/ARCHITECTURE.md', 741, 745)}>ARCHITECTURE.md:741-745</a> 容器生命周期</li>
       <li><a href={srcUrl('docs/ARCHITECTURE.md', 797, 799)}>ARCHITECTURE.md:797-799</a> 审计</li>
+      <li><a href={srcUrl('docs/ARCHITECTURE.md', 812, 814)}>ARCHITECTURE.md:812-814</a> 存储去重后计</li>
       <li>对手列：无（未锁定，不写）；同名仓库链接见页首（2026-12-24 GitHub 检索）。</li>
     </ul>
   </footer>

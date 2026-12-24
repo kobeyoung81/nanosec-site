@@ -1,0 +1,26 @@
+---
+// Starlight 的 Head 覆写：保留 Starlight 生成的全部 head 项，补上社交分享图（OG 卡片）。
+// 静态资源 public/assets/card-home-og-1200x630.png 已在仓库里，之前没有页面引用它。
+const { head } = Astro.locals.starlightRoute;
+
+const OG_IMAGE = 'https://nanosec.dev/assets/card-home-og-1200x630.png';
+const OG_IMAGE_ALT = 'NanoSec——自托管的多用户 AI 员工平台';
+
+const extra = [];
+if (!head.some((entry) => entry.attrs?.property === 'og:image')) {
+  extra.push(
+    { tag: 'meta', attrs: { property: 'og:image', content: OG_IMAGE } },
+    { tag: 'meta', attrs: { property: 'og:image:width', content: '1200' } },
+    { tag: 'meta', attrs: { property: 'og:image:height', content: '630' } },
+    { tag: 'meta', attrs: { property: 'og:image:alt', content: OG_IMAGE_ALT } },
+    { tag: 'meta', attrs: { name: 'twitter:image', content: OG_IMAGE } },
+    { tag: 'meta', attrs: { name: 'twitter:image:alt', content: OG_IMAGE_ALT } },
+  );
+}
+---
+
+{
+  [...head, ...extra].map(({ tag: Tag, attrs, content }) => (
+    <Tag {...attrs} set:html={content} />
+  ))
+}

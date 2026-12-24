@@ -10,6 +10,7 @@ const items = [
 ];
 const isActive = (href: string) =>
   href === '/' ? path === '/' : path === href.replace(/\/$/, '');
+const repo = 'https://github.com/kobeyoung81/nanosec';
 ---
 
 <div class="ns-header">
@@ -22,5 +23,14 @@ const isActive = (href: string) =>
       <a href={it.href} aria-current={isActive(it.href) ? 'page' : undefined}>{it.label}</a>
     ))}
   </nav>
-  <a class="ns-source" href="https://github.com/kobeyoung81/nanosec" rel="noopener">源码</a>
+  <a class="ns-source" href={repo} rel="noopener">源码</a>
+  <details class="ns-mobile-nav">
+    <summary aria-label="站点导航与菜单">菜单</summary>
+    <nav class="ns-mobile-panel" aria-label="站点导航">
+      {items.map((it) => (
+        <a href={it.href} aria-current={isActive(it.href) ? 'page' : undefined}>{it.label}</a>
+      ))}
+      <a href={repo} rel="noopener">源码</a>
+    </nav>
+  </details>
 </div>
