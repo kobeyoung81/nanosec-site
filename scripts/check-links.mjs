@@ -316,8 +316,17 @@ for (const name of heroSources) {
     fail(`首屏图 assets/${name} 体积 ${statSync(full).size} B > 200000 B`);
   }
 }
-if (!/srcset="[^"]*shot-home-console-light-zh-640x400\.webp 640w[^"]*1280w[^"]*2020w/.test(homeHtml)) {
-  fail('首页首屏图缺少 640/1280/2020 srcset');
+const heroFigures = homeHtml.match(/<figure class="ns-hero-shot"[\s\S]*?<\/figure>/g) ?? [];
+if (heroFigures.length < 2) fail('首页缺少中英两份首屏图');
+for (const fig of heroFigures) {
+  if (!/srcset="[^"]*shot-home-console-light-zh-640x400\.webp 640w[^"]*1280w[^"]*2020w/.test(fig)) {
+    fail('首页首屏图缺少 640/1280/2020 srcset');
+  }
+}
+for (const img of homeHtml.match(/<img\b[^>]*>/g) ?? []) {
+  if (/-1280x800\.webp/.test(img) && !/\bsrcset="/.test(img)) {
+    fail(`首页图片缺少 srcset：${img.slice(0, 90)}`);
+  }
 }
 if ((homeHtml.match(/class="ns-tab-panel ns-act"/g) ?? []).length < 6) {
   fail('首页缺少三幕 tab（中英各 3 个 details 面板）');
