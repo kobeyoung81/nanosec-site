@@ -8,17 +8,23 @@ import { srcUrl } from '../../lib/sources';
     title: 'NanoSec 与 OpenBot：差在哪，怎么选',
     description:
       '按八个维度对照 NanoSec 与 OpenBot。对照对象尚未锁定（O1）：本页只列 NanoSec 一侧的事实与出处，右列留空，不写对手优劣。',
+    head: [{ tag: 'meta', attrs: { name: 'robots', content: 'noindex' } }],
   }}
   hasSidebar={false}
 >
   <p class="ns-notice">
     <strong>状态：待锁定对照项目（O1）。</strong>
-    2026-12-24 检索到 5 个以上同名 OpenBot 仓库（regnull、openbot-build、Mangaba-ai、principal-ai、Leka74），尚未锁定要对照的那一个。
-    锁定之前，本页只列 NanoSec 一侧的事实，右列留空，不写对手优劣；<strong>本页不应上线</strong>。
+    2026-12-24 在 GitHub 检索到至少 5 个名为 <code>openbot</code> 的仓库（
+    <a href="https://github.com/regnull/openbot" rel="noopener">regnull/openbot</a>、
+    <a href="https://github.com/openbot-build/openbot" rel="noopener">openbot-build/openbot</a>、
+    <a href="https://github.com/Mangaba-ai/openbot" rel="noopener">Mangaba-ai/openbot</a>、
+    <a href="https://github.com/principal-ai/openbot" rel="noopener">principal-ai/openbot</a>、
+    <a href="https://github.com/Leka74/openbot" rel="noopener">Leka74/openbot</a>），尚未锁定要对照的那一个。
+    锁定之前，本页只列 NanoSec 一侧的事实，右列留空，不写对手优劣；<strong>本页不应上线</strong>（已从 sitemap 移除，并标 noindex）。
   </p>
 
   <p class="ns-lede">
-    两个项目都回答「自托管跑 AI 员工」。把硬性条件逐行对照，两边给不出的那一格就是答案。
+    把硬性条件按这八个维度逐行对照，两边给不出的那一格就是答案。右列的对照对象锁定（仓库 + 提交 + 核查日）后再逐格补出处。
   </p>
 
   <div class="ns-table-wide">
@@ -86,7 +92,7 @@ import { srcUrl } from '../../lib/sources';
       <li><a href={srcUrl('docs/MANAGEMENT_PORTAL_DESIGN.md', 693, 705)}>MANAGEMENT_PORTAL_DESIGN.md:693-705</a> 五角色</li>
       <li><a href={srcUrl('docs/ARCHITECTURE.md', 732, 734)}>ARCHITECTURE.md:732-734</a> 配额</li>
       <li><a href={srcUrl('docs/ARCHITECTURE.md', 797, 799)}>ARCHITECTURE.md:797-799</a> 审计</li>
-      <li>对手列：无（未锁定，不写）。同名仓库检索：2026-12-24 Web 检索。</li>
+      <li>对手列：无（未锁定，不写）；同名仓库链接见页首（2026-12-24 GitHub 检索）。</li>
     </ul>
   </footer>
 </StarlightPage>

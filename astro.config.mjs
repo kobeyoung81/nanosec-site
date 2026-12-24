@@ -33,6 +33,7 @@ export default defineConfig({
       },
       customCss: ['./src/styles/site.css'],
     }),
-    sitemap(),
+    // O1 未锁定：对照页在锁定前不进 sitemap（页面本身带 noindex）。
+    sitemap({ filter: (page) => !page.includes('/compare/openbot/') }),
   ],
 });

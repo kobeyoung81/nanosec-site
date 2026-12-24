@@ -29,7 +29,7 @@ npm run preview    # 预览 dist/
 | `public/assets/` | 图片与标识（命名：用途-页面-描述-尺寸） |
 | `scripts/check-links.mjs` | 死链与静态自检 |
 
-站点基于 Astro + Starlight，静态输出。事实基线是主仓 `nanosec` 的 `9dffdce`（v0.5.0-rc13，2026-12-22）；每条宣称旁的链接指向主仓该提交上的文件与行号。
+站点基于 Astro + Starlight，静态输出。事实基线是主仓 `nanosec` 的 `9dffdce`（v0.5.0-rc13，2026-12-22）；每条宣称旁的链接指向主仓该提交上的文件与行号。sitemap 排除 `/404/` 与 `/compare/openbot/`（O1 未锁定前该页标 noindex，不进 sitemap）。
 
 ## 部署
 

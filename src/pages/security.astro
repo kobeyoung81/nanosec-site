@@ -59,14 +59,20 @@ import { srcUrl } from '../lib/sources';
     <ul>
       <li>令牌用 RS256；密钥对在首次启动时生成并存进平台配置，各副本用同一把钥，使用方通过 JWKS 校验。</li>
       <li>每个模块的 <code>/internal/*</code> 都要共享令牌 <code>NANOSEC_BUS_INTERNAL_TOKEN</code>（常数时间比较）；未配置令牌时受保护路由拒绝而不是放行。</li>
-      <li>匿名面只有健康检查、登录/注册、JWKS 与听写 WebSocket（<code>/ws/voice</code>，用一次性 id 认证）；其余都要内部令牌或用户令牌。</li>
+      <li>
+        匿名面：登录/注册、JWKS 校验、听写 WebSocket（<code>/ws/voice</code>，用一次性 id 认证）、除 bus 外的健康检查（bus 没有匿名 <code>/healthz</code>），以及每个模块的 <code>GET /metrics</code>（门户 <code>14403</code> 由 nginx 显式放行）；其余都要内部令牌或用户令牌。
+      </li>
       <li>总线的 REST 面把按 IP 限流放在中间件链的外层。</li>
     </ul>
     <p class="ns-card-footnote">
       出处：<a href={srcUrl('docs/ARCHITECTURE.md', 759, 762)}>ARCHITECTURE.md:759-762</a>、
       <a href={srcUrl('docs/ARCHITECTURE.md', 1069, 1072)}>ARCHITECTURE.md:1069-1072</a>、
       <a href={srcUrl('docs/ARCHITECTURE.md', 432, 433)}>ARCHITECTURE.md:432-433</a>、
-      <a href={srcUrl('docs/ARCHITECTURE.md', 1073, 1076)}>ARCHITECTURE.md:1073-1076</a>
+      <a href={srcUrl('docs/ARCHITECTURE.md', 1073, 1076)}>ARCHITECTURE.md:1073-1076</a>、
+      <a href={srcUrl('docs/ARCHITECTURE.md', 212, 212)}>ARCHITECTURE.md:212</a>（匿名 /metrics）、
+      <a href={srcUrl('docs/DEPLOYMENT.md', 168, 173)}>DEPLOYMENT.md:168-173</a>（bus 无匿名 /healthz；各模块 /metrics）、
+      <a href={srcUrl('nanoportal/deploy/nginx.conf', 31, 35)}>nanoportal/deploy/nginx.conf:31-35</a>、
+      <a href={srcUrl('nanoportal/server/internal/api/server.go', 223, 223)}>nanoportal/server/internal/api/server.go:223</a>
     </p>
   </section>
 
@@ -155,6 +161,10 @@ import { srcUrl } from '../lib/sources';
       <li><a href={srcUrl('docs/ARCHITECTURE.md', 738, 740)}>ARCHITECTURE.md:738-740</a> 容器环境</li>
       <li><a href={srcUrl('docs/ARCHITECTURE.md', 797, 799)}>ARCHITECTURE.md:797-799</a> 审计日志</li>
       <li><a href={srcUrl('docs/ARCHITECTURE.md', 1069, 1076)}>ARCHITECTURE.md:1069-1076</a> 内部令牌与匿名面</li>
+      <li><a href={srcUrl('docs/ARCHITECTURE.md', 212, 212)}>ARCHITECTURE.md:212</a> 每模块匿名 GET /metrics</li>
+      <li><a href={srcUrl('docs/DEPLOYMENT.md', 168, 173)}>DEPLOYMENT.md:168-173</a> bus 无匿名 /healthz；各模块 /metrics</li>
+      <li><a href={srcUrl('nanoportal/deploy/nginx.conf', 31, 35)}>nanoportal/deploy/nginx.conf:31-35</a> 门户 /metrics 放行</li>
+      <li><a href={srcUrl('nanoportal/server/internal/api/server.go', 223, 223)}>nanoportal/server/internal/api/server.go:223</a> 门户 /metrics 路由</li>
       <li><a href={srcUrl('docs/ARCHITECTURE.md', 1081, 1082)}>ARCHITECTURE.md:1081-1082</a> Docker socket</li>
       <li><a href={srcUrl('docs/MANAGEMENT_PORTAL_DESIGN.md', 693, 714)}>MANAGEMENT_PORTAL_DESIGN.md:693-714</a> 五角色</li>
       <li><a href={srcUrl('docs/DEPLOYMENT.md', 31, 46)}>DEPLOYMENT.md:31-46</a> 模块前缀</li>

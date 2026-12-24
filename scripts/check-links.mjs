@@ -30,7 +30,8 @@ const EXPECTED = [
   '/brand/',
   '/404/',
 ];
-const EXPECTED_IN_SITEMAP = EXPECTED.filter((p) => p !== '/404/');
+// /404/ 不进 sitemap；/compare/openbot/ 在 O1 锁定前也不进（页面带 noindex）。
+const EXPECTED_IN_SITEMAP = EXPECTED.filter((p) => p !== '/404/' && p !== '/compare/openbot/');
 
 const BANNED = ['最', '第一', '免费', '一键', '颠覆', '赋能', '本地优先', '数据不出你的电脑'];
 // 不该出现在公开页面里的内容：主目录绝对路径、内部回环端口、内部开发域名、硬编码凭证。
@@ -173,6 +174,13 @@ for (const file of htmlFiles) {
       if (!mainHtml.includes(must)) fail(`${name}: 404 页正文缺少出口链接 ${must}`);
     }
     if (/type="search"/i.test(html) || /pagefind/i.test(html)) fail(`${name}: 404 页不应有搜索框`);
+  }
+
+  if (pageUrl === '/compare/openbot/') {
+    // O1 锁定前不上线：页面标 noindex，且不进 sitemap（由下面的 sitemap 检查保证）。
+    if (!/<meta\s+name="robots"\s+content="noindex"/i.test(html)) {
+      fail(`${name}: O1 未锁定，页面应带 robots noindex`);
+    }
   }
 
   // --- 可见文本：禁用词 ---

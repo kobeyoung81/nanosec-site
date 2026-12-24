@@ -54,7 +54,10 @@ import { REPO, COMMIT_SHORT, srcUrl } from '../lib/sources';
         <p>
           每个账号的智能体在独立容器里运行，带自己的文件系统、配额与工具，可重启、销毁、重建；容器跑在 Docker、Swarm 或 Kubernetes 上。
         </p>
-        <a class="ns-card-footnote" href={srcUrl('README.md', 47, 49)}>README.md:47-49</a>
+        <span class="ns-card-footnote">
+          <a href={srcUrl('docs/ARCHITECTURE.md', 741, 745)}>ARCHITECTURE.md:741-745</a> ·
+          <a href={srcUrl('README.md', 47, 49)}>README.md:47-49</a>
+        </span>
       </article>
       <article class="ns-card">
         <h2>渠道原生</h2>
@@ -109,6 +112,7 @@ import { REPO, COMMIT_SHORT, srcUrl } from '../lib/sources';
         <a href={srcUrl('docs/MANAGEMENT_PORTAL_DESIGN.md', 693, 705)}>MANAGEMENT_PORTAL_DESIGN.md:693-705</a>
         五角色
       </li>
+      <li><a href={srcUrl('docs/ARCHITECTURE.md', 741, 745)}>ARCHITECTURE.md:741-745</a> 容器生命周期（重启、重建、销毁）</li>
       <li><a href={srcUrl('docs/ARCHITECTURE.md', 797, 797)}>ARCHITECTURE.md:797</a> 审计</li>
       <li><a href={srcUrl('docs/ARCHITECTURE.md', 733, 734)}>ARCHITECTURE.md:733-734</a> 配额</li>
     </ul>

@@ -61,7 +61,7 @@ import { srcUrl } from '../lib/sources';
     <h2>网络与端口</h2>
     <ul>
       <li>只有门户对外：<code>14403</code>。bus、auth、gateway、admin 的端口（<code>14400</code>、<code>14401</code>、<code>14402</code>、<code>14404</code>）只映射到 <code>127.0.0.1</code>。</li>
-      <li>Compose 与 Swarm 给每个服务设 <code>nofile</code> 65536；Kubernetes 没有这个字段，要在节点运行时设置（见 <code>deploy/k8s/README.md</code>）。</li>
+      <li>Compose 与 Swarm 给各常驻服务设 <code>nofile</code> 65536（一次性初始化容器没有）；Kubernetes 没有这个字段，要在节点运行时设置（见 <code>deploy/k8s/README.md</code>）。</li>
     </ul>
     <p class="ns-card-footnote">
       出处：<a href={srcUrl('docs/DEPLOYMENT.md', 175, 181)}>DEPLOYMENT.md:175-181</a>、
