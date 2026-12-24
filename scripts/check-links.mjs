@@ -275,10 +275,18 @@ for (const phrase of [
   '添加模型',
   '下发到内置类型',
   '首次对话',
+  '内置智能体',
+  '我的账户',
+  '新建智能体',
   '运行中',
+  '重启智能体',
+  '用户容器',
   'docker compose down',
 ]) {
   if (!quickstartText.includes(phrase)) fail(`quickstart 缺少必需内容「${phrase}」`);
+}
+for (const stale of ['My Agent', '用户与智能体', '「账户」页']) {
+  if (quickstartText.includes(stale)) fail(`quickstart 还写着过时或界面不存在的内容「${stale}」`);
 }
 ok(
   `旧浏览器产物扫描：${cssFiles.length} 份 CSS 无媒体范围语法，CSS/JS 无 :has()，HTML 无 popover / popovertarget`,
