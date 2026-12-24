@@ -144,6 +144,12 @@ for (const file of htmlFiles) {
   const refs = new Set();
   for (const m of html.matchAll(/<a\b[^>]*\bhref="([^"]*)"/gi)) refs.add(m[1]);
   for (const m of html.matchAll(/<img\b[^>]*\bsrc="([^"]*)"/gi)) refs.add(m[1]);
+  for (const m of html.matchAll(/<img\b[^>]*\bsrcset="([^"]*)"/gi)) {
+    for (const part of m[1].split(',')) {
+      const url = part.trim().split(/\s+/)[0];
+      if (url) refs.add(url);
+    }
+  }
   for (const m of html.matchAll(/<script\b[^>]*\bsrc="([^"]*)"/gi)) refs.add(m[1]);
   for (const m of html.matchAll(/<link\b[^>]*\bhref="([^"]*)"/gi)) {
     if (!/\brel="(canonical|alternate|sitemap|icon)"/i.test(m[0])) refs.add(m[1]);
@@ -203,13 +209,124 @@ for (const file of htmlFiles) {
 
 ok(`检查了 ${htmlFiles.length} 个页面、${linkCount} 条站内引用，全部落到 dist 文件`);
 
-// --- 首页关 JS 可读：正文必须在静态 HTML 里，而不是靠脚本注入 ---
+// --- 首页：独立落地页 + 中英双语 + P1 验收条款 ---
 const homeHtml = readFileSync(join(DIST, 'index.html'), 'utf8');
 const homeText = visibleText(homeHtml);
-for (const phrase of ['一位员工一个容器', '渠道原生', '可审计', '开始安装', 'v0.5.0-rc13']) {
+if (/class="page sl-flex"|data-has-sidebar|starlight/i.test(homeHtml)) {
+  fail('首页仍在 Starlight 文档壳里（应独立落地页，不再套 StarlightPage）');
+}
+for (const id of [
+  'product',
+  'orchestration',
+  'how',
+  'capabilities',
+  'screens',
+  'channels',
+  'deploy',
+  'compare',
+  'security',
+  'faq',
+  'evidence',
+]) {
+  if (!new RegExp(`<section[^>]*\\bid="${id}"`).test(homeHtml)) {
+    fail(`首页缺少落地页分屏 #${id}`);
+  }
+}
+for (const nav of [
+  'href="#product"',
+  'href="#orchestration"',
+  'href="#channels"',
+  'href="#deploy"',
+  'href="#compare"',
+  'href="#faq"',
+  'href="/docs/quickstart/"',
+  'href="/changelog/"',
+  'https://github.com/kobeyoung81/nanosec',
+]) {
+  if (!homeHtml.includes(nav)) fail(`首页顶栏缺少入口 ${nav}`);
+}
+if (!homeHtml.includes('href="/brand/"')) fail('首页页脚缺少品牌页入口 /brand/');
+for (const phrase of [
+  '把 AI 团队，装进你自己的机房。',
+  '看它怎么干活',
+  '照着装起来',
+  '编排总览',
+  '派活',
+  '编排',
+  '落地',
+  '三条能力',
+  '渠道原生',
+  '可审计',
+  '真实界面',
+  '六条渠道',
+  '三条核心命令',
+  'FAQ',
+  '事实出处',
+  'v0.5.0-rc13',
+  'AGPL-3.0',
+]) {
   if (!homeText.includes(phrase)) fail(`首页静态 HTML 里找不到正文短语「${phrase}」`);
 }
-ok('首页正文短语在静态 HTML 里（关 JS 可读）');
+for (const phrase of [
+  'Put an AI team inside your own machine room.',
+  'Orchestration at a glance',
+  'See it at work',
+  'Three capabilities',
+  'Six channels',
+  'Fact sources',
+]) {
+  if (!homeText.includes(phrase)) fail(`首页英文版里找不到短语「${phrase}」`);
+}
+const zhBlocks = (homeHtml.match(/data-lang-block="zh"/g) ?? []).length;
+const enBlocks = (homeHtml.match(/data-lang-block="en"/g) ?? []).length;
+if (zhBlocks === 0 || zhBlocks !== enBlocks) {
+  fail(`首页中英结构不一致：zh block=${zhBlocks}，en block=${enBlocks}`);
+}
+if (!homeHtml.includes('data-set-lang="zh"') || !homeHtml.includes('data-set-lang="en"')) {
+  fail('首页缺少可点的语言切换按钮');
+}
+for (const stale of ['41/41', '十分钟']) {
+  if (homeText.includes(stale)) fail(`首页含无出处的数字/说法「${stale}」`);
+}
+if (!homeText.includes('十个服务')) fail('首页缺少「十个服务」口径');
+for (const service of [
+  'nanoadmin',
+  'nanoagent',
+  'nanoartifacts',
+  'nanoauth',
+  'nanobus',
+  'nanobusiness',
+  'nanogateway',
+  'nanoportal',
+  'nanoprovisioner',
+  'nanoworkspace',
+]) {
+  if (!homeText.includes(service)) fail(`首页「十个服务」清单缺少 ${service}`);
+}
+// 首屏图 ≤200 KB，且有缩小版 / srcset。
+const heroSources = [
+  'shot-home-console-light-zh-640x400.webp',
+  'shot-home-console-light-zh-1280x800.webp',
+  'shot-home-console-light-zh-2020x1263.webp',
+];
+for (const name of heroSources) {
+  const full = join(DIST, 'assets', name);
+  if (!existsSync(full)) fail(`首屏图缩小版缺失 assets/${name}`);
+  else if (statSync(full).size > 200000) {
+    fail(`首屏图 assets/${name} 体积 ${statSync(full).size} B > 200000 B`);
+  }
+}
+if (!/srcset="[^"]*shot-home-console-light-zh-640x400\.webp 640w[^"]*1280w[^"]*2020w/.test(homeHtml)) {
+  fail('首页首屏图缺少 640/1280/2020 srcset');
+}
+if ((homeHtml.match(/class="ns-tab-panel ns-act"/g) ?? []).length < 6) {
+  fail('首页缺少三幕 tab（中英各 3 个 details 面板）');
+}
+if ((homeHtml.match(/class="ns-faq"/g) ?? []).length < 10) {
+  fail('首页 FAQ details 少于 5 条（中英两份）');
+}
+if (!homeHtml.includes('class="ns-evidence"')) fail('首页缺少折叠的事实出处 details');
+ok('首页：独立落地页、中英同结构、11 个分屏、首屏图 ≤200 KB 且有 srcset');
 
 // --- sitemap ---
 const sitemapFiles = readdirSync(DIST).filter((f) => /^sitemap-\d+\.xml$/.test(f));
@@ -287,6 +404,13 @@ for (const phrase of [
 }
 for (const stale of ['My Agent', '用户与智能体', '「账户」页']) {
   if (quickstartText.includes(stale)) fail(`quickstart 还写着过时或界面不存在的内容「${stale}」`);
+}
+// B-45：出处区间不能含主仓过时断言 docs/DEPLOYMENT.md:168-170（bus 无匿名 /healthz）。
+if (quickstartHtml.includes('docs/DEPLOYMENT.md#L147-L208')) {
+  fail('quickstart 出处仍引用 docs/DEPLOYMENT.md:147-208（含 168-170 过时断言）');
+}
+if (!quickstartHtml.includes('docs/DEPLOYMENT.md#L139-L167') || !quickstartHtml.includes('docs/DEPLOYMENT.md#L172-L208')) {
+  fail('quickstart 出处应拆为 docs/DEPLOYMENT.md:139-167 与 172-208（避开 168-170）');
 }
 ok(
   `旧浏览器产物扫描：${cssFiles.length} 份 CSS 无媒体范围语法，CSS/JS 无 :has()，HTML 无 popover / popovertarget`,

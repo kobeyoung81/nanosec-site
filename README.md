@@ -20,7 +20,9 @@ npm run preview    # 预览 dist/
 
 | 路径 | 内容 |
 | --- | --- |
-| `src/pages/index.astro` | 首页 |
+| `src/pages/index.astro` | 首页（独立落地页，中英双语同页同结构，不套 Starlight 壳） |
+| `src/data/landing.ts` | 首页中英文案、分屏内容与出处链接 |
+| `src/styles/landing.css` | 首页独立样式（明暗配色、移动导航、tab 与表格滚动容器） |
 | `src/content/docs/docs/quickstart.mdx` | 快速开始（Starlight 文档） |
 | `src/pages/security.astro` | 安全 |
 | `src/pages/changelog.astro` | 版本记录（数据在 `src/data/releases.ts`） |
@@ -28,7 +30,7 @@ npm run preview    # 预览 dist/
 | `src/pages/compare/openbot.astro` | 与 OpenBot 对比（对照对象待锁定，见页首提示） |
 | `src/pages/brand.astro` | 品牌资源 |
 | `src/pages/404.astro` | 404 |
-| `public/assets/` | 图片与标识（命名：用途-页面-描述-尺寸） |
+| `public/assets/` | 图片与标识（命名：用途-页面-描述-尺寸）；截图另有 640/1280/2020 宽 WebP 缩小版供 `srcset` 使用，首屏图 ≤200 KB |
 | `scripts/check-links.mjs` | 死链与静态自检（含旧浏览器产物扫描） |
 | `scripts/check-external.mjs` | 外链可达性检查 |
 | `scripts/legacy-css.mjs` | 构建后降级 CSS：剔除 `:has()` 选择器 |
@@ -37,7 +39,7 @@ npm run preview    # 预览 dist/
 
 站点基于 Astro + Starlight，静态输出。事实基线是主仓 `nanosec` 的 `9dffdce`（v0.5.0-rc13，2026-12-22）；每条宣称旁的链接指向主仓该提交上的文件与行号。sitemap 排除 `/404/` 与 `/compare/openbot/`（O1 未锁定前该页标 noindex，不进 sitemap）。
 
-浏览器基线是 Chrome 103：`astro.config.mjs` 设 `vite.build.cssTarget = ['chrome103']` 让 Lightning CSS 降级媒体查询范围语法，构建完成后 `legacy-css.mjs` 剔掉 `:has()`；菜单不依赖 Popover API，窄屏顶部菜单用原生 `<details>`。`check-links.mjs` 会拦住范围语法、`:has(`、`popover`/`popovertarget` 回流到 dist。
+浏览器基线是 Chrome 103：`astro.config.mjs` 设 `vite.build.cssTarget = ['chrome103']` 让 Lightning CSS 降级媒体查询范围语法，构建完成后 `legacy-css.mjs` 剔掉 `:has()`；菜单不依赖 Popover API，窄屏顶部菜单用原生 `<details>`。首页的「派活三幕」与「真实界面」两组 tab 也用 `<details open>` 做关 JS 回退（`html.js` 存在时才显示 tablist 并由脚本切面板）；语言切换是同页中英两份 `data-lang-block`，不依赖服务端。`check-links.mjs` 会拦住范围语法、`:has(`、`popover`/`popovertarget` 回流到 dist，并断言首页分屏、中英结构、首屏图体积与 srcset。
 
 ## 部署
 

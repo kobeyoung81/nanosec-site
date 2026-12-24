@@ -105,7 +105,7 @@ docker compose down
 
 ## 出处
 
-- 命令、端口与环境变量：<a href={srcUrl('README.md', 63, 74)}>README.md:63-74</a>、<a href={srcUrl('README.md', 79, 86)}>README.md:79-86</a>、<a href={srcUrl('docs/DEPLOYMENT.md', 147, 208)}>docs/DEPLOYMENT.md:147-208</a> 与 <a href={srcUrl('.env.example')}>.env.example</a>。
+- 命令、端口与环境变量：<a href={srcUrl('README.md', 63, 74)}>README.md:63-74</a>、<a href={srcUrl('README.md', 79, 86)}>README.md:79-86</a>、<a href={srcUrl('docs/DEPLOYMENT.md', 139, 167)}>docs/DEPLOYMENT.md:139-167</a>、<a href={srcUrl('docs/DEPLOYMENT.md', 172, 208)}>docs/DEPLOYMENT.md:172-208</a> 与 <a href={srcUrl('.env.example')}>.env.example</a>。
 - 首个内置智能体与创建时机：<a href={srcUrl('nanoportal/server/internal/store/agentdefaults.go', 77, 125)}>agentdefaults.go:77-125</a>、<a href={srcUrl('nanoportal/server/internal/api/server.go', 242, 276)}>server.go:242-276</a>、<a href={srcUrl('nanoportal/server/internal/api/agents.go', 273, 286)}>agents.go:273-286</a>、<a href={srcUrl('nanoportal/server/internal/api/genesis_route_test.go', 35, 36)}>genesis_route_test.go:35-36</a>。
 - 容器请求触发：新建智能体 <a href={srcUrl('nanoportal/server/internal/api/agents.go', 254, 256)}>agents.go:254-256</a>；渠道首次身份解析 <a href={srcUrl('nanobus/internal/store/user.go', 121, 129)}>nanobus/internal/store/user.go:121-129</a>。模型绑定：<a href={srcUrl('docs/DEPLOYMENT.md', 227, 238)}>docs/DEPLOYMENT.md:227-238</a>。
 - 智能体容器由 nanoprovisioner 创建（不在 Compose 清单里）：<a href={srcUrl('nanoprovisioner/internal/runner/storage.go', 35, 44)}>nanoprovisioner/internal/runner/storage.go:35-44</a>、<a href={srcUrl('docker-compose.yml', 467, 480)}>docker-compose.yml:467-480</a>；数据卷保留与 MongoDB 在栈外：<a href={srcUrl('docs/DEPLOYMENT.md', 300, 302)}>docs/DEPLOYMENT.md:300-302</a>。

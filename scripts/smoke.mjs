@@ -240,8 +240,17 @@ const MEASURE = `(() => {
     '.ns-brand',
     '.ns-nav a',
     '.ns-source',
+    '.ns-lang-btn',
     '.ns-mobile-nav > summary',
     '.ns-mobile-panel a',
+    '.ns-btn',
+    '.ns-tab-btn',
+    '.ns-copy',
+    '.ns-inline-evidence > summary',
+    '.ns-details > summary',
+    '.ns-faq > summary',
+    '.ns-evidence > summary',
+    '.ns-footer-nav a',
     '.sl-menu-button',
     '#starlight__sidebar a',
     'starlight-theme-select select',
@@ -383,8 +392,8 @@ try {
     }
   }
 
-  // 窄屏顶部菜单（<details>）能打开，链接 ≥44px，打开时也不横向溢出
-  for (const { width, height } of [WIDTHS[3], WIDTHS[4]]) {
+  // 首页：窄屏 / 平板（360、390、768）顶部菜单用原生 <details> 打开，链接 ≥44px，打开时也不横向溢出
+  for (const { width, height } of [WIDTHS[3], WIDTHS[4], WIDTHS[2]]) {
     page.errors.length = 0;
     await goto(page, '/', width, height);
     const tag = `${LABEL} ${width}px 顶部菜单`;
@@ -393,46 +402,284 @@ try {
       `(() => {
         const details = document.querySelector('.ns-mobile-nav');
         if (!details) return { ok: false, why: 'no .ns-mobile-nav' };
-        details.open = true;
+        const summary = details.querySelector('summary');
+        const before = details.open;
+        summary.click();
+        const opened = details.open;
         const links = [...details.querySelectorAll('.ns-mobile-panel a')].map((a) => {
           const r = a.getBoundingClientRect();
           return { text: a.textContent.trim(), w: Math.round(r.width), h: Math.round(r.height) };
         });
+        const nav = document.querySelector('.ns-nav');
+        const navVisible = nav ? getComputedStyle(nav).display !== 'none' : false;
         return {
           ok: true,
+          before,
+          opened,
           links,
+          navVisible,
           overflow: document.documentElement.scrollWidth > window.innerWidth + 1,
         };
       })()`,
     );
     if (!result.ok) fail(`${tag}: ${result.why}`);
     else {
-      if (result.links.length < 7) fail(`${tag}: 链接数 ${result.links.length}，期望 7`);
+      if (result.before || !result.opened) fail(`${tag}: 菜单没有打开 ${JSON.stringify(result)}`);
+      if (result.links.length !== 9) fail(`${tag}: 链接数 ${result.links.length}，期望 9`);
       for (const link of result.links) {
         if (link.w < 44 || link.h < 44) fail(`${tag}: 菜单链接「${link.text}」${link.w}×${link.h} < 44`);
       }
+      if (result.navVisible) fail(`${tag}: 窄屏不应同时显示桌面导航`);
       if (result.overflow) fail(`${tag}: 打开菜单后横向溢出`);
     }
     if (page.errors.length > 0) fail(`${tag}: 未捕获错误 ${page.errors.join(' | ')}`);
   }
 
-  // 768 宽度（40rem<w<50rem）顶部仍用桌面导航，确认它可见且不横滑
-  await goto(page, '/', 768, 1024);
-  const nav768 = await evaluate(
-    page,
-    `(() => {
-      const nav = document.querySelector('.ns-nav');
-      const r = nav.getBoundingClientRect();
-      return {
-        navVisible: r.width > 0,
-        scrollable: nav.scrollWidth > nav.clientWidth + 1,
-        links: nav.querySelectorAll('a').length,
-        overflow: document.documentElement.scrollWidth > window.innerWidth + 1,
-      };
-    })()`,
-  );
-  if (!nav768.navVisible || nav768.links !== 6 || nav768.scrollable || nav768.overflow) {
-    fail(`${LABEL} 768px 顶部导航：${JSON.stringify(nav768)}`);
+  // 1024 / 1440：桌面导航可见，9 个入口不横滑
+  for (const { width, height } of [WIDTHS[1], WIDTHS[0]]) {
+    await goto(page, '/', width, height);
+    const tag = `${LABEL} ${width}px 顶部导航`;
+    const navWide = await evaluate(
+      page,
+      `(() => {
+        const nav = document.querySelector('.ns-nav');
+        const r = nav.getBoundingClientRect();
+        const mobile = document.querySelector('.ns-mobile-nav');
+        return {
+          navVisible: r.width > 0,
+          scrollable: nav.scrollWidth > nav.clientWidth + 1,
+          links: nav.querySelectorAll('a').length,
+          mobileVisible: mobile ? getComputedStyle(mobile).display !== 'none' : false,
+          overflow: document.documentElement.scrollWidth > window.innerWidth + 1,
+        };
+      })()`,
+    );
+    if (!navWide.navVisible || navWide.links !== 9 || navWide.scrollable || navWide.mobileVisible || navWide.overflow) {
+      fail(`${tag}：${JSON.stringify(navWide)}`);
+    }
+  }
+
+  // 首页：tab 可点击与键盘切换（三幕 + 真实界面两组）
+  for (const { width, height } of [WIDTHS[3], WIDTHS[0]]) {
+    page.errors.length = 0;
+    await goto(page, '/', width, height);
+    const tag = `${LABEL} ${width}px 首页 tab`;
+    const tabs = await evaluate(
+      page,
+      `(() => {
+        const visible = (el) => {
+          const r = el.getBoundingClientRect();
+          const cs = getComputedStyle(el);
+          return r.width > 0 && r.height > 0 && cs.display !== 'none' && cs.visibility !== 'hidden';
+        };
+        const groups = [...document.querySelectorAll('[data-lang-block="zh"] [data-tabs]')];
+        const out = [];
+        for (const group of groups) {
+          const tablist = group.querySelector('.ns-tablist');
+          const tabButtons = [...group.querySelectorAll('[role="tab"]')];
+          const panels = tabButtons.map((t) => document.getElementById(t.getAttribute('aria-controls')));
+          const initial = {
+            tablistVisible: tablist ? visible(tablist) : false,
+            tabs: tabButtons.length,
+            selected: tabButtons.findIndex((t) => t.getAttribute('aria-selected') === 'true'),
+            visiblePanels: panels.filter((p) => p && visible(p)).length,
+          };
+          tabButtons[1].click();
+          const afterClick = {
+            selected: tabButtons.findIndex((t) => t.getAttribute('aria-selected') === 'true'),
+            visiblePanels: panels.filter((p) => p && visible(p)).length,
+            secondVisible: panels[1] ? visible(panels[1]) : false,
+          };
+          tabButtons[1].focus();
+          tabButtons[1].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+          const afterKey = {
+            selected: tabButtons.findIndex((t) => t.getAttribute('aria-selected') === 'true'),
+            focused: document.activeElement === tabButtons[2],
+            thirdVisible: panels[2] ? visible(panels[2]) : false,
+          };
+          tabButtons[2].dispatchEvent(new KeyboardEvent('keydown', { key: 'Home', bubbles: true }));
+          const afterHome = {
+            selected: tabButtons.findIndex((t) => t.getAttribute('aria-selected') === 'true'),
+            firstVisible: panels[0] ? visible(panels[0]) : false,
+          };
+          out.push({ initial, afterClick, afterKey, afterHome });
+        }
+        return { groups: out.length, out };
+      })()`,
+    );
+    if (tabs.groups !== 2) fail(`${tag}: 可见 tab 组数 ${tabs.groups}，期望 2`);
+    for (const [gi, g] of tabs.out.entries()) {
+      if (!g.initial.tablistVisible || g.initial.tabs !== 3 || g.initial.selected !== 0 || g.initial.visiblePanels !== 1) {
+        fail(`${tag} 组${gi}: 初始 tab 状态 ${JSON.stringify(g.initial)}`);
+      }
+      if (g.afterClick.selected !== 1 || g.afterClick.visiblePanels !== 1 || !g.afterClick.secondVisible) {
+        fail(`${tag} 组${gi}: 点击第二个 tab 后 ${JSON.stringify(g.afterClick)}`);
+      }
+      if (g.afterKey.selected !== 2 || !g.afterKey.focused || !g.afterKey.thirdVisible) {
+        fail(`${tag} 组${gi}: 键盘 ArrowRight 后 ${JSON.stringify(g.afterKey)}`);
+      }
+      if (g.afterHome.selected !== 0 || !g.afterHome.firstVisible) {
+        fail(`${tag} 组${gi}: 键盘 Home 后 ${JSON.stringify(g.afterHome)}`);
+      }
+    }
+    if (page.errors.length > 0) fail(`${tag}: 未捕获错误 ${page.errors.join(' | ')}`);
+  }
+
+  // 首页：语言切换（同页同结构）与 ?lang=en
+  for (const { width, height } of [WIDTHS[3], WIDTHS[0]]) {
+    page.errors.length = 0;
+    await goto(page, '/', width, height);
+    const tag = `${LABEL} ${width}px 语言切换`;
+    const langState = await evaluate(
+      page,
+      `(() => {
+        const visible = (el) => {
+          const r = el.getBoundingClientRect();
+          const cs = getComputedStyle(el);
+          return r.width > 0 && r.height > 0 && cs.display !== 'none' && cs.visibility !== 'hidden';
+        };
+        const block = (lang) => document.querySelector('[data-lang-block="' + lang + '"]');
+        const state = () => ({
+          htmlLang: document.documentElement.lang,
+          title: document.title,
+          zh: block('zh') ? visible(block('zh')) : false,
+          en: block('en') ? visible(block('en')) : false,
+          navText: (() => { const nav = document.querySelector('.ns-nav'); return nav ? nav.innerText : ''; })(),
+        });
+        const before = state();
+        document.querySelector('[data-set-lang="en"]').click();
+        const en = state();
+        document.querySelector('[data-set-lang="zh"]').click();
+        const zh = state();
+        return { before, en, zh };
+      })()`,
+    );
+    if (!langState.before.zh || langState.before.en) fail(`${tag}: 初始应只显示中文 ${JSON.stringify(langState.before)}`);
+    if (langState.en.zh || !langState.en.en || langState.en.htmlLang !== 'en' || !langState.en.title.includes('Put an AI team')) {
+      fail(`${tag}: 切到英文后 ${JSON.stringify(langState.en)}`);
+    }
+    if (!langState.en.navText.includes('Channels')) fail(`${tag}: 英文导航未切换 ${JSON.stringify(langState.en.navText)}`);
+    if (!langState.zh.zh || langState.zh.en || langState.zh.htmlLang !== 'zh-CN') {
+      fail(`${tag}: 切回中文后 ${JSON.stringify(langState.zh)}`);
+    }
+    await goto(page, '/?lang=en', width, height);
+    const queryLang = await evaluate(
+      page,
+      `(() => {
+        const visible = (el) => {
+          const r = el.getBoundingClientRect();
+          const cs = getComputedStyle(el);
+          return r.width > 0 && r.height > 0 && cs.display !== 'none' && cs.visibility !== 'hidden';
+        };
+        return {
+          htmlLang: document.documentElement.lang,
+          enVisible: visible(document.querySelector('[data-lang-block="en"]')),
+          zhVisible: visible(document.querySelector('[data-lang-block="zh"]')),
+        };
+      })()`,
+    );
+    if (queryLang.htmlLang !== 'en' || !queryLang.enVisible || queryLang.zhVisible) {
+      fail(`${tag}: ?lang=en 未切到英文 ${JSON.stringify(queryLang)}`);
+    }
+    await evaluate(
+      page,
+      `(() => {
+        try { localStorage.removeItem('nanosec-lang'); } catch {}
+        document.querySelector('[data-set-lang="zh"]').click();
+        try { localStorage.removeItem('nanosec-lang'); } catch {}
+        return true;
+      })()`,
+    );
+    if (page.errors.length > 0) fail(`${tag}: 未捕获错误 ${page.errors.join(' | ')}`);
+  }
+
+  // 首页：FAQ details 可展开、证据折叠可展开、复制按钮存在且点击不抛错
+  {
+    page.errors.length = 0;
+    await goto(page, '/', 390, 844);
+    const tag = `${LABEL} 390px FAQ/证据/复制`;
+    const detailsState = await evaluate(
+      page,
+      `(() => {
+        const visible = (el) => {
+          const r = el.getBoundingClientRect();
+          const cs = getComputedStyle(el);
+          return r.width > 0 && r.height > 0 && cs.display !== 'none' && cs.visibility !== 'hidden';
+        };
+        const faq = document.querySelector('[data-lang-block="zh"] .ns-faq');
+        const faqBody = faq ? faq.querySelector('.ns-faq-body') : null;
+        const faqBefore = faq ? faq.open : null;
+        if (faq) faq.querySelector('summary').click();
+        const faqAfter = faq ? faq.open : null;
+        const evidence = document.querySelector('.ns-evidence[data-lang-block="zh"]');
+        const evidenceBefore = evidence ? evidence.open : null;
+        if (evidence) evidence.querySelector('summary').click();
+        const evidenceAfter = evidence ? evidence.open : null;
+        const sourceLinks = evidence ? [...evidence.querySelectorAll('.ns-srclist a')].filter(visible).length : 0;
+        const copies = [...document.querySelectorAll('[data-lang-block="zh"] .ns-copy')];
+        const copyVisible = copies.every(visible);
+        if (copies[0]) copies[0].click();
+        return {
+          faqBefore,
+          faqAfter,
+          faqBodyVisible: faqBody ? visible(faqBody) : false,
+          evidenceBefore,
+          evidenceAfter,
+          sourceLinks,
+          copies: copies.length,
+          copyVisible,
+        };
+      })()`,
+    );
+    if (detailsState.faqBefore || !detailsState.faqAfter || !detailsState.faqBodyVisible) {
+      fail(`${tag}: FAQ details 未展开 ${JSON.stringify(detailsState)}`);
+    }
+    if (detailsState.evidenceBefore || !detailsState.evidenceAfter || detailsState.sourceLinks < 10) {
+      fail(`${tag}: 事实出处折叠未展开 ${JSON.stringify(detailsState)}`);
+    }
+    if (detailsState.copies !== 3 || !detailsState.copyVisible) {
+      fail(`${tag}: 复制按钮状态 ${JSON.stringify(detailsState)}`);
+    }
+    await sleep(200);
+    if (page.errors.length > 0) fail(`${tag}: 未捕获错误 ${page.errors.join(' | ')}`);
+  }
+
+  // 关 JS：三幕/截图按 details 纵向展开，tab 按钮隐藏，正文可读
+  {
+    const nojs = await openPage();
+    await nojs.send('Emulation.setScriptExecutionDisabled', { value: true });
+    await goto(nojs, '/', 390, 844);
+    const tag = `${LABEL} 390px 关 JS`;
+    const state = await evaluate(
+      nojs,
+      `(() => {
+        const visible = (el) => {
+          const r = el.getBoundingClientRect();
+          const cs = getComputedStyle(el);
+          return r.width > 0 && r.height > 0 && cs.display !== 'none' && cs.visibility !== 'hidden';
+        };
+        const tablist = document.querySelector('[data-lang-block="zh"] .ns-tablist');
+        const panels = [...document.querySelectorAll('[data-lang-block="zh"] .ns-tab-panel')];
+        const faq = document.querySelector('[data-lang-block="zh"] .ns-faq');
+        const summary = faq ? faq.querySelector('summary') : null;
+        if (summary) summary.click();
+        const main = document.querySelector('main');
+        return {
+          hasJsClass: document.documentElement.classList.contains('js'),
+          tablistVisible: tablist ? visible(tablist) : false,
+          panels: panels.length,
+          openPanels: panels.filter((p) => p.open && visible(p)).length,
+          faqOpen: faq ? faq.open : null,
+          text: main ? main.innerText.slice(0, 120) : '',
+        };
+      })()`,
+    );
+    if (state.hasJsClass) fail(`${tag}: 关 JS 时不应有 .js 类`);
+    if (state.tablistVisible) fail(`${tag}: 关 JS 时 tab 按钮应隐藏`);
+    if (state.panels !== 6 || state.openPanels !== 6) fail(`${tag}: 关 JS 时三幕/截图应纵向展开 ${JSON.stringify(state)}`);
+    if (!state.faqOpen) fail(`${tag}: 关 JS 时 FAQ details 打不开 ${JSON.stringify(state)}`);
+    if (!state.text.includes('把 AI 团队')) fail(`${tag}: 关 JS 正文不可读 ${JSON.stringify(state.text)}`);
+    if (nojs.errors.length > 0) fail(`${tag}: 未捕获错误 ${nojs.errors.join(' | ')}`);
   }
 } finally {
   try {
@@ -454,6 +701,7 @@ if (failures.length > 0) {
 console.log(`PASS（${LABEL}）`);
 console.log(`  ✓ ${WIDTHS.map((w) => w.width).join(' / ')} px × ${PAGES.length} 页：无横向溢出、0 未捕获错误、触控目标 ≥44px`);
 console.log('  ✓ 文档页：宽屏侧栏可见；窄屏菜单按钮（无 popover）打开侧栏并可点到链接');
-console.log('  ✓ 窄屏顶部菜单可打开、链接 ≥44px；768px 顶部导航无横滑');
+console.log('  ✓ 首页：窄屏/平板菜单可打开、9 个入口 ≥44px；1024/1440 桌面导航不横滑');
+console.log('  ✓ 首页：三幕与真实界面 tab 可点击与键盘切换；中英切换与 ?lang=en；FAQ/证据 details 可展开');
 console.log('  ✓ 目录高亮（starlight-toc）正常初始化并标出当前小节');
 process.exit(0);

@@ -1,120 +1,742 @@
 ---
-import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
-import { REPO, COMMIT_SHORT, srcUrl } from '../lib/sources';
+import '../styles/landing.css';
+import { REPO, COMMIT_SHORT } from '../lib/sources';
+import { BASELINE_TAG, BASELINE_DATE } from '../data/releases';
+import {
+  landingCopy,
+  navItems,
+  services,
+  evidenceGroups,
+  capabilityLinks,
+  overviewLinks,
+  actLinks,
+  shotLinks,
+  deployLinks,
+  compareLinks,
+  securityLinks,
+  src,
+} from '../data/landing';
+
+const langs = ['zh', 'en'] as const;
+const C = landingCopy;
+
+const faqLinks = [
+  [src('README.md', 9, 10), src('README.md', 44, 46), src('README.md', 22, 22)],
+  [src('README.md', 63, 66)],
+  [src('README.md', 53, 54), src('docs/ARCHITECTURE.md', 649, 650)],
+  [src('README.md', 44, 46)],
+  [src('docs/DEPLOYMENT.md', 227, 232), src('nanoportal/web/src/i18n/locales/zh-CN.json', 958, 978)],
+  [src('docs/MANAGEMENT_PORTAL_DESIGN.md', 693, 714)],
+  [src('CHANGELOG.md', 7, 23), src('README.md', 24, 24)],
+  [src('SECURITY.md', 8, 16), src('SECURITY.md', 28, 35)],
+];
+
+const securityItemLinks = [
+  [src('README.md', 57, 61), src('docs/DEPLOYMENT.md', 31, 46)],
+  [src('docs/ARCHITECTURE.md', 738, 740), src('docs/ARCHITECTURE.md', 649, 650)],
+  [src('docs/MANAGEMENT_PORTAL_DESIGN.md', 693, 714)],
+  [src('docs/ARCHITECTURE.md', 797, 799), src('docs/ARCHITECTURE.md', 733, 734), src('docs/ARCHITECTURE.md', 812, 814)],
+  [src('SECURITY.md', 8, 16), src('SECURITY.md', 28, 35)],
+];
+
+const titleZh = 'NanoSec——把 AI 团队，装进你自己的机房';
+const descZh = '自托管的多租户 AI 团队平台：每位成员一个隔离容器，六条渠道、业务单元、工作流、人工门与审计；十个服务、一个 MongoDB，Go 编写，AGPL-3.0。';
+const titleEn = 'NanoSec — Put an AI team inside your own machine room';
+const descEn = 'Self-hosted, multi-tenant AI staff platform: one isolated container per member, six channels, business units, workflows, human gates and audit; ten services, one MongoDB, written in Go, AGPL-3.0.';
+
+const shots = [
+  {
+    stem: 'shot-home-console-light-zh',
+    widths: [
+      ['640x400', 640],
+      ['1280x800', 1280],
+      ['2020x1263', 2020],
+    ],
+  },
+  {
+    stem: 'shot-brand-artifacts',
+    widths: [
+      ['640x400', 640],
+      ['1280x800', 1280],
+      ['2020x1263', 2020],
+    ],
+  },
+  {
+    stem: 'shot-brand-admin',
+    widths: [
+      ['640x400', 640],
+      ['1280x800', 1280],
+      ['2020x1263', 2020],
+    ],
+  },
+];
+
+const srcsetFor = (item: (typeof shots)[number]) =>
+  item.widths.map(([suffix, w]) => `/assets/${item.stem}-${suffix}.webp ${w}w`).join(', ');
 ---
 
-<StarlightPage
-  frontmatter={{
-    title: 'NanoSec——自托管的多用户 AI 员工平台',
-    description:
-      '一位员工一个容器。企微、飞书、微信客服、网页、CLI 派活给同一个 AI 员工；权限、审计、配额开箱即用。Go 编写，AGPL-3.0 开源。',
-  }}
-  hasSidebar={false}
+<!doctype html>
+<html
+  lang="zh-CN"
+  data-lang-active="zh"
+  data-title-zh={titleZh}
+  data-title-en={titleEn}
+  data-desc-zh={descZh}
+  data-desc-en={descEn}
 >
-  <section class="ns-hero">
-    <img
-      class="ns-lockup"
-      src="/assets/logo-brand-lockup-1082x256.svg"
-      alt="NanoSec"
-      width="1082"
-      height="256"
-    />
-    <p class="ns-lede">
-      一位员工一个容器。企微、飞书、微信客服、网页、CLI 派活给同一个 AI 员工，同一个人、同一份历史。
-      权限、审计、配额开箱即用。Go 编写，AGPL-3.0 开源。
-    </p>
-    <div class="ns-actions">
-      <a class="ns-btn ns-btn-primary" href="/docs/quickstart/">开始安装</a>
-      <a class="ns-btn" href="/deploy/">部署形态</a>
-      <a class="ns-btn" href={REPO} rel="noopener">GitHub 源码</a>
-    </div>
-    <p class="ns-version">
-      <strong>当前 v0.5.0-rc13</strong>
-      <span>预发布 · 2026-12-22 · <code>{COMMIT_SHORT}</code></span>
-      <span>尚无正式发布，见 <a href="/changelog/">版本记录</a></span>
-    </p>
-  </section>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{titleZh}</title>
+    <meta name="description" content={descZh} />
+    <link rel="canonical" href="https://nanosec.dev/" />
+    <link rel="alternate" hreflang="en" href="https://nanosec.dev/?lang=en" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={titleZh} />
+    <meta property="og:description" content={descZh} />
+    <meta property="og:image" content="https://nanosec.dev/assets/card-home-og-1200x630.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="NanoSec——把 AI 团队，装进你自己的机房" />
+    <meta name="twitter:image" content="https://nanosec.dev/assets/card-home-og-1200x630.png" />
+    <meta name="twitter:image:alt" content="NanoSec——把 AI 团队，装进你自己的机房" />
+    <link rel="icon" href="/assets/logo-brand-mark-256x256.svg" />
+    <script is:inline>document.documentElement.classList.add('js');</script>
+  </head>
+  <body>
+    <a class="ns-skip" href="#main">
+      <span data-lang-inline="zh">跳到正文</span><span data-lang-inline="en" hidden>Skip to content</span>
+    </a>
 
-  <figure class="ns-shot">
-    <img
-      src="/assets/shot-home-console-light-zh-2020x1263.png"
-      alt="NanoSec 工作台：左侧智能体与频道，中间会话与输入区，浅色主题"
-      width="2020"
-      height="1263"
-      loading="eager"
-    />
-    <figcaption>中文工作台（浅色主题，演示数据）：左侧智能体，中间会话与输入区。</figcaption>
-  </figure>
+    <header class="ns-top">
+      <div class="ns-top-inner">
+        <a class="ns-brand" href="/" aria-label={C.zh.brandHome}>
+          <img src="/assets/logo-brand-mark-256x256.svg" alt="" width="28" height="28" />
+          <span>NanoSec</span>
+        </a>
+        <nav class="ns-nav" aria-label={C.zh.navLabel}>
+          {navItems.map((it) => (
+            <a href={it.href}>
+              <span data-lang-inline="zh">{it.zh}</span><span data-lang-inline="en" hidden>{it.en}</span>
+            </a>
+          ))}
+          <a href={REPO} rel="noopener">GitHub</a>
+        </nav>
+        <div class="ns-lang" role="group" aria-label={C.zh.langLabel}>
+          <button type="button" class="ns-lang-btn" data-set-lang="zh" aria-pressed="true">中文</button>
+          <button type="button" class="ns-lang-btn" data-set-lang="en" aria-pressed="false">EN</button>
+        </div>
+        <details class="ns-mobile-nav">
+          <summary aria-label={C.zh.navLabel}>
+            <span data-lang-inline="zh">菜单</span><span data-lang-inline="en" hidden>Menu</span>
+          </summary>
+          <nav class="ns-mobile-panel" aria-label={C.zh.navLabel}>
+            {navItems.map((it) => (
+              <a href={it.href}>
+                <span data-lang-inline="zh">{it.zh}</span><span data-lang-inline="en" hidden>{it.en}</span>
+              </a>
+            ))}
+            <a href={REPO} rel="noopener">GitHub</a>
+          </nav>
+        </details>
+      </div>
+    </header>
 
-  <section class="ns-section">
-    <h2>三条能力</h2>
-    <div class="ns-grid">
-      <article class="ns-card">
-        <h2>一人一容器</h2>
-        <p>
-          每个账号的智能体在独立容器里运行，带自己的文件系统、配额与工具，可重启、销毁、重建；容器跑在 Docker、Swarm 或 Kubernetes 上。
+    <main id="main" class="ns-main">
+      <section id="product" class="ns-hero">
+        {langs.map((lang) => (
+          <div class="ns-hero-copy" data-lang-block={lang} hidden={lang === 'en'}>
+            <p class="ns-eyebrow">{C[lang].hero.eyebrow}</p>
+            {lang === 'zh' ? (
+              <h1>{C[lang].hero.title}</h1>
+            ) : (
+              <p class="ns-h1" role="heading" aria-level="1">{C[lang].hero.title}</p>
+            )}
+            <p class="ns-lede">{C[lang].hero.lede}</p>
+            <div class="ns-actions">
+              <a class="ns-btn ns-btn-primary" href="#how">{C[lang].hero.primary}</a>
+              <a class="ns-btn" href="/docs/quickstart/">{C[lang].hero.secondary}</a>
+              <a class="ns-btn" href={REPO} rel="noopener">{C[lang].hero.github}</a>
+            </div>
+            <p class="ns-version">
+              <strong>{C[lang].hero.statusTag} {BASELINE_TAG}</strong>
+              <span>{C[lang].hero.statusNote} · {BASELINE_DATE} · <code>{COMMIT_SHORT}</code></span>
+              <span>{C[lang].hero.statusRelease} <a href="/changelog/">{C[lang].hero.statusLink}</a></span>
+            </p>
+          </div>
+        ))}
+        {langs.map((lang) => (
+          <figure class="ns-hero-shot" data-lang-block={lang} hidden={lang === 'en'}>
+            <img
+              src="/assets/shot-home-console-light-zh-1280x800.webp"
+              srcset={srcsetFor(shots[0])}
+              sizes="(max-width: 60rem) 100vw, 64rem"
+              width="2020"
+              height="1263"
+              loading="eager"
+              decoding="async"
+              alt={C[lang].hero.figureAlt}
+            />
+            <figcaption>{C[lang].hero.figureCaption}</figcaption>
+          </figure>
+        ))}
+      </section>
+
+      <section id="orchestration" class="ns-section">
+        {langs.map((lang) => (
+          <div data-lang-block={lang} hidden={lang === 'en'}>
+            <h2>{C[lang].overview.title}</h2>
+            <p class="ns-lede">{C[lang].overview.lede}</p>
+            <p class="ns-services">
+              {C[lang].overview.services}
+              {services.map((s, i) => (
+                <span>
+                  {i > 0 ? ' · ' : ''}
+                  <a href={src(`${s}/Dockerfile`).href}>{s}</a>
+                </span>
+              ))}
+            </p>
+            <div class="ns-grid ns-grid-2">
+              {C[lang].overview.cards.map((card: any, i: number) => (
+                <article class="ns-card">
+                  <h3>{card.title}</h3>
+                  <p>{card.body}</p>
+                  {i === 3 ? (
+                    <p class="ns-note">{C[lang].overview.recordNote}</p>
+                  ) : (
+                    <p class="ns-note">
+                      {(overviewLinks[i] || []).map((l, j) => (
+                        <span>
+                          {j > 0 ? ' · ' : ''}
+                          <a href={l.href}>{l.label}</a>
+                        </span>
+                      ))}
+                    </p>
+                  )}
+                </article>
+              ))}
+            </div>
+          </div>
+        ))}
+      </section>
+      <section id="how" class="ns-section">
+        {langs.map((lang) => (
+          <div data-lang-block={lang} hidden={lang === 'en'}>
+            <h2>{C[lang].acts.title}</h2>
+            <p class="ns-lede">{C[lang].acts.lede}</p>
+            <div class="ns-tabs" data-tabs>
+              <div class="ns-tablist" role="tablist" aria-label={C[lang].acts.title}>
+                {C[lang].acts.tabs.map((label: string, i: number) => (
+                  <button
+                    type="button"
+                    class="ns-tab-btn"
+                    role="tab"
+                    id={`${lang}-act-tab-${i}`}
+                    aria-controls={`${lang}-act-${i}`}
+                    aria-selected={i === 0 ? 'true' : 'false'}
+                    tabindex={i === 0 ? 0 : -1}
+                  >{label}</button>
+                ))}
+              </div>
+              {C[lang].acts.panels.map((panel: any, i: number) => (
+                <details
+                  class="ns-tab-panel ns-act"
+                  id={`${lang}-act-${i}`}
+                  role="tabpanel"
+                  aria-labelledby={`${lang}-act-tab-${i}`}
+                  open
+                >
+                  <summary>{C[lang].acts.tabs[i]}</summary>
+                  <div class="ns-panel-body">
+                    <p>{panel.body}</p>
+                    <ul>
+                      {panel.bullets.map((b: string) => <li>{b}</li>)}
+                    </ul>
+                    <p class="ns-note">
+                      {(actLinks[i] || []).map((l, j) => (
+                        <span>
+                          {j > 0 ? ' · ' : ''}
+                          <a href={l.href}>{l.label}</a>
+                        </span>
+                      ))}
+                    </p>
+                  </div>
+                </details>
+              ))}
+            </div>
+          </div>
+        ))}
+      </section>
+
+      <section id="capabilities" class="ns-section">
+        {langs.map((lang) => (
+          <div data-lang-block={lang} hidden={lang === 'en'}>
+            <h2>{C[lang].capabilities.title}</h2>
+            <div class="ns-grid ns-grid-3">
+              {C[lang].capabilities.cards.map((card: any, i: number) => (
+                <article class="ns-card ns-cap">
+                  <p class="ns-big">
+                    <span class="ns-big-num">{card.number}</span>
+                    <span class="ns-big-unit">{card.unit}</span>
+                  </p>
+                  <h3>{card.title}</h3>
+                  <p>{card.body}</p>
+                  <p class="ns-cap-note">{card.note}</p>
+                  <details class="ns-inline-evidence">
+                    <summary>{card.evidence}</summary>
+                    <p class="ns-note">
+                      {([capabilityLinks.container, capabilityLinks.channels, capabilityLinks.audit][i] || []).map((l, j) => (
+                        <span>
+                          {j > 0 ? ' · ' : ''}
+                          <a href={l.href}>{l.label}</a>
+                        </span>
+                      ))}
+                    </p>
+                  </details>
+                </article>
+              ))}
+            </div>
+          </div>
+        ))}
+      </section>
+
+      <section id="screens" class="ns-section">
+        {langs.map((lang) => (
+          <div data-lang-block={lang} hidden={lang === 'en'}>
+            <h2>{C[lang].shots.title}</h2>
+            <p class="ns-lede">{C[lang].shots.lede}</p>
+            <div class="ns-tabs" data-tabs>
+              <div class="ns-tablist" role="tablist" aria-label={C[lang].shots.title}>
+                {C[lang].shots.tabs.map((label: string, i: number) => (
+                  <button
+                    type="button"
+                    class="ns-tab-btn"
+                    role="tab"
+                    id={`${lang}-shot-tab-${i}`}
+                    aria-controls={`${lang}-shot-${i}`}
+                    aria-selected={i === 0 ? 'true' : 'false'}
+                    tabindex={i === 0 ? 0 : -1}
+                  >{label}</button>
+                ))}
+              </div>
+              {shots.map((item, i) => (
+                <details
+                  class="ns-tab-panel ns-shot-panel"
+                  id={`${lang}-shot-${i}`}
+                  role="tabpanel"
+                  aria-labelledby={`${lang}-shot-tab-${i}`}
+                  open
+                >
+                  <summary>{C[lang].shots.tabs[i]}</summary>
+                  <figure class="ns-shot">
+                    <img
+                      src={`/assets/${item.stem}-1280x800.webp`}
+                      srcset={srcsetFor(item)}
+                      sizes="(max-width: 60rem) 100vw, 64rem"
+                      width="2020"
+                      height="1263"
+                      loading="lazy"
+                      decoding="async"
+                      alt={C[lang].shots.alts[i]}
+                    />
+                    <figcaption>{C[lang].shots.captions[i]}</figcaption>
+                  </figure>
+                </details>
+              ))}
+              <p class="ns-note">
+                {shotLinks.map((l, j) => (
+                  <span>
+                    {j > 0 ? ' · ' : ''}
+                    <a href={l.href}>{l.label}</a>
+                  </span>
+                ))}
+              </p>
+            </div>
+          </div>
+        ))}
+      </section>
+
+      <section id="channels" class="ns-section">
+        {langs.map((lang) => (
+          <div data-lang-block={lang} hidden={lang === 'en'}>
+            <h2>{C[lang].channels.title}</h2>
+            <p class="ns-lede">{C[lang].channels.lede}</p>
+            <div class="ns-grid ns-grid-3">
+              {C[lang].channels.items.map((item: any) => (
+                <article class="ns-card ns-channel">
+                  <h3>{item.name}</h3>
+                  <p>{item.note}</p>
+                </article>
+              ))}
+            </div>
+            <p class="ns-note">
+              {capabilityLinks.channels.map((l, j) => (
+                <span>
+                  {j > 0 ? ' · ' : ''}
+                  <a href={l.href}>{l.label}</a>
+                </span>
+              ))}
+            </p>
+          </div>
+        ))}
+      </section>
+
+      <section id="deploy" class="ns-section">
+        {langs.map((lang) => (
+          <div data-lang-block={lang} hidden={lang === 'en'}>
+            <h2>{C[lang].deploy.title}</h2>
+            <p class="ns-lede">{C[lang].deploy.lede}</p>
+            <ol class="ns-steps">
+              {C[lang].deploy.steps.map((step: any, i: number) => (
+                <li class="ns-step">
+                  <p class="ns-step-title">{step.title}</p>
+                  <div class="ns-code">
+                    <pre><code>{step.code}</code></pre>
+                    <button
+                      type="button"
+                      class="ns-copy"
+                      data-copy-text={step.code}
+                      data-fail-label={C[lang].deploy.copyFailed}
+                    >
+                      <span class="ns-copy-idle"><span data-lang-inline="zh">{landingCopy.zh.deploy.copy}</span><span data-lang-inline="en" hidden>{landingCopy.en.deploy.copy}</span></span>
+                      <span class="ns-copy-done" hidden><span data-lang-inline="zh">{landingCopy.zh.deploy.copied}</span><span data-lang-inline="en" hidden>{landingCopy.en.deploy.copied}</span></span>
+                    </button>
+                  </div>
+                  {step.note ? <p class="ns-step-note">{step.note}</p> : null}
+                </li>
+              ))}
+            </ol>
+            <p class="ns-actions">
+              <a class="ns-btn ns-btn-primary" href={C[lang].deploy.fullHref}>{C[lang].deploy.full}</a>
+              <a class="ns-btn" href={C[lang].deploy.formsHref}>{C[lang].deploy.forms}</a>
+            </p>
+            <details class="ns-details">
+              <summary>{C[lang].deploy.portsSummary}</summary>
+              <div class="ns-table-wide" role="region" aria-label={C[lang].deploy.portsSummary} tabindex="0">
+                <table>
+                  <thead>
+                    <tr>
+                      {C[lang].deploy.portsHead.map((h: string) => <th>{h}</th>)}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {C[lang].deploy.ports.map((row: string[]) => (
+                      <tr>
+                        <td><code>{row[0]}</code></td>
+                        <td>{row[1]}</td>
+                        <td>{row[2]}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </details>
+            <details class="ns-details">
+              <summary>{C[lang].deploy.moreSummary}</summary>
+              <ul>
+                {C[lang].deploy.more.map((line: string) => <li>{line}</li>)}
+              </ul>
+            </details>
+            <p class="ns-note">
+              {deployLinks.map((l, j) => (
+                <span>
+                  {j > 0 ? ' · ' : ''}
+                  <a href={l.href}>{l.label}</a>
+                </span>
+              ))}
+            </p>
+          </div>
+        ))}
+      </section>
+
+      <section id="compare" class="ns-section">
+        {langs.map((lang) => (
+          <div data-lang-block={lang} hidden={lang === 'en'}>
+            <h2>{C[lang].compare.title}</h2>
+            <p class="ns-lede">{C[lang].compare.lede}</p>
+            <div class="ns-table-wide" role="region" aria-label={C[lang].compare.title} tabindex="0">
+              <table class="ns-compare-table">
+                <thead>
+                  <tr>
+                    {C[lang].compare.head.map((h: string, i: number) => <th scope="col">{h || '\u00a0'}</th>)}
+                  </tr>
+                </thead>
+                <tbody>
+                  {C[lang].compare.rows.map((row: string[]) => (
+                    <tr>
+                      <th scope="row">{row[0]}</th>
+                      <td>{row[1]}</td>
+                      <td>{row[2]}</td>
+                      <td class="ns-compare-ours">{row[3]}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <h3>{C[lang].compare.pickTitle}</h3>
+            <ul>
+              {C[lang].compare.pick.map((line: string) => <li>{line}</li>)}
+            </ul>
+            <p class="ns-note">
+              {compareLinks.map((l, j) => (
+                <span>
+                  {j > 0 ? ' · ' : ''}
+                  <a href={l.href}>{l.label}</a>
+                </span>
+              ))}
+            </p>
+          </div>
+        ))}
+      </section>
+
+      <section id="security" class="ns-section">
+        {langs.map((lang) => (
+          <div data-lang-block={lang} hidden={lang === 'en'}>
+            <h2>{C[lang].security.title}</h2>
+            <p class="ns-lede">{C[lang].security.lede}</p>
+            <div class="ns-grid ns-grid-2">
+              {C[lang].security.items.map((item: any, i: number) => (
+                <article class="ns-card">
+                  <h3>{item.title}</h3>
+                  <p>{item.body}</p>
+                  <p class="ns-note">
+                    {(securityItemLinks[i] || []).map((l, j) => (
+                      <span>
+                        {j > 0 ? ' · ' : ''}
+                        <a href={l.href}>{l.label}</a>
+                      </span>
+                    ))}
+                  </p>
+                </article>
+              ))}
+            </div>
+            <p class="ns-actions">
+              <a class="ns-btn" href={C[lang].security.moreHref}>{C[lang].security.more}</a>
+            </p>
+            <p class="ns-note">
+              {securityLinks.map((l, j) => (
+                <span>
+                  {j > 0 ? ' · ' : ''}
+                  <a href={l.href}>{l.label}</a>
+                </span>
+              ))}
+            </p>
+          </div>
+        ))}
+      </section>
+
+      <section id="faq" class="ns-section">
+        {langs.map((lang) => (
+          <div data-lang-block={lang} hidden={lang === 'en'}>
+            <h2>{C[lang].faq.title}</h2>
+            <div class="ns-faq-list">
+              {C[lang].faq.items.map((item: any, i: number) => (
+                <details class="ns-faq">
+                  <summary>{item.q}</summary>
+                  <div class="ns-faq-body">
+                    <p>{item.a}</p>
+                    <p class="ns-note">
+                      {(faqLinks[i] || []).map((l, j) => (
+                        <span>
+                          {j > 0 ? ' · ' : ''}
+                          <a href={l.href}>{l.label}</a>
+                        </span>
+                      ))}
+                    </p>
+                  </div>
+                </details>
+              ))}
+            </div>
+          </div>
+        ))}
+      </section>
+
+      <section id="evidence" class="ns-section">
+        {langs.map((lang) => (
+          <details class="ns-evidence" data-lang-block={lang} hidden={lang === 'en'}>
+            <summary>{C[lang].evidence.title}</summary>
+            <div class="ns-evidence-body">
+              <p class="ns-note">{C[lang].evidence.lede}</p>
+              <p class="ns-note">{C[lang].evidence.note}</p>
+              {evidenceGroups.map((group) => (
+                <div class="ns-evidence-group">
+                  <h3>{lang === 'zh' ? group.zh : group.en}</h3>
+                  <ul class="ns-srclist">
+                    {group.items.map((l) => (
+                      <li><a href={l.href}>{l.label}</a></li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          </details>
+        ))}
+      </section>
+    </main>
+
+    <footer class="ns-footer">
+      <div class="ns-footer-inner">
+        <p class="ns-footer-brand">
+          <img src="/assets/logo-brand-mark-256x256.svg" alt="" width="24" height="24" />
+          <strong>NanoSec</strong>
         </p>
-        <span class="ns-card-footnote">
-          <a href={srcUrl('docs/ARCHITECTURE.md', 741, 745)}>ARCHITECTURE.md:741-745</a> ·
-          <a href={srcUrl('README.md', 47, 49)}>README.md:47-49</a>
-        </span>
-      </article>
-      <article class="ns-card">
-        <h2>渠道原生</h2>
-        <p>企微、飞书、微信客服、网页对话、CLI、微信小程序——同一个人，同一份历史。</p>
-        <a class="ns-card-footnote" href={srcUrl('README.md', 44, 45)}>README.md:44-45</a>
-      </article>
-      <article class="ns-card">
-        <h2>可审计</h2>
-        <p>
-          五角色权限、管理动作写入 <code>admin_audit_log</code>、会话原文是容器内 JSONL、容器按档位限配额。
+        <nav class="ns-footer-nav" aria-label={C.zh.navLabel}>
+          <a href="/brand/"><span data-lang-inline="zh">{C.zh.footer.brand}</span><span data-lang-inline="en" hidden>{C.en.footer.brand}</span></a>
+          <a href="/docs/quickstart/"><span data-lang-inline="zh">{C.zh.footer.docs}</span><span data-lang-inline="en" hidden>{C.en.footer.docs}</span></a>
+          <a href="/deploy/"><span data-lang-inline="zh">{C.zh.footer.deploy}</span><span data-lang-inline="en" hidden>{C.en.footer.deploy}</span></a>
+          <a href="/security/"><span data-lang-inline="zh">{C.zh.footer.security}</span><span data-lang-inline="en" hidden>{C.en.footer.security}</span></a>
+          <a href="/changelog/"><span data-lang-inline="zh">{C.zh.footer.changelog}</span><span data-lang-inline="en" hidden>{C.en.footer.changelog}</span></a>
+          <a href={REPO} rel="noopener"><span data-lang-inline="zh">{C.zh.footer.github}</span><span data-lang-inline="en" hidden>{C.en.footer.github}</span></a>
+        </nav>
+        <p class="ns-footer-baseline">
+          <span data-lang-inline="zh">{C.zh.footer.baseline}</span>
+          <span data-lang-inline="en" hidden>{C.en.footer.baseline}</span>
         </p>
-        <span class="ns-card-footnote">
-          <a href={srcUrl('docs/MANAGEMENT_PORTAL_DESIGN.md', 693, 705)}>MANAGEMENT_PORTAL_DESIGN.md:693-705</a> ·
-          <a href={srcUrl('docs/ARCHITECTURE.md', 797, 799)}>ARCHITECTURE.md:797-799</a> ·
-          <a href={srcUrl('docs/ARCHITECTURE.md', 732, 734)}>ARCHITECTURE.md:732-734</a> ·
-          <a href={srcUrl('README.md', 53, 54)}>README.md:53-54</a>
-        </span>
-      </article>
-    </div>
-  </section>
+      </div>
+    </footer>
+    <script>
+      const root = document.documentElement;
+      const blocks = Array.from(document.querySelectorAll<HTMLElement>('[data-lang-block]'));
+      const inlines = Array.from(document.querySelectorAll<HTMLElement>('[data-lang-inline]'));
+      const langButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-set-lang]'));
+      const metaDesc = document.querySelector('meta[name="description"]');
 
-  <section class="ns-section">
-    <h2>从这里开始</h2>
-    <div class="ns-grid">
-      <a class="ns-card" href="/docs/quickstart/">
-        <h3>快速开始</h3>
-        <p>用 Docker Compose 和可用的 MongoDB 7+，从零到首次对话。</p>
-      </a>
-      <a class="ns-card" href="/deploy/">
-        <h3>部署</h3>
-        <p>单机 Compose、Swarm 或 Kubernetes，同一套镜像、一个 MongoDB。</p>
-      </a>
-      <a class="ns-card" href="/security/">
-        <h3>安全</h3>
-        <p>边界、隔离、身份、权限与报漏洞流程。</p>
-      </a>
-      <a class="ns-card" href="/changelog/">
-        <h3>版本记录</h3>
-        <p>当前所有 tag 都是预发布，记录在 git 历史里。</p>
-      </a>
-    </div>
-  </section>
+      const setLang = (lang: string, persist: boolean) => {
+        const active = lang === 'en' ? 'en' : 'zh';
+        root.lang = active === 'en' ? 'en' : 'zh-CN';
+        root.setAttribute('data-lang-active', active);
+        blocks.forEach((el) => {
+          el.hidden = el.getAttribute('data-lang-block') !== active;
+        });
+        inlines.forEach((el) => {
+          el.hidden = el.getAttribute('data-lang-inline') !== active;
+        });
+        langButtons.forEach((btn) => {
+          btn.setAttribute('aria-pressed', String(btn.getAttribute('data-set-lang') === active));
+        });
+        document.title = (active === 'en' ? root.dataset.titleEn : root.dataset.titleZh) || document.title;
+        if (metaDesc) {
+          metaDesc.setAttribute('content', (active === 'en' ? root.dataset.descEn : root.dataset.descZh) || '');
+        }
+        if (persist) {
+          try {
+            localStorage.setItem('nanosec-lang', active);
+          } catch {}
+        }
+      };
 
-  <footer class="ns-sources">
-    <h2>事实出处（主仓 9dffdce）</h2>
-    <ul>
-      <li><a href={srcUrl('README.md', 44, 45)}>README.md:44-45</a> 渠道</li>
-      <li><a href={srcUrl('README.md', 47, 49)}>README.md:47-49</a> 一人一容器</li>
-      <li><a href={srcUrl('README.md', 53, 54)}>README.md:53-54</a> 会话与投影</li>
-      <li><a href={srcUrl('README.md', 22, 22)}>README.md:22</a> AGPL-3.0</li>
-      <li>
-        <a href={srcUrl('docs/MANAGEMENT_PORTAL_DESIGN.md', 693, 705)}>MANAGEMENT_PORTAL_DESIGN.md:693-705</a>
-        五角色
-      </li>
-      <li><a href={srcUrl('docs/ARCHITECTURE.md', 741, 745)}>ARCHITECTURE.md:741-745</a> 容器生命周期（重启、重建、销毁）</li>
-      <li><a href={srcUrl('docs/ARCHITECTURE.md', 797, 797)}>ARCHITECTURE.md:797</a> 审计</li>
-      <li><a href={srcUrl('docs/ARCHITECTURE.md', 733, 734)}>ARCHITECTURE.md:733-734</a> 配额</li>
-    </ul>
-  </footer>
-</StarlightPage>
+      langButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          setLang(btn.getAttribute('data-set-lang') || 'zh', true);
+        });
+      });
+
+      const initialLang = (() => {
+        try {
+          const query = new URLSearchParams(location.search).get('lang');
+          if (query === 'en' || query === 'zh') return query;
+          const saved = localStorage.getItem('nanosec-lang');
+          if (saved === 'en' || saved === 'zh') return saved;
+        } catch {}
+        return 'zh';
+      })();
+      if (initialLang === 'en') setLang('en', false);
+
+      // Tabs: with JS on, tablist buttons drive the panels; without JS, the
+      // panels are plain <details open> and the tablist is hidden by CSS.
+      document.querySelectorAll<HTMLElement>('[data-tabs]').forEach((group) => {
+        const tabs = Array.from(group.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
+        const panels = tabs.map((tab) => document.getElementById(tab.getAttribute('aria-controls') || ''));
+        if (tabs.length === 0) return;
+        let active = 0;
+        const select = (next: number, focus: boolean) => {
+          active = (next + tabs.length) % tabs.length;
+          tabs.forEach((tab, i) => {
+            const on = i === active;
+            tab.setAttribute('aria-selected', String(on));
+            tab.tabIndex = on ? 0 : -1;
+            const panel = panels[i];
+            if (panel) {
+              panel.hidden = !on;
+              if (panel.tagName === 'DETAILS') (panel as HTMLDetailsElement).open = true;
+            }
+          });
+          if (focus) tabs[active].focus();
+        };
+        tabs.forEach((tab, i) => {
+          tab.addEventListener('click', () => select(i, false));
+          tab.addEventListener('keydown', (event) => {
+            if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
+              event.preventDefault();
+              select(active + 1, true);
+            } else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') {
+              event.preventDefault();
+              select(active - 1, true);
+            } else if (event.key === 'Home') {
+              event.preventDefault();
+              select(0, true);
+            } else if (event.key === 'End') {
+              event.preventDefault();
+              select(tabs.length - 1, true);
+            }
+          });
+        });
+        select(0, false);
+      });
+
+      // Mobile drawer: close after choosing an in-page anchor, and on Escape.
+      document.querySelectorAll<HTMLElement>('.ns-mobile-panel a').forEach((link) => {
+        link.addEventListener('click', () => {
+          const details = link.closest('details');
+          if (details) details.open = false;
+        });
+      });
+      document.addEventListener('keydown', (event) => {
+        if (event.key !== 'Escape') return;
+        const details = document.querySelector<HTMLDetailsElement>('.ns-mobile-nav[open]');
+        if (details) {
+          details.open = false;
+          details.querySelector('summary')?.focus();
+        }
+      });
+
+      // Copy buttons: clipboard API first, execCommand fallback.
+      document.querySelectorAll<HTMLButtonElement>('.ns-copy').forEach((btn) => {
+        const idle = btn.querySelector<HTMLElement>('.ns-copy-idle');
+        const done = btn.querySelector<HTMLElement>('.ns-copy-done');
+        let timer: number | undefined;
+        btn.addEventListener('click', async () => {
+          const text = btn.getAttribute('data-copy-text') || '';
+          let ok = false;
+          try {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              await navigator.clipboard.writeText(text);
+              ok = true;
+            }
+          } catch {}
+          if (!ok) {
+            try {
+              const area = document.createElement('textarea');
+              area.value = text;
+              area.setAttribute('readonly', '');
+              area.style.position = 'fixed';
+              area.style.opacity = '0';
+              document.body.appendChild(area);
+              area.select();
+              ok = document.execCommand('copy');
+              document.body.removeChild(area);
+            } catch {}
+          }
+          if (!ok || !idle || !done) return;
+          idle.hidden = true;
+          done.hidden = false;
+          if (timer) window.clearTimeout(timer);
+          timer = window.setTimeout(() => {
+            idle.hidden = false;
+            done.hidden = true;
+          }, 2000);
+        });
+      });
+    </script>
+  </body>
+</html>
