@@ -460,7 +460,7 @@ try {
   }
 
   // 首页：tab 可点击与键盘切换（三幕 + 真实界面两组）
-  for (const { width, height } of [WIDTHS[3], WIDTHS[0]]) {
+  for (const { width, height } of WIDTHS) {
     page.errors.length = 0;
     await goto(page, '/', width, height);
     const tag = `${LABEL} ${width}px 首页 tab`;
