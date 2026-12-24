@@ -1,0 +1,144 @@
+<script>
+      const root = document.documentElement;
+      const blocks = Array.from(document.querySelectorAll<HTMLElement>('[data-lang-block]'));
+      const inlines = Array.from(document.querySelectorAll<HTMLElement>('[data-lang-inline]'));
+      const langButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-set-lang]'));
+      const metaDesc = document.querySelector('meta[name="description"]');
+
+      const setLang = (lang: string, persist: boolean) => {
+        const active = lang === 'en' ? 'en' : 'zh';
+        root.lang = active === 'en' ? 'en' : 'zh-CN';
+        root.setAttribute('data-lang-active', active);
+        blocks.forEach((el) => {
+          el.hidden = el.getAttribute('data-lang-block') !== active;
+        });
+        inlines.forEach((el) => {
+          el.hidden = el.getAttribute('data-lang-inline') !== active;
+        });
+        langButtons.forEach((btn) => {
+          btn.setAttribute('aria-pressed', String(btn.getAttribute('data-set-lang') === active));
+        });
+        document.title = (active === 'en' ? root.dataset.titleEn : root.dataset.titleZh) || document.title;
+        if (metaDesc) {
+          metaDesc.setAttribute('content', (active === 'en' ? root.dataset.descEn : root.dataset.descZh) || '');
+        }
+        if (persist) {
+          try {
+            localStorage.setItem('nanosec-lang', active);
+          } catch {}
+        }
+      };
+
+      langButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          setLang(btn.getAttribute('data-set-lang') || 'zh', true);
+        });
+      });
+
+      const initialLang = (() => {
+        try {
+          const query = new URLSearchParams(location.search).get('lang');
+          if (query === 'en' || query === 'zh') return query;
+          const saved = localStorage.getItem('nanosec-lang');
+          if (saved === 'en' || saved === 'zh') return saved;
+        } catch {}
+        return 'zh';
+      })();
+      if (initialLang === 'en') setLang('en', false);
+
+      // Tabs: with JS on, tablist buttons drive the panels; without JS, the
+      // panels are plain <details open> and the tablist is hidden by CSS.
+      document.querySelectorAll<HTMLElement>('[data-tabs]').forEach((group) => {
+        const tabs = Array.from(group.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
+        const panels = tabs.map((tab) => document.getElementById(tab.getAttribute('aria-controls') || ''));
+        if (tabs.length === 0) return;
+        let active = 0;
+        const select = (next: number, focus: boolean) => {
+          active = (next + tabs.length) % tabs.length;
+          tabs.forEach((tab, i) => {
+            const on = i === active;
+            tab.setAttribute('aria-selected', String(on));
+            tab.tabIndex = on ? 0 : -1;
+            const panel = panels[i];
+            if (panel) {
+              panel.hidden = !on;
+              if (panel.tagName === 'DETAILS') (panel as HTMLDetailsElement).open = true;
+            }
+          });
+          if (focus) tabs[active].focus();
+        };
+        tabs.forEach((tab, i) => {
+          tab.addEventListener('click', () => select(i, false));
+          tab.addEventListener('keydown', (event) => {
+            if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
+              event.preventDefault();
+              select(active + 1, true);
+            } else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') {
+              event.preventDefault();
+              select(active - 1, true);
+            } else if (event.key === 'Home') {
+              event.preventDefault();
+              select(0, true);
+            } else if (event.key === 'End') {
+              event.preventDefault();
+              select(tabs.length - 1, true);
+            }
+          });
+        });
+        select(0, false);
+      });
+
+      // Mobile drawer: close after choosing an in-page anchor, and on Escape.
+      document.querySelectorAll<HTMLElement>('.ns-mobile-panel a').forEach((link) => {
+        link.addEventListener('click', () => {
+          const details = link.closest('details');
+          if (details) details.open = false;
+        });
+      });
+      document.addEventListener('keydown', (event) => {
+        if (event.key !== 'Escape') return;
+        const details = document.querySelector<HTMLDetailsElement>('.ns-mobile-nav[open]');
+        if (details) {
+          details.open = false;
+          details.querySelector('summary')?.focus();
+        }
+      });
+
+      // Copy buttons: clipboard API first, execCommand fallback.
+      document.querySelectorAll<HTMLButtonElement>('.ns-copy').forEach((btn) => {
+        const idle = btn.querySelector<HTMLElement>('.ns-copy-idle');
+        const done = btn.querySelector<HTMLElement>('.ns-copy-done');
+        let timer: number | undefined;
+        btn.addEventListener('click', async () => {
+          const text = btn.getAttribute('data-copy-text') || '';
+          let ok = false;
+          try {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              await navigator.clipboard.writeText(text);
+              ok = true;
+            }
+          } catch {}
+          if (!ok) {
+            try {
+              const area = document.createElement('textarea');
+              area.value = text;
+              area.setAttribute('readonly', '');
+              area.style.position = 'fixed';
+              area.style.opacity = '0';
+              document.body.appendChild(area);
+              area.select();
+              ok = document.execCommand('copy');
+              document.body.removeChild(area);
+            } catch {}
+          }
+          if (!ok || !idle || !done) return;
+          idle.hidden = true;
+          done.hidden = false;
+          if (timer) window.clearTimeout(timer);
+          timer = window.setTimeout(() => {
+            idle.hidden = false;
+            done.hidden = true;
+          }, 2000);
+        });
+      });
+</script>

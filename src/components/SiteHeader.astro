@@ -1,0 +1,53 @@
+---
+import { REPO } from '../lib/sources';
+import { landingCopy, navItems } from '../data/landing';
+
+interface Props {
+  isHome?: boolean;
+}
+const { isHome = false } = Astro.props;
+const C = landingCopy;
+const path = Astro.url.pathname.replace(/\/+$/, '') || '/';
+// 首页上的锚点（#product 等）在别的页要回到首页再定位，不能停在当前页。
+const hrefFor = (href: string) => (href.startsWith('#') && !isHome ? '/' + href : href);
+const isActive = (href: string) =>
+  !href.startsWith('#') && path === (href.replace(/\/$/, '') || '/');
+---
+
+<a class="ns-skip" href="#main">
+  <span data-lang-inline="zh">{C.zh.skip}</span><span data-lang-inline="en" hidden>{C.en.skip}</span>
+</a>
+
+<header class="ns-top">
+  <div class="ns-top-inner">
+    <a class="ns-brand" href="/" aria-label={C.zh.brandHome}>
+      <img src="/assets/logo-brand-mark-256x256.svg" alt="" width="28" height="28" />
+      <span>NanoSec</span>
+    </a>
+    <nav class="ns-nav" aria-label={C.zh.navLabel}>
+      {navItems.map((it) => (
+        <a href={hrefFor(it.href)} aria-current={isActive(it.href) ? 'page' : undefined}>
+          <span data-lang-inline="zh">{it.zh}</span><span data-lang-inline="en" hidden>{it.en}</span>
+        </a>
+      ))}
+      <a href={REPO} rel="noopener">GitHub</a>
+    </nav>
+    <div class="ns-lang" role="group" aria-label={C.zh.langLabel}>
+      <button type="button" class="ns-lang-btn" data-set-lang="zh" aria-pressed="true">中文</button>
+      <button type="button" class="ns-lang-btn" data-set-lang="en" aria-pressed="false">EN</button>
+    </div>
+    <details class="ns-mobile-nav">
+      <summary aria-label={C.zh.navLabel}>
+        <span data-lang-inline="zh">{C.zh.menu}</span><span data-lang-inline="en" hidden>{C.en.menu}</span>
+      </summary>
+      <nav class="ns-mobile-panel" aria-label={C.zh.navLabel}>
+        {navItems.map((it) => (
+          <a href={hrefFor(it.href)} aria-current={isActive(it.href) ? 'page' : undefined}>
+            <span data-lang-inline="zh">{it.zh}</span><span data-lang-inline="en" hidden>{it.en}</span>
+          </a>
+        ))}
+        <a href={REPO} rel="noopener">GitHub</a>
+      </nav>
+    </details>
+  </div>
+</header>

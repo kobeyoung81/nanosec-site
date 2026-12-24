@@ -1,0 +1,42 @@
+---
+import { REPO } from '../lib/sources';
+import { landingCopy } from '../data/landing';
+
+const C = landingCopy;
+const links = [
+  { href: '/channels/' },
+  { href: '/compare/' },
+  { href: '/compare/openbot/' },
+  { href: '/faq/' },
+  { href: '/brand/' },
+  { href: '/docs/quickstart/' },
+  { href: '/deploy/' },
+  { href: '/security/' },
+  { href: '/changelog/' },
+];
+const label = (key: string) => ({ zh: C.zh.footer[key], en: C.en.footer[key] });
+const extra = [label('channels'), label('compare'), label('compareOpenbot'), label('faq'), label('brand'), label('docs'), label('deploy'), label('security'), label('changelog')];
+---
+
+<footer class="ns-footer">
+  <div class="ns-footer-inner">
+    <p class="ns-footer-brand">
+      <img src="/assets/logo-brand-mark-256x256.svg" alt="" width="24" height="24" />
+      <strong>NanoSec</strong>
+    </p>
+    <nav class="ns-footer-nav" aria-label={C.zh.navLabel}>
+      {links.map((link, i) => (
+        <a href={link.href}>
+          <span data-lang-inline="zh">{extra[i].zh}</span><span data-lang-inline="en" hidden>{extra[i].en}</span>
+        </a>
+      ))}
+      <a href={REPO} rel="noopener">
+        <span data-lang-inline="zh">{C.zh.footer.github}</span><span data-lang-inline="en" hidden>{C.en.footer.github}</span>
+      </a>
+    </nav>
+    <p class="ns-footer-baseline">
+      <span data-lang-inline="zh">{C.zh.footer.baseline}</span>
+      <span data-lang-inline="en" hidden>{C.en.footer.baseline}</span>
+    </p>
+  </div>
+</footer>

@@ -1,0 +1,144 @@
+---
+import '../styles/landing.css';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import SiteScript from '../components/SiteScript.astro';
+import { channels, channelsCommon, channelsPage } from '../data/channels';
+import { src } from '../data/landing';
+
+const langs = ['zh', 'en'] as const;
+const C = channelsPage;
+const titleZh = C.zh.title;
+const titleEn = C.en.title;
+const descZh = C.zh.description;
+const descEn = C.en.description;
+const listSource = src('README.md', 44, 46);
+---
+
+<!doctype html>
+<html
+  lang="zh-CN"
+  data-lang-active="zh"
+  data-title-zh={titleZh}
+  data-title-en={titleEn}
+  data-desc-zh={descZh}
+  data-desc-en={descEn}
+>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{titleZh}</title>
+    <meta name="description" content={descZh} />
+    <link rel="canonical" href="https://nanosec.dev/channels/" />
+    <link rel="alternate" hreflang="en" href="https://nanosec.dev/channels/?lang=en" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={titleZh} />
+    <meta property="og:description" content={descZh} />
+    <meta property="og:image" content="https://nanosec.dev/assets/card-home-og-1200x630.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="NanoSec——自托管的多用户 AI 员工平台" />
+    <meta name="twitter:image" content="https://nanosec.dev/assets/card-home-og-1200x630.png" />
+    <meta name="twitter:image:alt" content="NanoSec——自托管的多用户 AI 员工平台" />
+    <link rel="icon" href="/assets/logo-brand-mark-256x256.svg" />
+    <script is:inline>document.documentElement.classList.add('js');</script>
+  </head>
+  <body>
+    <SiteHeader />
+    <main id="main" class="ns-main">
+      {langs.map((lang) => (
+        <div data-lang-block={lang} hidden={lang === 'en'}>
+          {lang === 'zh' ? (
+            <h1>{C[lang].h1}</h1>
+          ) : (
+            <p class="ns-h1" role="heading" aria-level="1">{C[lang].h1}</p>
+          )}
+          <p class="ns-lede">{C[lang].lede}</p>
+          <p class="ns-note">
+            {C[lang].listNote} <a href={listSource.href}>{listSource.label}</a>
+          </p>
+
+          <section class="ns-section" id={`${lang}-common`}>
+            <h2>{C[lang].commonTitle}</h2>
+            <ul>
+              {channelsCommon.map((pt) => (
+                <li>
+                  {pt.text[lang]}{' '}
+                  <span class="ns-note">
+                    {pt.links.map((l, j) => (
+                      <span>
+                        {j > 0 ? ' · ' : ''}
+                        <a href={l.href}>{l.label}</a>
+                      </span>
+                    ))}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          {channels.map((ch) => (
+            <section class="ns-section" id={`${lang}-ch-${ch.id}`}>
+              <h2>{ch.name[lang]}</h2>
+              <h3>{C[lang].labelHow}</h3>
+              <ul>
+                {ch.how.map((pt) => (
+                  <li>
+                    {pt.text[lang]}{' '}
+                    <span class="ns-note">
+                      {pt.links.map((l, j) => (
+                        <span>
+                          {j > 0 ? ' · ' : ''}
+                          <a href={l.href}>{l.label}</a>
+                        </span>
+                      ))}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+              <h3>{C[lang].labelCan}</h3>
+              <ul>
+                {ch.can.map((pt) => (
+                  <li>
+                    {pt.text[lang]}{' '}
+                    <span class="ns-note">
+                      {pt.links.map((l, j) => (
+                        <span>
+                          {j > 0 ? ' · ' : ''}
+                          <a href={l.href}>{l.label}</a>
+                        </span>
+                      ))}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+              <h3>{C[lang].labelLimits}</h3>
+              <ul>
+                {ch.limits.map((pt) => (
+                  <li>
+                    {pt.text[lang]}{' '}
+                    <span class="ns-note">
+                      {pt.links.map((l, j) => (
+                        <span>
+                          {j > 0 ? ' · ' : ''}
+                          <a href={l.href}>{l.label}</a>
+                        </span>
+                      ))}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))}
+
+          <p class="ns-actions">
+            <a class="ns-btn" href={C[lang].compareHref}>{C[lang].compareLink}</a>
+            <a class="ns-btn" href={C[lang].faqHref}>{C[lang].faqLink}</a>
+          </p>
+        </div>
+      ))}
+    </main>
+    <SiteFooter />
+    <SiteScript />
+  </body>
+</html>

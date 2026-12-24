@@ -1,102 +1,137 @@
 ---
-import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
-import { srcUrl } from '../../lib/sources';
+import '../../styles/landing.css';
+import SiteHeader from '../../components/SiteHeader.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+import SiteScript from '../../components/SiteScript.astro';
+import {
+  OPENBOT_REPO,
+  OPENBOT_URL,
+  comparePages,
+  openbotRows,
+} from '../../data/compare';
+
+const langs = ['zh', 'en'] as const;
+const C = comparePages.openbot;
+const titleZh = C.zh.title;
+const titleEn = C.en.title;
+const descZh = C.zh.description;
+const descEn = C.en.description;
+const nexSources = [
+  ...new Map(
+    openbotRows
+      .flatMap((r) => r.nex.links)
+      .map((l) => [l.href, l]),
+  ).values(),
+];
 ---
 
-<StarlightPage
-  frontmatter={{
-    title: 'NanoSec 与 OpenBot：差在哪，怎么选',
-    description:
-      '按八个维度对照 NanoSec 与 OpenBot。对照对象尚未锁定（O1）：本页只列 NanoSec 一侧的事实与出处，右列留空，不写对手优劣。',
-    head: [{ tag: 'meta', attrs: { name: 'robots', content: 'noindex' } }],
-  }}
-  hasSidebar={false}
+<!doctype html>
+<html
+  lang="zh-CN"
+  data-lang-active="zh"
+  data-title-zh={titleZh}
+  data-title-en={titleEn}
+  data-desc-zh={descZh}
+  data-desc-en={descEn}
 >
-  <p class="ns-notice">
-    <strong>状态：待锁定对照项目（O1）。</strong>
-    2026-12-24 在 GitHub 检索到至少 5 个名为 <code>openbot</code> 的仓库（
-    <a href="https://github.com/regnull/openbot" rel="noopener">regnull/openbot</a>、
-    <a href="https://github.com/openbot-build/openbot" rel="noopener">openbot-build/openbot</a>、
-    <a href="https://github.com/Mangaba-ai/openbot" rel="noopener">Mangaba-ai/openbot</a>、
-    <a href="https://github.com/principal-ai/OpenBot" rel="noopener">principal-ai/OpenBot</a>、
-    <a href="https://github.com/Leka74/openbot" rel="noopener">Leka74/openbot</a>），尚未锁定要对照的那一个。
-    锁定之前，本页只列 NanoSec 一侧的事实，右列留空，不写对手优劣；<strong>本页不应上线</strong>（已从 sitemap 移除，并标 noindex）。
-  </p>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{titleZh}</title>
+    <meta name="description" content={descZh} />
+    <link rel="canonical" href="https://nanosec.dev/compare/openbot/" />
+    <link rel="alternate" hreflang="en" href="https://nanosec.dev/compare/openbot/?lang=en" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={titleZh} />
+    <meta property="og:description" content={descZh} />
+    <meta property="og:image" content="https://nanosec.dev/assets/card-home-og-1200x630.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="NanoSec——自托管的多用户 AI 员工平台" />
+    <meta name="twitter:image" content="https://nanosec.dev/assets/card-home-og-1200x630.png" />
+    <meta name="twitter:image:alt" content="NanoSec——自托管的多用户 AI 员工平台" />
+    <link rel="icon" href="/assets/logo-brand-mark-256x256.svg" />
+    <script is:inline>document.documentElement.classList.add('js');</script>
+  </head>
+  <body>
+    <SiteHeader />
+    <main id="main" class="ns-main">
+      {langs.map((lang) => (
+        <div data-lang-block={lang} hidden={lang === 'en'}>
+          {lang === 'zh' ? (
+            <h1>{C[lang].h1}</h1>
+          ) : (
+            <p class="ns-h1" role="heading" aria-level="1">{C[lang].h1}</p>
+          )}
+          <p class="ns-lede">{C[lang].lede}</p>
+          <p class="ns-note">{C[lang].tableCaption}</p>
 
-  <p class="ns-lede">
-    把硬性条件按这八个维度逐行对照，两边给不出的那一格就是答案。右列的对照对象锁定（仓库 + 提交 + 核查日）后再逐格补出处。
-  </p>
+          <div class="ns-table-wide" role="region" aria-label={C[lang].h1} tabindex="0">
+            <table class="ns-compare-table">
+              <thead>
+                <tr>
+                  {C[lang].tableHead.map((h: string) => <th scope="col">{h}</th>)}
+                </tr>
+              </thead>
+              <tbody>
+                {openbotRows.map((r) => (
+                  <tr>
+                    <th scope="row">{r.dim[lang]}</th>
+                    <td>
+                      {r.nex.text[lang]}{' '}
+                      <span class="ns-note">
+                        {r.nex.links.map((l, j) => (
+                          <span>
+                            {j > 0 ? ' · ' : ''}
+                            <a href={l.href}>{l.label}</a>
+                          </span>
+                        ))}
+                      </span>
+                    </td>
+                    <td>
+                      {r.bot.text[lang]}
+                      {r.bot.site ? (
+                        <span class="ns-note">
+                          {' '}
+                          <a href={OPENBOT_URL} rel="noopener">openbot.run</a>
+                        </span>
+                      ) : null}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
 
-  <div class="ns-table-wide">
-    <table>
-      <thead>
-        <tr><th>维度</th><th>NanoSec</th><th>OpenBot（待锁定）</th></tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td>隔离</td>
-          <td>一人一容器，可销毁重建 <a href={srcUrl('README.md', 47, 49)}>（README.md:47-49）</a> <a href={srcUrl('docs/ARCHITECTURE.md', 741, 745)}>（ARCHITECTURE.md:741-745）</a></td>
-          <td>待锁定</td>
-        </tr>
-        <tr>
-          <td>渠道</td>
-          <td>网页、企微、飞书、微信客服、CLI、微信小程序 <a href={srcUrl('README.md', 44, 45)}>（README.md:44-45）</a></td>
-          <td>待锁定</td>
-        </tr>
-        <tr>
-          <td>部署</td>
-          <td>Compose、Swarm、Kubernetes <a href={srcUrl('docs/DEPLOYMENT.md', 22, 27)}>（DEPLOYMENT.md:22-27）</a></td>
-          <td>待锁定</td>
-        </tr>
-        <tr>
-          <td>权限</td>
-          <td>五角色 <a href={srcUrl('docs/MANAGEMENT_PORTAL_DESIGN.md', 693, 705)}>（MANAGEMENT_PORTAL_DESIGN.md:693-705）</a></td>
-          <td>待锁定</td>
-        </tr>
-        <tr>
-          <td>审计</td>
-          <td><code>admin_audit_log</code> 与容器内逐会话 JSONL <a href={srcUrl('docs/ARCHITECTURE.md', 797, 799)}>（ARCHITECTURE.md:797-799）</a> <a href={srcUrl('docs/ARCHITECTURE.md', 649, 650)}>（ARCHITECTURE.md:649-650）</a></td>
-          <td>待锁定</td>
-        </tr>
-        <tr>
-          <td>配额</td>
-          <td>容器按层级 512 MB / 1 CPU 起 <a href={srcUrl('docs/ARCHITECTURE.md', 732, 734)}>（ARCHITECTURE.md:732-734）</a>；存储去重后计 <a href={srcUrl('docs/ARCHITECTURE.md', 812, 814)}>（ARCHITECTURE.md:812-814）</a></td>
-          <td>待锁定</td>
-        </tr>
-        <tr>
-          <td>技术栈</td>
-          <td>Go 单仓 <a href={srcUrl('README.md', 9, 10)}>（README.md:9-10）</a>、<a href={srcUrl('README.md', 173, 173)}>（README.md:173）</a>，一个 MongoDB <a href={srcUrl('README.md', 57, 59)}>（README.md:57-59）</a></td>
-          <td>待锁定</td>
-        </tr>
-        <tr>
-          <td>许可</td>
-          <td>AGPL-3.0 <a href={srcUrl('README.md', 22, 22)}>（README.md:22）</a></td>
-          <td>待锁定</td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
+          <section class="ns-section" id={`${lang}-how`}>
+            <h2>{C[lang].howTitle}</h2>
+            <ul>
+              {C[lang].how.map((line: string) => <li>{line}</li>)}
+            </ul>
+            <p class="ns-actions">
+              <a class="ns-btn" href="/compare/">{C[lang].backCompare}</a>
+              <a class="ns-btn" href="/faq/">{C[lang].faqLink}</a>
+            </p>
+          </section>
 
-  <section class="ns-section">
-    <h2>怎么选</h2>
-    <p>把硬性条件逐行对照，两边给不出的那一格就是答案。右列在对照对象锁定并逐格核实之前保持空白。</p>
-  </section>
-
-  <footer class="ns-sources">
-    <h2>事实出处（主仓 9dffdce）</h2>
-    <ul>
-      <li><a href={srcUrl('README.md', 44, 49)}>README.md:44-49</a> 渠道与一人一容器</li>
-      <li><a href={srcUrl('README.md', 9, 10)}>README.md:9-10</a>、<a href={srcUrl('README.md', 173, 173)}>README.md:173</a> Go 单仓</li>
-      <li><a href={srcUrl('README.md', 57, 59)}>README.md:57-59</a> 一个 MongoDB，每模块一个前缀</li>
-      <li><a href={srcUrl('README.md', 22, 22)}>README.md:22</a> AGPL-3.0</li>
-      <li><a href={srcUrl('docs/DEPLOYMENT.md', 22, 27)}>DEPLOYMENT.md:22-27</a> 三种部署形态</li>
-      <li><a href={srcUrl('docs/MANAGEMENT_PORTAL_DESIGN.md', 693, 705)}>MANAGEMENT_PORTAL_DESIGN.md:693-705</a> 五角色</li>
-      <li><a href={srcUrl('docs/ARCHITECTURE.md', 649, 650)}>ARCHITECTURE.md:649-650</a> 容器内逐会话 JSONL</li>
-      <li><a href={srcUrl('docs/ARCHITECTURE.md', 732, 734)}>ARCHITECTURE.md:732-734</a> 配额档位</li>
-      <li><a href={srcUrl('docs/ARCHITECTURE.md', 741, 745)}>ARCHITECTURE.md:741-745</a> 容器生命周期</li>
-      <li><a href={srcUrl('docs/ARCHITECTURE.md', 797, 799)}>ARCHITECTURE.md:797-799</a> 审计</li>
-      <li><a href={srcUrl('docs/ARCHITECTURE.md', 812, 814)}>ARCHITECTURE.md:812-814</a> 存储去重后计</li>
-      <li>对手列：无（未锁定，不写）；同名仓库链接见页首（2026-12-24 GitHub 检索）。</li>
-    </ul>
-  </footer>
-</StarlightPage>
+          <section class="ns-section" id={`${lang}-sources`}>
+            <h2>{C[lang].nexSourcesTitle}</h2>
+            <ul class="ns-srclist">
+              {nexSources.map((l) => (
+                <li><a href={l.href}>{l.label}</a></li>
+              ))}
+            </ul>
+            <h2>{C[lang].botSourcesTitle}</h2>
+            <p class="ns-note">{C[lang].botSourcesNote}</p>
+            <ul class="ns-srclist">
+              <li><a href={OPENBOT_URL} rel="noopener">openbot.run</a> — {lang === 'zh' ? '2026-12-24 核对' : 'checked 2026-12-24'}</li>
+              <li><a href={OPENBOT_REPO} rel="noopener">github.com/openbot-hub/openbot</a> — {lang === 'zh' ? '2026-12-24 可达' : 'reachable 2026-12-24'}</li>
+            </ul>
+          </section>
+        </div>
+      ))}
+    </main>
+    <SiteFooter />
+    <SiteScript />
+  </body>
+</html>

@@ -228,6 +228,12 @@ a:hover { color: var(--accent-strong); }
   padding: 0 1rem 2rem;
 }
 
+/* 长英文标识符（如 channels.wechatkf.markdown=false）在窄屏也要能折行。 */
+.ns-main p,
+.ns-main li {
+  overflow-wrap: anywhere;
+}
+
 .ns-hero {
   display: grid;
   gap: 1.5rem;

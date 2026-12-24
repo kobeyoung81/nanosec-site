@@ -1,0 +1,114 @@
+---
+import '../../styles/landing.css';
+import SiteHeader from '../../components/SiteHeader.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+import SiteScript from '../../components/SiteScript.astro';
+import { compareLinks, landingCopy } from '../../data/landing';
+import { comparePages } from '../../data/compare';
+
+const langs = ['zh', 'en'] as const;
+const C = comparePages.index;
+const L = landingCopy;
+const titleZh = C.zh.title;
+const titleEn = C.en.title;
+const descZh = C.zh.description;
+const descEn = C.en.description;
+---
+
+<!doctype html>
+<html
+  lang="zh-CN"
+  data-lang-active="zh"
+  data-title-zh={titleZh}
+  data-title-en={titleEn}
+  data-desc-zh={descZh}
+  data-desc-en={descEn}
+>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{titleZh}</title>
+    <meta name="description" content={descZh} />
+    <link rel="canonical" href="https://nanosec.dev/compare/" />
+    <link rel="alternate" hreflang="en" href="https://nanosec.dev/compare/?lang=en" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={titleZh} />
+    <meta property="og:description" content={descZh} />
+    <meta property="og:image" content="https://nanosec.dev/assets/card-home-og-1200x630.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="NanoSec——自托管的多用户 AI 员工平台" />
+    <meta name="twitter:image" content="https://nanosec.dev/assets/card-home-og-1200x630.png" />
+    <meta name="twitter:image:alt" content="NanoSec——自托管的多用户 AI 员工平台" />
+    <link rel="icon" href="/assets/logo-brand-mark-256x256.svg" />
+    <script is:inline>document.documentElement.classList.add('js');</script>
+  </head>
+  <body>
+    <SiteHeader />
+    <main id="main" class="ns-main">
+      {langs.map((lang) => (
+        <div data-lang-block={lang} hidden={lang === 'en'}>
+          {lang === 'zh' ? (
+            <h1>{C[lang].h1}</h1>
+          ) : (
+            <p class="ns-h1" role="heading" aria-level="1">{C[lang].h1}</p>
+          )}
+          <p class="ns-lede">{C[lang].lede}</p>
+
+          <section class="ns-section" id={`${lang}-pages`}>
+            <h2>{C[lang].pagesTitle}</h2>
+            <div class="ns-grid ns-grid-2">
+              <article class="ns-card">
+                <h3>{C[lang].cardTitle}</h3>
+                <p>{C[lang].cardBody}</p>
+                <p class="ns-actions">
+                  <a class="ns-btn ns-btn-primary" href="/compare/openbot/">{C[lang].cardCta}</a>
+                </p>
+              </article>
+            </div>
+          </section>
+
+          <section class="ns-section" id={`${lang}-summary`}>
+            <h2>{C[lang].homepageTitle}</h2>
+            <div class="ns-table-wide" role="region" aria-label={C[lang].homepageTitle} tabindex="0">
+              <table class="ns-compare-table">
+                <thead>
+                  <tr>
+                    {L[lang].compare.head.map((h: string) => <th scope="col">{h || '\u00a0'}</th>)}
+                  </tr>
+                </thead>
+                <tbody>
+                  {L[lang].compare.rows.map((row: string[]) => (
+                    <tr>
+                      <th scope="row">{row[0]}</th>
+                      <td>{row[1]}</td>
+                      <td>{row[2]}</td>
+                      <td class="ns-compare-ours">{row[3]}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <p class="ns-note">
+              <a href={C[lang].homepageHref}>{C[lang].homepageNote}</a>
+            </p>
+            <h3>{C[lang].howTitle}</h3>
+            <ul>
+              {C[lang].how.map((line: string) => <li>{line}</li>)}
+            </ul>
+            <p class="ns-note">
+              {compareLinks.map((l, j) => (
+                <span>
+                  {j > 0 ? ' · ' : ''}
+                  <a href={l.href}>{l.label}</a>
+                </span>
+              ))}
+            </p>
+          </section>
+        </div>
+      ))}
+    </main>
+    <SiteFooter />
+    <SiteScript />
+  </body>
+</html>

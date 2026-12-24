@@ -43,7 +43,7 @@ export default defineConfig({
     starlight({
       title: 'NanoSec',
       description:
-        'NanoSec 是自托管的多用户 AI 员工平台：每位 AI 员工一个隔离容器，企微、飞书、微信客服、网页与 CLI 到同一个员工、同一份历史。Go 编写，AGPL-3.0。',
+        'NanoSec 是自托管的多用户 AI 员工平台：每个账号一个隔离容器，账号下的多个智能体共用它；企微、飞书、微信客服、网页与 CLI 到同一个人、同一份历史。Go 编写，AGPL-3.0。',
       logo: {
         src: './public/assets/logo-brand-mark-256x256.svg',
         alt: 'NanoSec',
@@ -74,8 +74,7 @@ export default defineConfig({
       },
       customCss: ['./src/styles/site.css'],
     }),
-    // O1 未锁定：对照页在锁定前不进 sitemap（页面本身带 noindex）。
-    sitemap({ filter: (page) => !page.includes('/compare/openbot/') }),
+    sitemap(),
     legacyCss(),
   ],
 });

@@ -15,10 +15,10 @@ export const src = (path: string, start?: number, end?: number): Link => ({
 export const navItems: { href: string; zh: string; en: string }[] = [
   { href: '#product', zh: '产品', en: 'Product' },
   { href: '#orchestration', zh: '编排', en: 'Orchestration' },
-  { href: '#channels', zh: '渠道', en: 'Channels' },
+  { href: '/channels/', zh: '渠道', en: 'Channels' },
   { href: '#deploy', zh: '部署', en: 'Deploy' },
-  { href: '#compare', zh: '对比', en: 'Compare' },
-  { href: '#faq', zh: 'FAQ', en: 'FAQ' },
+  { href: '/compare/', zh: '对比', en: 'Compare' },
+  { href: '/faq/', zh: 'FAQ', en: 'FAQ' },
   { href: '/docs/quickstart/', zh: '文档', en: 'Docs' },
   { href: '/changelog/', zh: '版本记录', en: 'Changelog' },
 ];
@@ -272,7 +272,7 @@ export const landingCopy: Record<Lang, any> = {
           body: '交付按资产修订与 locator 记录，验收结论落在评审任务上；验收、变更记录、审计流水都能回溯：事件账本记流程，admin_audit_log 记管理动作。',
           bullets: [
             '验收：评审任务给出结论，引擎只记录不代判。',
-            '变更记录：资产修订带 locator（inline / uri / artifact）。',
+            '变更记录：资产修订带 locator（inline / uri / repo / artifact）。',
             '审计流水：事件账本 + admin_audit_log，打回与重跑留痕。',
           ],
         },
@@ -325,6 +325,8 @@ export const landingCopy: Record<Lang, any> = {
     channels: {
       title: '六条渠道',
       lede: '六条渠道进同一个人、同一份历史。',
+      more: '每条渠道怎么接、能干什么、限制',
+      moreHref: '/channels/',
       items: [
         { name: '网页对话', note: '控制台里的对话入口' },
         { name: '企业微信', note: '企业微信渠道' },
@@ -382,6 +384,10 @@ export const landingCopy: Record<Lang, any> = {
         ['编排', '取决于厂商', '通常没有', '业务单元：角色、资产、流程、人工门'],
         ['许可', '专有', '视项目而定', 'AGPL-3.0'],
       ],
+      moreIndex: '对比页（索引）',
+      moreIndexHref: '/compare/',
+      moreOpenbot: '逐项对照：NanoSec 与 OpenBot',
+      moreOpenbotHref: '/compare/openbot/',
       pickTitle: '什么时候选别人',
       pick: [
         '只服务一个人、不需要隔离、审计与配额 → 单机开源工具更轻。',
@@ -419,10 +425,12 @@ export const landingCopy: Record<Lang, any> = {
     },
     faq: {
       title: 'FAQ',
+      more: '查看全部 8 条常见问题',
+      moreHref: '/faq/',
       items: [
         {
           q: 'NanoSec 是什么？',
-          a: '自托管的多租户 AI 员工平台：每位 AI 员工一个隔离容器，六条渠道到同一个人、同一份历史；Go 编写，一个仓库十个服务，AGPL-3.0。',
+          a: '自托管的多租户 AI 员工平台：每个账号一个隔离容器，账号下的多个智能体共用这个容器；六条渠道到同一个人、同一份历史；Go 编写，一个仓库十个服务，AGPL-3.0。',
         },
         {
           q: '需要什么才能装？',
@@ -458,8 +466,13 @@ export const landingCopy: Record<Lang, any> = {
       title: '事实出处（主仓 9dffdce）',
       lede: '主仓基线：develop @ 9dffdce（v0.5.0-rc13，2026-12-22）。每条宣称旁的链接指向该提交上的文件与行号。',
       note: '自举实证里的 9/9 来自业务单元运行记录（NanoSec 业务单元，2026-12-22），不是仓库文件。',
+      tenantNote: '「多租户」口径来自产品《定位一页纸》；主仓 README.md:9 写作 multi-user。',
     },
     footer: {
+      channels: '渠道',
+      compare: '对比',
+      compareOpenbot: '对比 OpenBot',
+      faq: 'FAQ',
       brand: '品牌资源',
       docs: '快速开始',
       deploy: '部署',
@@ -537,7 +550,7 @@ export const landingCopy: Record<Lang, any> = {
           body: 'Deliveries are recorded as asset revisions with a locator, and the acceptance call lives in review tasks. Acceptance, change records and audit all trace back: the event ledger covers the flow, admin_audit_log covers admin actions.',
           bullets: [
             'Acceptance: review tasks decide; the engine records and does not judge.',
-            'Change record: asset revisions carry a locator (inline / uri / artifact).',
+            'Change record: asset revisions carry a locator (inline / uri / repo / artifact).',
             'Audit trail: event ledger + admin_audit_log keep send-backs and reruns.',
           ],
         },
@@ -590,6 +603,8 @@ export const landingCopy: Record<Lang, any> = {
     channels: {
       title: 'Six channels',
       lede: 'Six channels reach the same person and the same history.',
+      more: 'How to connect each channel, what it does and its limits',
+      moreHref: '/channels/',
       items: [
         { name: 'Web chat', note: 'Chat inside the console' },
         { name: 'WeCom', note: 'WeCom channel' },
@@ -647,6 +662,10 @@ export const landingCopy: Record<Lang, any> = {
         ['Orchestration', 'Depends on the vendor', 'Usually none', 'Business units: roles, assets, flows, human gates'],
         ['License', 'Proprietary', 'Depends on the project', 'AGPL-3.0'],
       ],
+      moreIndex: 'Compare (index)',
+      moreIndexHref: '/compare/',
+      moreOpenbot: 'Item by item: NanoSec vs OpenBot',
+      moreOpenbotHref: '/compare/openbot/',
       pickTitle: 'When to pick something else',
       pick: [
         'Serving one person, with no need for isolation, audit or quotas → a single-user open-source tool is lighter.',
@@ -684,10 +703,12 @@ export const landingCopy: Record<Lang, any> = {
     },
     faq: {
       title: 'FAQ',
+      more: 'All 8 questions',
+      moreHref: '/faq/',
       items: [
         {
           q: 'What is NanoSec?',
-          a: 'A self-hosted, multi-tenant AI staff platform: one isolated container per AI employee, six channels into the same person and the same history; written in Go, ten services in one repository, AGPL-3.0.',
+          a: 'A self-hosted, multi-tenant AI staff platform: one isolated container per account, with several agents sharing it; six channels into the same person and the same history; written in Go, ten services in one repository, AGPL-3.0.',
         },
         {
           q: 'What do I need to install it?',
@@ -723,8 +744,13 @@ export const landingCopy: Record<Lang, any> = {
       title: 'Fact sources (nanosec 9dffdce)',
       lede: 'Repository baseline: develop @ 9dffdce (v0.5.0-rc13, 2026-12-22). Links next to each claim point to the file and line range at that commit.',
       note: 'The 9/9 in the self-hosting proof comes from a business-unit run record (nanosec business unit, 2026-12-22), not a repository file.',
+      tenantNote: '“Multi-tenant” follows the product positioning one-pager; README.md:9 in the repository says multi-user.',
     },
     footer: {
+      channels: 'Channels',
+      compare: 'Compare',
+      compareOpenbot: 'Compare OpenBot',
+      faq: 'FAQ',
       brand: 'Brand assets',
       docs: 'Quick start',
       deploy: 'Deploy',
