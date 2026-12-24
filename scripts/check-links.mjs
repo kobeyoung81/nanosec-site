@@ -17,21 +17,24 @@ const DIST = fileURLToPath(new URL('../dist/', import.meta.url));
 const SITE = 'https://nanosec.dev';
 // astro.config.mjs 里 Starlight 的站点级 description；页面不写自己的描述时会回退到它。
 const SITE_DESCRIPTION =
-  'NanoSec 是自托管的多用户 AI 员工平台：每位 AI 员工一个隔离容器，企微、飞书、微信客服、网页与 CLI 到同一个员工、同一份历史。Go 编写，AGPL-3.0。';
+  'NanoSec 是自托管的多用户 AI 员工平台：每个账号一个隔离容器，账号下的多个智能体共用它；企微、飞书、微信客服、网页与 CLI 到同一个人、同一份历史。Go 编写，AGPL-3.0。';
 
-// 首版 8 页（site-map）。404 进 dist，但不进 sitemap。
+// 首版 8 页（site-map）+ P2 内容页 4 个（/channels/ /compare/ /compare/openbot/ /faq/）。404 进 dist，但不进 sitemap。
 const EXPECTED = [
   '/',
+  '/channels/',
+  '/compare/',
+  '/compare/openbot/',
+  '/faq/',
   '/docs/quickstart/',
   '/security/',
   '/changelog/',
   '/deploy/',
-  '/compare/openbot/',
   '/brand/',
   '/404/',
 ];
-// /404/ 不进 sitemap；/compare/openbot/ 在 O1 锁定前也不进（页面带 noindex）。
-const EXPECTED_IN_SITEMAP = EXPECTED.filter((p) => p !== '/404/' && p !== '/compare/openbot/');
+// /404/ 不进 sitemap；其余页面（含已公开的 /compare/openbot/，B-51）全部进。
+const EXPECTED_IN_SITEMAP = EXPECTED.filter((p) => p !== '/404/');
 
 const BANNED = ['最', '第一', '免费', '一键', '颠覆', '赋能', '本地优先', '数据不出你的电脑'];
 // 不该出现在公开页面里的内容：主目录绝对路径、内部回环端口、内部开发域名、硬编码凭证。
@@ -113,7 +116,7 @@ const pageSet = new Set(htmlFiles.map(urlPathFor));
 for (const expected of EXPECTED) {
   if (!pageSet.has(expected)) fail(`缺少预期页面 ${expected}`);
 }
-if (EXPECTED.every((p) => pageSet.has(p))) ok(`8 个预期页面齐全：${EXPECTED.join(' ')}`);
+if (EXPECTED.every((p) => pageSet.has(p))) ok(`${EXPECTED.length} 个预期页面齐全：${EXPECTED.join(' ')}`);
 
 let linkCount = 0;
 
@@ -188,12 +191,7 @@ for (const file of htmlFiles) {
     if (/type="search"/i.test(html) || /pagefind/i.test(html)) fail(`${name}: 404 页不应有搜索框`);
   }
 
-  if (pageUrl === '/compare/openbot/') {
-    // O1 锁定前不上线：页面标 noindex，且不进 sitemap（由下面的 sitemap 检查保证）。
-    if (!/<meta\s+name="robots"\s+content="noindex"/i.test(html)) {
-      fail(`${name}: O1 未锁定，页面应带 robots noindex`);
-    }
-  }
+  // /compare/openbot/ 的 noindex 与旧 O1 文案由下面「P2 内容页」一节统一断言。
 
   // --- 可见文本：禁用词 ---
   const text = visibleText(html);
@@ -235,10 +233,10 @@ for (const id of [
 for (const nav of [
   'href="#product"',
   'href="#orchestration"',
-  'href="#channels"',
+  'href="/channels/"',
   'href="#deploy"',
-  'href="#compare"',
-  'href="#faq"',
+  'href="/compare/"',
+  'href="/faq/"',
   'href="/docs/quickstart/"',
   'href="/changelog/"',
   'https://github.com/kobeyoung81/nanosec',
@@ -246,6 +244,8 @@ for (const nav of [
   if (!homeHtml.includes(nav)) fail(`首页顶栏缺少入口 ${nav}`);
 }
 if (!homeHtml.includes('href="/brand/"')) fail('首页页脚缺少品牌页入口 /brand/');
+if (!homeHtml.includes('href="/compare/openbot/"')) fail('首页缺少到 /compare/openbot/ 的链接（B-54）');
+if (!homeHtml.includes('href="/faq/"')) fail('首页缺少到 /faq/ 的链接（B-53/B-54）');
 for (const phrase of [
   '把 AI 团队，装进你自己的机房。',
   '看它怎么干活',
@@ -341,7 +341,102 @@ if ((homeHtml.match(/class="ns-faq"/g) ?? []).length < 10) {
   fail('首页 FAQ details 少于 5 条（中英两份）');
 }
 if (!homeHtml.includes('class="ns-evidence"')) fail('首页缺少折叠的事实出处 details');
+if (!homeText.includes('inline / uri / repo / artifact')) fail('首页三幕③ locator 列举缺 repo（B-58）');
+if (/每位 AI 员工一个隔离容器/.test(homeText)) fail('首页仍写「每位 AI 员工一个隔离容器」（B-59）');
+if (!homeText.includes('账号下的多个智能体共用这个容器')) fail('首页 FAQ 第 1 条应写每个账号一个隔离容器（B-59）');
+if (!homeText.includes('「多租户」口径来自产品《定位一页纸》')) fail('首页事实出处应注明「多租户」口径（B-60）');
 ok('首页：独立落地页、中英同结构、11 个分屏、首屏图 ≤200 KB 且有 srcset');
+
+// --- P2 内容页：/channels/ /compare/ /compare/openbot/ /faq/（B-50..B-56）---
+const pageHtml = (p) => readFileSync(join(DIST, p.slice(1), 'index.html'), 'utf8');
+const bilingual = (name, html) => {
+  const zh = (html.match(/data-lang-block="zh"/g) ?? []).length;
+  const en = (html.match(/data-lang-block="en"/g) ?? []).length;
+  if (zh === 0 || zh !== en) fail(`${name}: 中英结构不一致（zh=${zh}, en=${en}）`);
+  if (!html.includes('data-set-lang="zh"') || !html.includes('data-set-lang="en"')) {
+    fail(`${name}: 缺少可点的语言切换按钮`);
+  }
+};
+
+const channelsHtml = pageHtml('/channels/');
+const channelsText = visibleText(channelsHtml);
+bilingual('/channels/', channelsHtml);
+for (const id of ['web', 'wecom', 'feishu', 'wechatkf', 'cli', 'miniapp']) {
+  if (!channelsHtml.includes(`id="zh-ch-${id}"`) || !channelsHtml.includes(`id="en-ch-${id}"`)) {
+    fail(`/channels/: 缺少渠道小节 ${id}`);
+  }
+}
+for (const phrase of [
+  '六条渠道：怎么接、能干什么、限制',
+  '渠道配置（通用）',
+  '网页对话',
+  '企业微信',
+  '飞书',
+  '微信客服',
+  '微信小程序',
+  '怎么接',
+  '能干什么',
+  '限制',
+  'How to connect',
+  'What it does',
+  'Limits',
+  '不是主通用聊天界面',
+]) {
+  if (!channelsText.includes(phrase)) fail(`/channels/: 缺少内容「${phrase}」`);
+}
+for (const [label, expected] of [
+  ['怎么接', 6],
+  ['能干什么', 6],
+  ['限制', 6],
+]) {
+  const n = (channelsHtml.match(new RegExp(`<h3>${label}</h3>`, 'g')) ?? []).length;
+  if (n !== expected) fail(`/channels/: 中文「${label}」小节 ${n} 个，期望 ${expected}`);
+}
+
+const faqHtml = pageHtml('/faq/');
+const faqText = visibleText(faqHtml);
+bilingual('/faq/', faqHtml);
+if ((faqHtml.match(/class="ns-faq"/g) ?? []).length < 16) fail('/faq/: FAQ details 少于 16 条（中英各 8 条）');
+if (/每位 AI 员工一个隔离容器/.test(faqText)) fail('/faq/: 仍写「每位 AI 员工一个隔离容器」（B-59）');
+if (!faqText.includes('账号下的多个智能体共用这个容器')) fail('/faq/: 第 1 条应写每个账号一个隔离容器（B-59）');
+if (!faqText.includes('「多租户」口径来自产品《定位一页纸》')) fail('/faq/: 事实出处应注明「多租户」口径（B-60）');
+
+const compareIndexHtml = pageHtml('/compare/');
+const compareIndexText = visibleText(compareIndexHtml);
+bilingual('/compare/', compareIndexHtml);
+if (!compareIndexHtml.includes('href="/compare/openbot/"')) fail('/compare/: 缺少到 /compare/openbot/ 的入口');
+if (!compareIndexText.includes('openbot.run')) fail('/compare/: 缺少对照对象 openbot.run');
+if (!compareIndexHtml.includes('href="/#compare"')) fail('/compare/: 缺少回首页对比一节的入口');
+if (!compareIndexHtml.includes('class="ns-compare-table"')) fail('/compare/: 缺少类别级对比表');
+
+const compareHtml = pageHtml('/compare/openbot/');
+const compareText = visibleText(compareHtml);
+bilingual('/compare/openbot/', compareHtml);
+if (/<meta\s+name="robots"\s+content="noindex"/i.test(compareHtml)) {
+  fail('/compare/openbot/: 已公开（B-51），不应再带 robots noindex');
+}
+for (const stale of ['本页不应上线', '待锁定', 'O1']) {
+  if (compareText.includes(stale)) fail(`/compare/openbot/: 还含旧文案「${stale}」`);
+}
+if (!compareText.includes('openbot.run')) fail('/compare/openbot/: 缺少对照对象 openbot.run');
+if (!compareText.includes('2026-12-24')) fail('/compare/openbot/: 缺少核查日期 2026-12-24');
+if (!compareText.includes('未公开')) fail('/compare/openbot/: 查不到的项应写「未公开」');
+let botCells = 0;
+for (const tbody of compareHtml.matchAll(/<tbody>([\s\S]*?)<\/tbody>/g)) {
+  for (const rowHtml of tbody[1].matchAll(/<tr\b[\s\S]*?<\/tr>/g)) {
+    const tds = [...rowHtml[0].matchAll(/<td\b[^>]*>([\s\S]*?)<\/td>/g)].map((m) => m[1]);
+    if (tds.length < 2) continue;
+    botCells += 1;
+    const right = tds[tds.length - 1];
+    const hasSource =
+      /未公开|Not published/.test(right) || /href="https:\/\/openbot\.run\/?"/.test(right);
+    if (!hasSource) {
+      fail(`/compare/openbot/: 右列有一格既没有出处也没有写「未公开」：${visibleText(right).slice(0, 60)}`);
+    }
+  }
+}
+if (botCells < 28) fail(`/compare/openbot/: 对照表右列 ${botCells} 格，期望中英共 ≥28 格（14 行 × 2）`);
+ok('P2 内容页：/channels/、/compare/、/compare/openbot/、/faq/ 中英同结构、断言齐全');
 
 // --- sitemap ---
 const sitemapFiles = readdirSync(DIST).filter((f) => /^sitemap-\d+\.xml$/.test(f));

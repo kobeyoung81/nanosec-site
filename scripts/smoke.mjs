@@ -217,7 +217,18 @@ async function goto(page, path, width, height) {
   await sleep(450);
 }
 
-const PAGES = ['/', '/docs/quickstart/', '/security/', '/changelog/', '/deploy/', '/brand/'];
+const PAGES = [
+  '/',
+  '/channels/',
+  '/compare/',
+  '/compare/openbot/',
+  '/faq/',
+  '/docs/quickstart/',
+  '/security/',
+  '/changelog/',
+  '/deploy/',
+  '/brand/',
+];
 const WIDTHS = [
   { width: 1440, height: 900 },
   { width: 1024, height: 768 },
@@ -590,6 +601,155 @@ try {
         return true;
       })()`,
     );
+    if (page.errors.length > 0) fail(`${tag}: 未捕获错误 ${page.errors.join(' | ')}`);
+  }
+
+  // P2 内容页（/channels/ /compare/ /compare/openbot/ /faq/）：中英切换、?lang=en、导航与页面结构
+  const CONTENT_PAGES = ['/channels/', '/compare/', '/compare/openbot/', '/faq/'];
+  for (const path of CONTENT_PAGES) {
+    for (const { width, height } of [WIDTHS[0], WIDTHS[3]]) {
+      page.errors.length = 0;
+      await goto(page, path, width, height);
+      const tag = `${LABEL} ${width}px ${path}`;
+      const langState = await evaluate(
+        page,
+        `(() => {
+          const visible = (el) => {
+            const r = el.getBoundingClientRect();
+            const cs = getComputedStyle(el);
+            return r.width > 0 && r.height > 0 && cs.display !== 'none' && cs.visibility !== 'hidden';
+          };
+          const block = (lang) => document.querySelector('[data-lang-block="' + lang + '"]');
+          const state = () => ({
+            htmlLang: document.documentElement.lang,
+            zh: block('zh') ? visible(block('zh')) : false,
+            en: block('en') ? visible(block('en')) : false,
+            title: document.title,
+          });
+          const before = state();
+          document.querySelector('[data-set-lang="en"]').click();
+          const en = state();
+          document.querySelector('[data-set-lang="zh"]').click();
+          const zh = state();
+          return {
+            before,
+            en,
+            zh,
+            nav: [...document.querySelectorAll('.ns-nav a')].map((a) => a.getAttribute('href')),
+            blocksZh: document.querySelectorAll('[data-lang-block="zh"]').length,
+            blocksEn: document.querySelectorAll('[data-lang-block="en"]').length,
+          };
+        })()`,
+      );
+      if (!langState.before.zh || langState.before.en) fail(`${tag} 双语：初始应只显示中文 ${JSON.stringify(langState.before)}`);
+      if (langState.en.zh || !langState.en.en || langState.en.htmlLang !== 'en') {
+        fail(`${tag} 双语：切到英文后 ${JSON.stringify(langState.en)}`);
+      }
+      if (!langState.zh.zh || langState.zh.en || langState.zh.htmlLang !== 'zh-CN') {
+        fail(`${tag} 双语：切回中文后 ${JSON.stringify(langState.zh)}`);
+      }
+      if (langState.blocksZh === 0 || langState.blocksZh !== langState.blocksEn) {
+        fail(`${tag}: 中英块数不一致 zh=${langState.blocksZh} en=${langState.blocksEn}`);
+      }
+      if (width === WIDTHS[0].width) {
+        if (langState.nav.length !== 9) fail(`${tag}: 桌面导航入口 ${langState.nav.length}，期望 9`);
+        if (!langState.nav.includes('/#product')) fail(`${tag}: 内容页顶栏首页锚点应带 / 前缀 ${JSON.stringify(langState.nav)}`);
+        if (!langState.nav.includes('/channels/') || !langState.nav.includes('/compare/') || !langState.nav.includes('/faq/')) {
+          fail(`${tag}: 顶栏缺 /channels/ /compare/ /faq/ ${JSON.stringify(langState.nav)}`);
+        }
+      }
+      await goto(page, path + '?lang=en', width, height);
+      const queryLang = await evaluate(
+        page,
+        `(() => {
+          const visible = (el) => {
+            const r = el.getBoundingClientRect();
+            const cs = getComputedStyle(el);
+            return r.width > 0 && r.height > 0 && cs.display !== 'none' && cs.visibility !== 'hidden';
+          };
+          return {
+            htmlLang: document.documentElement.lang,
+            enVisible: visible(document.querySelector('[data-lang-block="en"]')),
+            zhVisible: visible(document.querySelector('[data-lang-block="zh"]')),
+          };
+        })()`,
+      );
+      if (queryLang.htmlLang !== 'en' || !queryLang.enVisible || queryLang.zhVisible) {
+        fail(`${tag}: ?lang=en 未切到英文 ${JSON.stringify(queryLang)}`);
+      }
+      await evaluate(page, `(() => { try { localStorage.removeItem('nanosec-lang'); } catch {} return true; })()`);
+      if (page.errors.length > 0) fail(`${tag}: 未捕获错误 ${page.errors.join(' | ')}`);
+    }
+  }
+
+  // 内容页窄屏：自写菜单可开、入口 9 个且 ≥44px，打开后不横向溢出
+  for (const path of CONTENT_PAGES) {
+    page.errors.length = 0;
+    await goto(page, path, 390, 844);
+    const tag = `${LABEL} 390px ${path} 顶部菜单`;
+    const menu = await evaluate(
+      page,
+      `(() => {
+        const details = document.querySelector('.ns-mobile-nav');
+        if (!details) return { ok: false, why: 'no .ns-mobile-nav' };
+        details.querySelector('summary').click();
+        const links = [...details.querySelectorAll('.ns-mobile-panel a')].map((a) => {
+          const r = a.getBoundingClientRect();
+          return { text: a.textContent.trim(), w: Math.round(r.width), h: Math.round(r.height) };
+        });
+        return { ok: true, opened: details.open, links, overflow: document.documentElement.scrollWidth > window.innerWidth + 1 };
+      })()`,
+    );
+    if (!menu.ok) fail(`${tag}: ${menu.why}`);
+    else {
+      if (!menu.opened) fail(`${tag}: 菜单没有打开`);
+      if (menu.links.length !== 9) fail(`${tag}: 链接数 ${menu.links.length}，期望 9`);
+      for (const link of menu.links) {
+        if (link.w < 44 || link.h < 44) fail(`${tag}: 菜单链接「${link.text}」${link.w}×${link.h} < 44`);
+      }
+      if (menu.overflow) fail(`${tag}: 打开菜单后横向溢出`);
+    }
+    if (page.errors.length > 0) fail(`${tag}: 未捕获错误 ${page.errors.join(' | ')}`);
+  }
+
+  // /faq/：8 条 details 可展开；/channels/：六节齐全
+  {
+    page.errors.length = 0;
+    await goto(page, '/faq/', 390, 844);
+    const tag = `${LABEL} 390px /faq/ details`;
+    const faq = await evaluate(
+      page,
+      `(() => {
+        const visible = (el) => {
+          const r = el.getBoundingClientRect();
+          const cs = getComputedStyle(el);
+          return r.width > 0 && r.height > 0 && cs.display !== 'none' && cs.visibility !== 'hidden';
+        };
+        const first = document.querySelector('[data-lang-block="zh"] .ns-faq');
+        const body = first ? first.querySelector('.ns-faq-body') : null;
+        const before = first ? first.open : null;
+        if (first) first.querySelector('summary').click();
+        return {
+          count: document.querySelectorAll('[data-lang-block="zh"] .ns-faq').length,
+          before,
+          after: first ? first.open : null,
+          bodyVisible: body ? visible(body) : false,
+        };
+      })()`,
+    );
+    if (faq.count !== 8) fail(`${tag}: 中文 FAQ 条数 ${faq.count}，期望 8`);
+    if (faq.before || !faq.after || !faq.bodyVisible) fail(`${tag}: details 未展开 ${JSON.stringify(faq)}`);
+    if (page.errors.length > 0) fail(`${tag}: 未捕获错误 ${page.errors.join(' | ')}`);
+  }
+  {
+    page.errors.length = 0;
+    await goto(page, '/channels/', 390, 844);
+    const tag = `${LABEL} 390px /channels/ 六节`;
+    const sections = await evaluate(
+      page,
+      `(() => document.querySelectorAll('[data-lang-block="zh"] section[id^="zh-ch-"]').length)()`,
+    );
+    if (sections !== 6) fail(`${tag}: 渠道小节 ${sections} 个，期望 6`);
     if (page.errors.length > 0) fail(`${tag}: 未捕获错误 ${page.errors.join(' | ')}`);
   }
 
