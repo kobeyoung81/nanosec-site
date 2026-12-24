@@ -81,6 +81,8 @@ export const actLinks = [
     src('nanobusiness/internal/spec/schema.json', 236, 243),
     src('nanobusiness/internal/service/runtime.go', 2269, 2276),
     src('nanobusiness/internal/service/runtime.go', 2294, 2306),
+    src('nanobusiness/internal/service/runtime.go', 1545, 1575),
+    src('docs/ARCHITECTURE.md', 1175, 1178),
     src('docs/ARCHITECTURE.md', 1205, 1208),
   ],
   [
@@ -160,6 +162,7 @@ export const evidenceGroups = [
       src('nanobusiness/internal/spec/schema.json', 236, 243),
       src('nanobusiness/internal/service/runtime.go', 2269, 2276),
       src('nanobusiness/internal/service/runtime.go', 2294, 2306),
+      src('nanobusiness/internal/service/runtime.go', 1545, 1575),
       src('docs/ARCHITECTURE.md', 1144, 1210),
     ],
   },
