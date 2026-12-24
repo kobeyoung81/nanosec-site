@@ -42,6 +42,8 @@ html[data-menu-open] body { overflow: hidden; }
 .ns-nav a {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
+  min-width: 2.75rem;
   min-height: 2.75rem;
   padding: 0.3rem 0.6rem;
   border-radius: 0.4rem;
