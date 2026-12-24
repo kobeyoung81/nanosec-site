@@ -1,0 +1,26 @@
+---
+const path = Astro.url.pathname.replace(/\/+$/, '') || '/';
+const items = [
+  { href: '/', label: '首页' },
+  { href: '/docs/quickstart/', label: '快速开始' },
+  { href: '/deploy/', label: '部署' },
+  { href: '/security/', label: '安全' },
+  { href: '/changelog/', label: '版本记录' },
+  { href: '/brand/', label: '品牌' },
+];
+const isActive = (href: string) =>
+  href === '/' ? path === '/' : path === href.replace(/\/$/, '');
+---
+
+<div class="ns-header">
+  <a class="ns-brand" href="/" aria-label="NanoSec 首页">
+    <img src="/assets/logo-brand-mark-256x256.svg" alt="" width="28" height="28" />
+    <span>NanoSec</span>
+  </a>
+  <nav class="ns-nav" aria-label="站点导航">
+    {items.map((it) => (
+      <a href={it.href} aria-current={isActive(it.href) ? 'page' : undefined}>{it.label}</a>
+    ))}
+  </nav>
+  <a class="ns-source" href="https://github.com/kobeyoung81/nanosec" rel="noopener">源码</a>
+</div>

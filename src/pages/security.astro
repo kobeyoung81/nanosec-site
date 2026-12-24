@@ -1,0 +1,165 @@
+---
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import { srcUrl } from '../lib/sources';
+---
+
+<StarlightPage
+  frontmatter={{
+    title: '安全：边界、权限与审计',
+    description:
+      'NanoSec 的安全边界、容器隔离、身份与入口、五角色权限、审计日志、配额，以及漏洞报告流程。每条宣称附主仓出处。',
+  }}
+  hasSidebar={false}
+>
+  <p class="ns-lede">
+    NanoSec 跑在你自己的基础设施里；数据在你的 MongoDB 和容器卷里。下面逐项说明边界、隔离、身份、权限、审计与漏洞报告，每条都能在主仓找到出处。
+  </p>
+
+  <figure class="ns-shot">
+    <img
+      src="/assets/diagram-security-isolation-zh-1040x660.svg"
+      alt="隔离与边界示意图：每账号一个容器，容器拿不到数据库 URI，会话以 JSONL 存在容器内，配额分三档，Docker socket 只在供给服务"
+      width="1040"
+      height="660"
+    />
+    <figcaption>隔离与边界示意（依据 ARCHITECTURE.md §3.5、§3.6、§6 与 DEPLOYMENT.md §3 绘制）。</figcaption>
+  </figure>
+
+  <section class="ns-section">
+    <h2>边界</h2>
+    <ul>
+      <li>唯一的外部依赖是你指向的模型 API；没有队列、没有对象存储、没有厂商 SaaS。</li>
+      <li>一个 MongoDB：每个模块只写自己的前缀；跨模块读写走带 <code>NANOSEC_BUS_INTERNAL_TOKEN</code> 的内部 HTTP，令牌未配置即拒。</li>
+      <li>镜像公开在 Docker Hub（<code>kobeyoung81/&lt;service&gt;</code>），集群不需要拉取密钥。</li>
+    </ul>
+    <p class="ns-card-footnote">
+      出处：<a href={srcUrl('README.md', 60, 61)}>README.md:60-61</a>、
+      <a href={srcUrl('docs/DEPLOYMENT.md', 31, 46)}>DEPLOYMENT.md:31-46</a>、
+      <a href={srcUrl('docs/DEPLOYMENT.md', 52, 53)}>DEPLOYMENT.md:52-53</a>
+    </p>
+  </section>
+
+  <section class="ns-section">
+    <h2>隔离</h2>
+    <ul>
+      <li>每个账号的智能体在独立容器里运行（Docker / Swarm / Kubernetes），容器里每个智能体一个子进程，各跑自己的会话与工具。</li>
+      <li>容器只拿共享的内部令牌、管理台地址和时区，拿不到数据库 URI。</li>
+      <li>会话的权威副本是容器内按会话 id 命名的 JSONL 文件；门户里的会话只是可重建的投影。</li>
+    </ul>
+    <p class="ns-card-footnote">
+      出处：<a href={srcUrl('docs/ARCHITECTURE.md', 57, 57)}>ARCHITECTURE.md:57</a>、
+      <a href={srcUrl('docs/ARCHITECTURE.md', 738, 740)}>ARCHITECTURE.md:738-740</a>、
+      <a href={srcUrl('docs/ARCHITECTURE.md', 649, 650)}>ARCHITECTURE.md:649-650</a>、
+      <a href={srcUrl('README.md', 53, 54)}>README.md:53-54</a>
+    </p>
+  </section>
+
+  <section class="ns-section">
+    <h2>身份与入口</h2>
+    <ul>
+      <li>令牌用 RS256；密钥对在首次启动时生成并存进平台配置，各副本用同一把钥，使用方通过 JWKS 校验。</li>
+      <li>每个模块的 <code>/internal/*</code> 都要共享令牌 <code>NANOSEC_BUS_INTERNAL_TOKEN</code>（常数时间比较）；未配置令牌时受保护路由拒绝而不是放行。</li>
+      <li>匿名面只有健康检查、登录/注册、JWKS 与听写 WebSocket（<code>/ws/voice</code>，用一次性 id 认证）；其余都要内部令牌或用户令牌。</li>
+      <li>总线的 REST 面把按 IP 限流放在中间件链的外层。</li>
+    </ul>
+    <p class="ns-card-footnote">
+      出处：<a href={srcUrl('docs/ARCHITECTURE.md', 759, 762)}>ARCHITECTURE.md:759-762</a>、
+      <a href={srcUrl('docs/ARCHITECTURE.md', 1069, 1072)}>ARCHITECTURE.md:1069-1072</a>、
+      <a href={srcUrl('docs/ARCHITECTURE.md', 432, 433)}>ARCHITECTURE.md:432-433</a>、
+      <a href={srcUrl('docs/ARCHITECTURE.md', 1073, 1076)}>ARCHITECTURE.md:1073-1076</a>
+    </p>
+  </section>
+
+  <section class="ns-section">
+    <h2>权限</h2>
+    <p>平台有五个角色。产品名与数据库值不同：Operations 存为 <code>support</code>，DevOps 存为 <code>operator</code>。</p>
+    <div class="ns-table-wide">
+      <table>
+        <thead>
+          <tr><th>角色</th><th>数据库值</th><th>能看的分区</th><th>能做什么</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Admin</td><td><code>admin</code></td><td>全部</td><td>全部动作，含改角色；可授予 <code>admin</code></td></tr>
+          <tr><td>Operations</td><td><code>support</code></td><td>Overview、Operations</td><td>管理非管理员用户（角色、档位、冻结、删除/恢复、重置密码）及其容器、智能体与存储</td></tr>
+          <tr><td>DevOps</td><td><code>operator</code></td><td>Overview、Management、Messages</td><td>平台配置、模型、能力、智能体类型、runner、告警规则</td></tr>
+          <tr><td>Audit</td><td><code>auditor</code></td><td>Overview、Audit</td><td>读操作日志、会话日志、运行时状态</td></tr>
+          <tr><td>Normal user</td><td><code>user</code></td><td>Workspace</td><td>无管理端访问权</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul>
+      <li>只有 <code>admin</code> 能授予或收回 <code>admin</code> 角色；Operations 只能分配非管理员角色，不能操作管理员账号。</li>
+      <li>在岗管理员只剩一名时，该管理员不能被降级、冻结或删除。</li>
+    </ul>
+    <p class="ns-card-footnote">
+      出处：<a href={srcUrl('docs/MANAGEMENT_PORTAL_DESIGN.md', 693, 714)}>MANAGEMENT_PORTAL_DESIGN.md:693-714</a>
+    </p>
+  </section>
+
+  <section class="ns-section">
+    <h2>审计与配额</h2>
+    <ul>
+      <li>管理动作写入 <code>admin_audit_log</code>；只有 nanoadmin 写它（通过 <code>POST /api/v1/internal/audit</code>），写失败不影响用户动作。</li>
+      <li>容器配额来自账号档位（<code>auth_users.tier</code>）：<code>free</code> 512 MB / 1 CPU，<code>pro</code> 2048 MB / 2 CPU，<code>ultra</code> 4096 MB / 4 CPU。</li>
+      <li>工作库按用户设存储上限，默认 2 GiB（<code>NANOARTIFACTS_QUOTA_BYTES=2147483648</code>），按内容去重后计入：同一份字节发布两次只算一次。</li>
+    </ul>
+    <p class="ns-card-footnote">
+      出处：<a href={srcUrl('docs/ARCHITECTURE.md', 797, 799)}>ARCHITECTURE.md:797-799</a>、
+      <a href={srcUrl('docs/ARCHITECTURE.md', 732, 734)}>ARCHITECTURE.md:732-734</a>、
+      <a href={srcUrl('.env.example', 33, 35)}>.env.example:33-35</a>
+    </p>
+  </section>
+
+  <section class="ns-section">
+    <h2>风险面</h2>
+    <ul>
+      <li>供给服务（nanoprovisioner）持有宿主 Docker socket：它被攻破就等于宿主沦陷；整个栈只有它拿到这个挂载。</li>
+      <li>不在受理范围：运维者自己的错误配置（共享令牌提交到公开仓库、把未认证的 MongoDB 暴露到公网、把模型 API key 放进管理员可读的 <code>admin_config</code>）。</li>
+    </ul>
+    <p class="ns-card-footnote">
+      出处：<a href={srcUrl('docs/ARCHITECTURE.md', 1081, 1082)}>ARCHITECTURE.md:1081-1082</a>、
+      <a href={srcUrl('SECURITY.md', 50, 54)}>SECURITY.md:50-54</a>
+    </p>
+  </section>
+
+  <section class="ns-section">
+    <h2>报漏洞</h2>
+    <p>不要在公开 issue、discussion 或 PR 里描述问题。用 GitHub 的私密漏洞报告（仓库的 <strong>Security</strong> → <strong>Report a vulnerability</strong>）；Gitee 镜像没有这个功能时，通过仓库所有者在 Gitee 主页上的地址私下联系，并说明仓库与受影响的界面。</p>
+    <ul>
+      <li>3 个工作日内确认收到。</li>
+      <li>10 个工作日内确认或否决，并告知计划修复窗口。</li>
+      <li>除非你要求，会在版本说明里致谢。</li>
+      <li>公开前请给 90 天；修复更早上线且双方约好日期可以提前。</li>
+    </ul>
+    <p class="ns-card-footnote">
+      出处：<a href={srcUrl('SECURITY.md', 8, 16)}>SECURITY.md:8-16</a>、
+      <a href={srcUrl('SECURITY.md', 28, 35)}>SECURITY.md:28-35</a>
+    </p>
+  </section>
+
+  <section class="ns-section">
+    <h2>许可</h2>
+    <p>代码以 AGPL-3.0 授权。名称与 logo 不随代码授权，商标条款另行声明。</p>
+    <p class="ns-card-footnote">
+      出处：<a href={srcUrl('LICENSE')}>LICENSE</a>、
+      <a href={srcUrl('NOTICE', 10, 11)}>NOTICE:10-11</a>
+    </p>
+  </section>
+
+  <footer class="ns-sources">
+    <h2>事实出处（主仓 9dffdce）</h2>
+    <ul>
+      <li><a href={srcUrl('docs/ARCHITECTURE.md', 57)}>ARCHITECTURE.md:57</a> 容器与会话</li>
+      <li><a href={srcUrl('docs/ARCHITECTURE.md', 649, 650)}>ARCHITECTURE.md:649-650</a> JSONL 权威副本</li>
+      <li><a href={srcUrl('docs/ARCHITECTURE.md', 732, 734)}>ARCHITECTURE.md:732-734</a> 配额</li>
+      <li><a href={srcUrl('docs/ARCHITECTURE.md', 738, 740)}>ARCHITECTURE.md:738-740</a> 容器环境</li>
+      <li><a href={srcUrl('docs/ARCHITECTURE.md', 797, 799)}>ARCHITECTURE.md:797-799</a> 审计日志</li>
+      <li><a href={srcUrl('docs/ARCHITECTURE.md', 1069, 1076)}>ARCHITECTURE.md:1069-1076</a> 内部令牌与匿名面</li>
+      <li><a href={srcUrl('docs/ARCHITECTURE.md', 1081, 1082)}>ARCHITECTURE.md:1081-1082</a> Docker socket</li>
+      <li><a href={srcUrl('docs/MANAGEMENT_PORTAL_DESIGN.md', 693, 714)}>MANAGEMENT_PORTAL_DESIGN.md:693-714</a> 五角色</li>
+      <li><a href={srcUrl('docs/DEPLOYMENT.md', 31, 46)}>DEPLOYMENT.md:31-46</a> 模块前缀</li>
+      <li><a href={srcUrl('SECURITY.md', 8, 35)}>SECURITY.md:8-35</a> 漏洞报告</li>
+      <li><a href={srcUrl('NOTICE', 10, 11)}>NOTICE:10-11</a> 商标</li>
+    </ul>
+  </footer>
+</StarlightPage>

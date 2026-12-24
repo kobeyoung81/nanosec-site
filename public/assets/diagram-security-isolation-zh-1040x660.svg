@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 660" width="1040" height="660" role="img" aria-label="NanoSec 隔离：每个账号一个容器，容器只拿共享令牌与管理台地址，没有数据库 URI；会话原文是容器内 JSONL，门户只存投影；各服务共用一个 MongoDB，每个模块只写自己的前缀">
+  <title>NanoSec 隔离与边界</title>
+  <g font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', Arial, sans-serif">
+  <rect x="1" y="1" width="1038" height="658" rx="18" fill="#f5f8fc" stroke="#d2dae6" stroke-width="2"/>
+  <text x="40" y="44" font-size="22" font-weight="600" fill="#0f172a">每个账号一个容器：隔离与边界</text>
+  <text x="1000" y="44" font-size="15" text-anchor="end" fill="#4c5c72">NanoSec</text>
+  <rect x="25" y="60" width="150" height="38" rx="9" fill="#ffffff" stroke="#e4eaf2" stroke-width="1.5"/>
+  <text x="100.0" y="84.4" font-size="15" text-anchor="middle" fill="#4c5c72">网页对话</text>
+  <path d="M100 98V108" stroke="#b3c0d1" stroke-width="2" fill="none"/>
+  <rect x="193" y="60" width="150" height="38" rx="9" fill="#ffffff" stroke="#e4eaf2" stroke-width="1.5"/>
+  <text x="268.0" y="84.4" font-size="15" text-anchor="middle" fill="#4c5c72">企业微信</text>
+  <path d="M268 98V108" stroke="#b3c0d1" stroke-width="2" fill="none"/>
+  <rect x="361" y="60" width="150" height="38" rx="9" fill="#ffffff" stroke="#e4eaf2" stroke-width="1.5"/>
+  <text x="436.0" y="84.4" font-size="15" text-anchor="middle" fill="#4c5c72">飞书</text>
+  <path d="M436 98V108" stroke="#b3c0d1" stroke-width="2" fill="none"/>
+  <rect x="529" y="60" width="150" height="38" rx="9" fill="#ffffff" stroke="#e4eaf2" stroke-width="1.5"/>
+  <text x="604.0" y="84.4" font-size="15" text-anchor="middle" fill="#4c5c72">微信客服</text>
+  <path d="M604 98V108" stroke="#b3c0d1" stroke-width="2" fill="none"/>
+  <rect x="697" y="60" width="150" height="38" rx="9" fill="#ffffff" stroke="#e4eaf2" stroke-width="1.5"/>
+  <text x="772.0" y="84.4" font-size="15" text-anchor="middle" fill="#4c5c72">CLI</text>
+  <path d="M772 98V108" stroke="#b3c0d1" stroke-width="2" fill="none"/>
+  <rect x="865" y="60" width="150" height="38" rx="9" fill="#ffffff" stroke="#e4eaf2" stroke-width="1.5"/>
+  <text x="940.0" y="84.4" font-size="15" text-anchor="middle" fill="#4c5c72">微信小程序</text>
+  <path d="M940 98V108" stroke="#b3c0d1" stroke-width="2" fill="none"/>
+  <path d="M100 108H940" stroke="#b3c0d1" stroke-width="2" fill="none"/>
+  <path d="M410 108V114" stroke="#b3c0d1" stroke-width="2" fill="none"/>
+  <path d="M405 112L410 120L415 112" stroke="#b3c0d1" stroke-width="2" fill="none"/>
+  <rect x="300" y="120" width="220" height="44" rx="12" fill="#ffffff" stroke="#d2dae6" stroke-width="1.5"/>
+  <text x="410" y="148" font-size="17" font-weight="600" text-anchor="middle" fill="#0f172a">网关 gateway</text>
+  <path d="M520 142H534" stroke="#b3c0d1" stroke-width="2" fill="none"/>
+  <path d="M532 137L540 142L532 147" stroke="#b3c0d1" stroke-width="2" fill="none"/>
+  <rect x="540" y="120" width="220" height="44" rx="12" fill="#e6eefd" stroke="#2563eb" stroke-width="2"/>
+  <text x="650" y="140" font-size="17" font-weight="600" text-anchor="middle" fill="#0f172a">总线 bus</text>
+  <text x="650" y="158" font-size="13" text-anchor="middle" fill="#4c5c72">只传消息</text>
+  <path d="M650 164V172" stroke="#b3c0d1" stroke-width="2" fill="none"/>
+  <path d="M645 170L650 178L655 170" stroke="#b3c0d1" stroke-width="2" fill="none"/>
+  <rect x="25" y="178" width="990" height="272" rx="16" fill="none" stroke="#d2dae6" stroke-width="1.5"/>
+  <text x="45" y="200" font-size="15" fill="#4c5c72">宿主 · 编排：docker / swarm / k8s</text>
+  <text x="995" y="200" font-size="13" text-anchor="end" fill="#4c5c72">按套餐配额：free 512 MB / 1 CPU · pro 2048 MB / 2 CPU · ultra 4096 MB / 4 CPU</text>
+  <rect x="45" y="210" width="430" height="46" rx="11" fill="#ffffff" stroke="#d2dae6" stroke-width="1.5"/>
+  <text x="61" y="230" font-size="16" font-weight="600" fill="#0f172a">nanoprovisioner</text>
+  <text x="61" y="248" font-size="13" fill="#4c5c72">创建 · 重启 · 销毁容器 —— 全栈唯一持有宿主 Docker socket 的服务</text>
+  <path d="M260 256V266" stroke="#b3c0d1" stroke-width="2" fill="none"/>
+  <path d="M255 264L260 272L265 264" stroke="#b3c0d1" stroke-width="2" fill="none"/>
+  <rect x="45" y="268" width="460" height="164" rx="14" fill="#e6eefd" stroke="#2563eb" stroke-width="2"/>
+  <text x="65" y="293" font-size="17" font-weight="600" fill="#0f172a">账号 A 的容器</text>
+  <text x="485" y="293" font-size="13" text-anchor="end" fill="#2563eb">配额 free 512 MB / 1 CPU</text>
+  <rect x="63" y="304" width="160" height="32" rx="9" fill="#ffffff" stroke="#d2dae6" stroke-width="1.5"/>
+  <text x="143.0" y="324.68" font-size="13" text-anchor="middle" fill="#0f172a">hypervisor（PID 1）</text>
+  <path d="M223 320H231" stroke="#b3c0d1" stroke-width="2" fill="none"/>
+  <path d="M229 315L237 320L229 325" stroke="#b3c0d1" stroke-width="2" fill="none"/>
+  <rect x="237" y="304" width="118" height="32" rx="9" fill="#ffffff" stroke="#e4eaf2" stroke-width="1.5"/>
+  <text x="296.0" y="324.68" font-size="13" text-anchor="middle" fill="#4c5c72">智能体 1 子进程</text>
+  <rect x="363" y="304" width="118" height="32" rx="9" fill="#ffffff" stroke="#e4eaf2" stroke-width="1.5"/>
+  <text x="422.0" y="324.68" font-size="13" text-anchor="middle" fill="#4c5c72">智能体 2 子进程</text>
+  <text x="65" y="358" font-size="14" fill="#0f172a">工作区 · 技能 · 记忆：agents/&lt;name&gt;</text>
+  <text x="65" y="380" font-size="14" fill="#0f172a">会话原文 JSONL（权威源）· 本地 API :9090 不发布端口</text>
+  <text x="65" y="402" font-size="14" font-weight="600" fill="#0f172a">拿到的是共享令牌 + 管理台地址；没有数据库 URI</text>
+  <text x="65" y="422" font-size="13" fill="#4c5c72">文件与终端经总线隧道访问</text>
+  <rect x="525" y="268" width="470" height="164" rx="14" fill="#e6eefd" stroke="#2563eb" stroke-width="2"/>
+  <text x="545" y="293" font-size="17" font-weight="600" fill="#0f172a">账号 B 的容器</text>
+  <text x="975" y="293" font-size="13" text-anchor="end" fill="#2563eb">配额 pro 2048 MB / 2 CPU</text>
+  <rect x="543" y="304" width="160" height="32" rx="9" fill="#ffffff" stroke="#d2dae6" stroke-width="1.5"/>
+  <text x="623.0" y="324.68" font-size="13" text-anchor="middle" fill="#0f172a">hypervisor（PID 1）</text>
+  <path d="M703 320H711" stroke="#b3c0d1" stroke-width="2" fill="none"/>
+  <path d="M709 315L717 320L709 325" stroke="#b3c0d1" stroke-width="2" fill="none"/>
+  <rect x="717" y="304" width="118" height="32" rx="9" fill="#ffffff" stroke="#e4eaf2" stroke-width="1.5"/>
+  <text x="776.0" y="324.68" font-size="13" text-anchor="middle" fill="#4c5c72">智能体 1 子进程</text>
+  <rect x="843" y="304" width="118" height="32" rx="9" fill="#ffffff" stroke="#e4eaf2" stroke-width="1.5"/>
+  <text x="902.0" y="324.68" font-size="13" text-anchor="middle" fill="#4c5c72">智能体 2 子进程</text>
+  <text x="545" y="358" font-size="14" fill="#0f172a">同样的 hypervisor、工作区与 JSONL 会话</text>
+  <text x="545" y="380" font-size="14" fill="#0f172a">自己的文件系统、配额与工具集</text>
+  <text x="545" y="402" font-size="14" font-weight="600" fill="#0f172a">同样没有数据库 URI</text>
+  <text x="545" y="422" font-size="13" fill="#4c5c72">A 与 B 各有自己的容器、数据卷与会话</text>
+  <text x="520" y="466" font-size="13" text-anchor="middle" fill="#4c5c72">每个账号一个容器、一个数据卷；容器内只运行该账号的智能体。</text>
+  <rect x="45" y="486" width="178" height="34" rx="9" fill="#ffffff" stroke="#d2dae6" stroke-width="1.5"/>
+  <text x="134.0" y="508.04" font-size="14" text-anchor="middle" fill="#0f172a">portal（会话投影）</text>
+  <path d="M134 520V532" stroke="#b3c0d1" stroke-width="2" fill="none"/>
+  <path d="M129 530L134 538L139 530" stroke="#b3c0d1" stroke-width="2" fill="none"/>
+  <rect x="233" y="486" width="178" height="34" rx="9" fill="#ffffff" stroke="#d2dae6" stroke-width="1.5"/>
+  <text x="322.0" y="508.04" font-size="14" text-anchor="middle" fill="#0f172a">auth</text>
+  <path d="M322 520V532" stroke="#b3c0d1" stroke-width="2" fill="none"/>
+  <path d="M317 530L322 538L327 530" stroke="#b3c0d1" stroke-width="2" fill="none"/>
+  <rect x="421" y="486" width="178" height="34" rx="9" fill="#ffffff" stroke="#d2dae6" stroke-width="1.5"/>
+  <text x="510.0" y="508.04" font-size="14" text-anchor="middle" fill="#0f172a">admin</text>
+  <path d="M510 520V532" stroke="#b3c0d1" stroke-width="2" fill="none"/>
+  <path d="M505 530L510 538L515 530" stroke="#b3c0d1" stroke-width="2" fill="none"/>
+  <rect x="609" y="486" width="178" height="34" rx="9" fill="#ffffff" stroke="#d2dae6" stroke-width="1.5"/>
+  <text x="698.0" y="508.04" font-size="14" text-anchor="middle" fill="#0f172a">artifacts</text>
+  <path d="M698 520V532" stroke="#b3c0d1" stroke-width="2" fill="none"/>
+  <path d="M693 530L698 538L703 530" stroke="#b3c0d1" stroke-width="2" fill="none"/>
+  <rect x="797" y="486" width="178" height="34" rx="9" fill="#ffffff" stroke="#d2dae6" stroke-width="1.5"/>
+  <text x="886.0" y="508.04" font-size="14" text-anchor="middle" fill="#0f172a">workspace</text>
+  <path d="M886 520V532" stroke="#b3c0d1" stroke-width="2" fill="none"/>
+  <path d="M881 530L886 538L891 530" stroke="#b3c0d1" stroke-width="2" fill="none"/>
+  <rect x="200" y="540" width="640" height="66" rx="14" fill="#0f172a"/>
+  <text x="520" y="567" font-size="19" font-weight="600" text-anchor="middle" fill="#ffffff">一个 MongoDB</text>
+  <text x="520" y="590" font-size="13" text-anchor="middle" fill="#cbd5e1">portal_ · auth_ · admin_ · bus_ · provisioner_ · sys_ · artifacts_ · workspace_</text>
+  <text x="520" y="628" font-size="14" text-anchor="middle" fill="#4c5c72">每个模块只写自己的前缀；跨模块读取走带共享令牌的内部 HTTP。</text>
+  <text x="520" y="650" font-size="13" text-anchor="middle" fill="#4c5c72">容器只拿共享令牌与管理台地址，拿不到数据库 URI；会话原文是容器内 JSONL，门户只保存一份投影。</text>
+  </g>
+</svg>

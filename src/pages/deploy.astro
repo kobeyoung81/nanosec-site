@@ -1,0 +1,108 @@
+---
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import { srcUrl } from '../lib/sources';
+---
+
+<StarlightPage
+  frontmatter={{
+    title: '部署：单机、Swarm 或 Kubernetes',
+    description:
+      'NanoSec 的三种部署形态（Compose、Swarm、Kubernetes）、共同点、端口与网络、运维要点：drain、runner RBAC、多 runner 与存储。',
+  }}
+  hasSidebar={false}
+>
+  <p class="ns-lede">
+    三种形态，同一套镜像、一个 MongoDB。按你的规模选一种，再照对应清单部署。
+  </p>
+
+  <div class="ns-table-wide">
+    <table>
+      <thead>
+        <tr><th>形态</th><th>清单</th><th>供给后端</th><th>适合</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>单机 Compose</td><td><code>docker-compose.yml</code></td><td><code>docker</code></td><td>开发、小规模单机</td></tr>
+        <tr><td>Docker Swarm</td><td><code>deploy/swarm/docker-stack.yml</code></td><td><code>swarm</code></td><td>中等规模（20–100 用户）</td></tr>
+        <tr><td>Kubernetes</td><td><code>deploy/k8s/*.yaml</code></td><td><code>k8s</code></td><td>生产与更大规模</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="ns-card-footnote">
+    出处：<a href={srcUrl('docs/DEPLOYMENT.md', 22, 27)}>DEPLOYMENT.md:22-27</a>
+  </p>
+
+  <figure class="ns-shot">
+    <img
+      src="/assets/diagram-deploy-architecture-zh-1040x600.svg"
+      alt="部署架构示意：渠道进入一个入口，各服务共享一个 MongoDB，每个模块只写自己的前缀"
+      width="1040"
+      height="600"
+    />
+    <figcaption>部署架构示意（译自 <code>docs/assets/architecture.svg</code>）：一个 MongoDB，每模块只写自己前缀。</figcaption>
+  </figure>
+
+  <section class="ns-section">
+    <h2>共同点</h2>
+    <ul>
+      <li>镜像公开在 Docker Hub（<code>kobeyoung81/&lt;service&gt;</code>），集群不需要拉取密钥。</li>
+      <li>清单里的 <code>${'{'}..._VERSION{'}'}</code> 占位符先用 <code>scripts/release/render-manifests.sh</code> 渲染再 apply。</li>
+      <li>两个一次性初始化容器先跑：<code>admin-init</code> 与 <code>bus-init</code>；Kubernetes 的 admin 初始化清单是 <code>deploy/k8s/08-nanoadmin-init.yaml</code>。</li>
+      <li>一个 MongoDB，每个模块只写自己的前缀；跨模块读写走带共享令牌的内部 HTTP。</li>
+    </ul>
+    <p class="ns-card-footnote">
+      出处：<a href={srcUrl('docs/DEPLOYMENT.md', 49, 55)}>DEPLOYMENT.md:49-55</a>、
+      <a href={srcUrl('docs/DEPLOYMENT.md', 47, 48)}>DEPLOYMENT.md:47-48</a>、
+      <a href={srcUrl('docs/DEPLOYMENT.md', 31, 46)}>DEPLOYMENT.md:31-46</a>、
+      <a href={srcUrl('deploy/k8s/08-nanoadmin-init.yaml')}>deploy/k8s/08-nanoadmin-init.yaml</a>
+    </p>
+  </section>
+
+  <section class="ns-section">
+    <h2>网络与端口</h2>
+    <ul>
+      <li>只有门户对外：<code>14403</code>。bus、auth、gateway、admin 的端口（<code>14400</code>、<code>14401</code>、<code>14402</code>、<code>14404</code>）只映射到 <code>127.0.0.1</code>。</li>
+      <li>Compose 与 Swarm 给每个服务设 <code>nofile</code> 65536；Kubernetes 没有这个字段，要在节点运行时设置（见 <code>deploy/k8s/README.md</code>）。</li>
+    </ul>
+    <p class="ns-card-footnote">
+      出处：<a href={srcUrl('docs/DEPLOYMENT.md', 175, 181)}>DEPLOYMENT.md:175-181</a>、
+      <a href={srcUrl('deploy/k8s/README.md')}>deploy/k8s/README.md</a>
+    </p>
+  </section>
+
+  <section class="ns-section">
+    <h2>运维</h2>
+    <ul>
+      <li>滚动重启 runner 之前，先调 <code>POST /api/v1/internal/tunnels/drain</code>（带共享令牌，<code>deadline_seconds=60</code>）：它用 <code>503</code> 拒绝新隧道，并在截止时间关闭现有连接，让容器重连到留下的副本。</li>
+      <li>Kubernetes 的 runner 用供给服务的 ServiceAccount；RBAC 清单在 <code>nanoprovisioner/deploy/k8s/rbac.yaml</code>。</li>
+      <li>要跑多个 runner：每个给不同的 <code>NANOSEC_RUNNER_ADVERTISE_URL</code>；只有存储类确实支持时才把 <code>runner.storage.accessMode</code> 设为 <code>ReadWriteMany</code>（默认 <code>ReadWriteOnce</code>）。</li>
+    </ul>
+    <p class="ns-card-footnote">
+      出处：<a href={srcUrl('docs/DEPLOYMENT.md', 183, 186)}>DEPLOYMENT.md:183-186</a>、
+      <a href={srcUrl('docs/ARCHITECTURE.md', 242, 243)}>ARCHITECTURE.md:242-243</a>、
+      <a href={srcUrl('docs/DEPLOYMENT.md', 407, 422)}>DEPLOYMENT.md:407-422</a>
+    </p>
+  </section>
+
+  <section class="ns-section">
+    <h2>从这里开始</h2>
+    <ul>
+      <li>单机安装步骤：[快速开始](/docs/quickstart/)</li>
+      <li>安全边界与权限：[安全](/security/)</li>
+      <li>完整部署指南：<a href={srcUrl('docs/DEPLOYMENT.md')}>docs/DEPLOYMENT.md</a></li>
+    </ul>
+  </section>
+
+  <footer class="ns-sources">
+    <h2>事实出处（主仓 9dffdce）</h2>
+    <ul>
+      <li><a href={srcUrl('docs/DEPLOYMENT.md', 22, 27)}>DEPLOYMENT.md:22-27</a> 三种形态</li>
+      <li><a href={srcUrl('docs/DEPLOYMENT.md', 31, 55)}>DEPLOYMENT.md:31-55</a> 共同模型与镜像</li>
+      <li><a href={srcUrl('docs/DEPLOYMENT.md', 175, 186)}>DEPLOYMENT.md:175-186</a> 端口与 drain</li>
+      <li><a href={srcUrl('docs/DEPLOYMENT.md', 407, 422)}>DEPLOYMENT.md:407-422</a> 多 runner 与 RBAC</li>
+      <li><a href={srcUrl('deploy/swarm/docker-stack.yml')}>deploy/swarm/docker-stack.yml</a></li>
+      <li><a href={srcUrl('deploy/k8s/README.md')}>deploy/k8s/README.md</a></li>
+      <li><a href={srcUrl('nanoprovisioner/deploy/k8s/rbac.yaml')}>nanoprovisioner/deploy/k8s/rbac.yaml</a></li>
+      <li><a href={srcUrl('scripts/release/render-manifests.sh')}>scripts/release/render-manifests.sh</a></li>
+    </ul>
+  </footer>
+</StarlightPage>

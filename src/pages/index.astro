@@ -1,0 +1,116 @@
+---
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import { REPO, COMMIT_SHORT, srcUrl } from '../lib/sources';
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'NanoSec——自托管的多用户 AI 员工平台',
+    description:
+      '一位员工一个容器。企微、飞书、微信客服、网页、CLI 派活给同一个 AI 员工；权限、审计、配额开箱即用。Go 编写，AGPL-3.0 开源。',
+  }}
+  hasSidebar={false}
+>
+  <section class="ns-hero">
+    <img
+      class="ns-lockup"
+      src="/assets/logo-brand-lockup-1082x256.svg"
+      alt="NanoSec"
+      width="1082"
+      height="256"
+    />
+    <p class="ns-lede">
+      一位员工一个容器。企微、飞书、微信客服、网页、CLI 派活给同一个 AI 员工，同一个人、同一份历史。
+      权限、审计、配额开箱即用。Go 编写，AGPL-3.0 开源。
+    </p>
+    <div class="ns-actions">
+      <a class="ns-btn ns-btn-primary" href="/docs/quickstart/">开始安装</a>
+      <a class="ns-btn" href="/deploy/">部署形态</a>
+      <a class="ns-btn" href={REPO} rel="noopener">GitHub 源码</a>
+    </div>
+    <p class="ns-version">
+      <strong>当前 v0.5.0-rc13</strong>
+      <span>预发布 · 2026-12-22 · <code>{COMMIT_SHORT}</code></span>
+      <span>尚无正式发布，见 <a href="/changelog/">版本记录</a></span>
+    </p>
+  </section>
+
+  <figure class="ns-shot">
+    <img
+      src="/assets/shot-home-console-light-zh-2020x1263.png"
+      alt="NanoSec 工作台：左侧智能体与频道，中间会话与输入区，浅色主题"
+      width="2020"
+      height="1263"
+      loading="eager"
+    />
+    <figcaption>中文工作台（浅色主题，演示数据）：左侧智能体，中间会话与输入区。</figcaption>
+  </figure>
+
+  <section class="ns-section">
+    <h2>三条能力</h2>
+    <div class="ns-grid">
+      <article class="ns-card">
+        <h2>一人一容器</h2>
+        <p>
+          每个账号的智能体在独立容器里运行，带自己的文件系统、配额与工具，可重启、销毁、重建；容器跑在 Docker、Swarm 或 Kubernetes 上。
+        </p>
+        <a class="ns-card-footnote" href={srcUrl('README.md', 47, 49)}>README.md:47-49</a>
+      </article>
+      <article class="ns-card">
+        <h2>渠道原生</h2>
+        <p>企微、飞书、微信客服、网页对话、CLI、微信小程序——同一个人，同一份历史。</p>
+        <a class="ns-card-footnote" href={srcUrl('README.md', 44, 45)}>README.md:44-45</a>
+      </article>
+      <article class="ns-card">
+        <h2>可审计</h2>
+        <p>
+          五角色权限、管理动作写入 <code>admin_audit_log</code>、会话原文是容器内 JSONL、容器按档位限配额。
+        </p>
+        <span class="ns-card-footnote">
+          <a href={srcUrl('docs/MANAGEMENT_PORTAL_DESIGN.md', 693, 705)}>MANAGEMENT_PORTAL_DESIGN.md:693-705</a> ·
+          <a href={srcUrl('docs/ARCHITECTURE.md', 797, 799)}>ARCHITECTURE.md:797-799</a> ·
+          <a href={srcUrl('docs/ARCHITECTURE.md', 732, 734)}>ARCHITECTURE.md:732-734</a> ·
+          <a href={srcUrl('README.md', 53, 54)}>README.md:53-54</a>
+        </span>
+      </article>
+    </div>
+  </section>
+
+  <section class="ns-section">
+    <h2>从这里开始</h2>
+    <div class="ns-grid">
+      <a class="ns-card" href="/docs/quickstart/">
+        <h3>快速开始</h3>
+        <p>用 Docker Compose 和可用的 MongoDB 7+，从零到首次对话。</p>
+      </a>
+      <a class="ns-card" href="/deploy/">
+        <h3>部署</h3>
+        <p>单机 Compose、Swarm 或 Kubernetes，同一套镜像、一个 MongoDB。</p>
+      </a>
+      <a class="ns-card" href="/security/">
+        <h3>安全</h3>
+        <p>边界、隔离、身份、权限与报漏洞流程。</p>
+      </a>
+      <a class="ns-card" href="/changelog/">
+        <h3>版本记录</h3>
+        <p>当前所有 tag 都是预发布，记录在 git 历史里。</p>
+      </a>
+    </div>
+  </section>
+
+  <footer class="ns-sources">
+    <h2>事实出处（主仓 9dffdce）</h2>
+    <ul>
+      <li><a href={srcUrl('README.md', 44, 45)}>README.md:44-45</a> 渠道</li>
+      <li><a href={srcUrl('README.md', 47, 49)}>README.md:47-49</a> 一人一容器</li>
+      <li><a href={srcUrl('README.md', 53, 54)}>README.md:53-54</a> 会话与投影</li>
+      <li><a href={srcUrl('README.md', 22, 22)}>README.md:22</a> AGPL-3.0</li>
+      <li>
+        <a href={srcUrl('docs/MANAGEMENT_PORTAL_DESIGN.md', 693, 705)}>MANAGEMENT_PORTAL_DESIGN.md:693-705</a>
+        五角色
+      </li>
+      <li><a href={srcUrl('docs/ARCHITECTURE.md', 797, 797)}>ARCHITECTURE.md:797</a> 审计</li>
+      <li><a href={srcUrl('docs/ARCHITECTURE.md', 733, 734)}>ARCHITECTURE.md:733-734</a> 配额</li>
+    </ul>
+  </footer>
+</StarlightPage>

@@ -1,0 +1,101 @@
+---
+title: 快速开始：从零到首次对话
+description: 用 Docker Compose 和可达的 MongoDB 7+ 安装 NanoSec：克隆、填三个环境变量、启动、验证 healthz、注册首个管理员、绑定模型。
+---
+
+import { Aside, Steps } from '@astrojs/starlight/components';
+
+照着本页做完，你会得到一个在 `http://localhost:14403` 打开的控制台、一个成为管理员的账号，以及绑好模型的智能体。
+
+## 前提
+
+- Docker 与 Compose v2。
+- 一个你可以连到的 MongoDB 7+ 部署；单节点副本集即可。
+- 栈不自带数据库容器。
+
+## 步骤
+
+<Steps>
+
+1. 用 HTTPS 地址克隆仓库。
+
+   ```bash
+   git clone https://github.com/kobeyoung81/nanosec.git
+   cd nanosec
+   ```
+
+   仓库 README 的示例命令写的是 SSH 地址；没有配置 SSH key 时用上面的 HTTPS 地址。
+
+2. 复制环境变量文件并填三个必填值。
+
+   ```bash
+   cp .env.example .env
+   ```
+
+   | 变量 | 填什么 | 说明 |
+   | --- | --- | --- |
+   | `NANOSEC_BUS_DATABASE_URI` | `mongodb://nanosec:<密码>@<主机>:27017/nanosec?authSource=admin` | 副本集有名字时在查询串里加 `replicaSet=rs0` |
+   | `NANOSEC_BUS_INTERNAL_TOKEN` | `openssl rand -hex 24` 的输出 | 平台级共享内部令牌 |
+   | `NANOARTIFACTS_SESSION_SECRET` | `openssl rand -hex 32` 的输出 | 预览会话 cookie 的 HMAC 密钥 |
+
+   Compose 不给这几个值留回退，缺一个就拒绝启动。
+
+3. 启动整个栈。
+
+   ```bash
+   docker compose up -d
+   ```
+
+   两个一次性初始化容器先运行：`admin-init` 应用清单并写入目录种子，`bus-init` 应用总线清单；随后各服务启动。
+
+4. 验证门户在服务。
+
+   ```bash
+   curl -s http://localhost:14403/healthz
+   ```
+
+   返回 `200` 即门户的 nginx 在服务。
+
+5. 注册首个账号。打开 [http://localhost:14403](http://localhost:14403) 注册；全新安装的首个注册账号成为管理员（一次性抢占，由 `auth.firstUserIsAdmin` 控制，种子值为 `true`）。在把注册开放给不受信任的网络之前，关掉它：
+
+   ```bash
+   docker compose exec nanoadmin nanoadmin config set auth firstUserIsAdmin false
+   ```
+
+6. 在 Models 页对加入的模型点 **Apply to built-in types**。模型没有绑定到内置智能体类型时，智能体起不来。
+
+7. 构建每个用户用的智能体镜像。`nanosec` 服务在 `agent` profile 里，`up` 既不启动也不构建它：
+
+   ```bash
+   docker compose build nanosec
+   ```
+
+8. 停止栈并保留数据。
+
+   ```bash
+   docker compose down
+   ```
+
+   MongoDB 在栈外，不受影响；数据卷 `nanosec-data-<user-id>` 保留。
+
+</Steps>
+
+## 端口
+
+| 端口 | 谁 | 监听 |
+| --- | --- | --- |
+| `14403` | 控制台（门户） | 唯一发布到回环之外的端口 |
+| `14400` | bus | `127.0.0.1` |
+| `14401` | auth | `127.0.0.1` |
+| `14402` | gateway | `127.0.0.1` |
+| `14404` | admin | `127.0.0.1` |
+
+## 接下来
+
+- 部署形态与运维：[部署](/deploy/)
+- 边界、权限与审计：[安全](/security/)
+- 版本与发布记录：[版本记录](/changelog/)
+
+## 出处
+
+命令、端口与环境变量对照主仓 `9dffdce` 的 [README.md](https://github.com/kobeyoung81/nanosec/blob/9dffdce/README.md#L63-L85)、[docs/DEPLOYMENT.md](https://github.com/kobeyoung81/nanosec/blob/9dffdce/docs/DEPLOYMENT.md#L147-L235) 与 [.env.example](https://github.com/kobeyoung81/nanosec/blob/9dffdce/.env.example)。

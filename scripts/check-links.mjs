@@ -1,0 +1,226 @@
+#!/usr/bin/env node
+// 死链与静态自检：扫 dist 里每个 HTML 页，检查
+//   - 站内链接 / 图片 / 脚本 / 样式引用都能在 dist 里落到文件（含锚点 id）
+//   - 每页有 <title>、meta description、canonical、且恰好一个 h1
+//   - sitemap 列出预期的页面集合，且每条都指向存在的 HTML
+//   - 可见文本不含站点规范禁用的词
+//   - 首页正文在静态 HTML 里（关掉 JS 仍可读）
+//   - dist 里不含内部路径与测试凭证
+//
+// 用法：node scripts/check-links.mjs   （先 npm run build）
+
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { join, relative, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const DIST = fileURLToPath(new URL('../dist/', import.meta.url));
+const SITE = 'https://nanosec.dev';
+
+// 首版 8 页（site-map）。404 进 dist，但不进 sitemap。
+const EXPECTED = [
+  '/',
+  '/docs/quickstart/',
+  '/security/',
+  '/changelog/',
+  '/deploy/',
+  '/compare/openbot/',
+  '/brand/',
+  '/404/',
+];
+const EXPECTED_IN_SITEMAP = EXPECTED.filter((p) => p !== '/404/');
+
+const BANNED = ['最', '第一', '免费', '一键', '颠覆', '赋能', '本地优先', '数据不出你的电脑'];
+const LEAKS = ['devnanosec', '/home/kobeyoung81', 'agents/', '14504', 'nanosec@nanosec.dev'];
+
+const failures = [];
+const checks = [];
+const fail = (msg) => failures.push(msg);
+const ok = (msg) => checks.push(msg);
+
+function walk(dir, out = []) {
+  for (const name of readdirSync(dir)) {
+    const full = join(dir, name);
+    if (statSync(full).isDirectory()) walk(full, out);
+    else out.push(full);
+  }
+  return out;
+}
+
+/** dist 里的 HTML 文件 → 页面 URL 路径（并给出锚点所在文件的映射）。 */
+function urlPathFor(file) {
+  const rel = relative(DIST, file).split(sep).join('/');
+  if (rel === 'index.html') return '/';
+  if (rel === '404.html') return '/404/';
+  if (rel.endsWith('/index.html')) return '/' + rel.slice(0, -'index.html'.length);
+  return '/' + rel;
+}
+
+/** 将页面 URL 路径映射到 dist 里的文件；找不到返回 null。 */
+function fileForUrlPath(pathname) {
+  const clean = decodeURIComponent(pathname.split('#')[0].split('?')[0]);
+  if (clean === '/') return 'index.html';
+  if (clean === '/404' || clean === '/404/') return '404.html';
+  const noSlash = clean.endsWith('/') ? clean.slice(0, -1) : clean;
+  const base = noSlash.slice(1);
+  const candidates = clean.endsWith('/')
+    ? [base + '/index.html']
+    : [base + '.html', base + '/index.html', base];
+  for (const candidate of candidates) {
+    const full = join(DIST, candidate);
+    if (existsSync(full) && statSync(full).isFile()) return candidate;
+  }
+  return null;
+}
+
+function decodeEntities(text) {
+  return text
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&amp;/g, '&');
+}
+
+function visibleText(html) {
+  return decodeEntities(
+    html
+      .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, ' ')
+      .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, ' ')
+      .replace(/<[^>]+>/g, ' ')
+  ).replace(/\s+/g, ' ');
+}
+
+const htmlFiles = walk(DIST)
+  .filter((f) => f.endsWith('.html'))
+  .sort();
+
+if (htmlFiles.length === 0) {
+  console.error('FAIL: dist 里没有 HTML，先跑 npm run build');
+  process.exit(1);
+}
+
+const pageSet = new Set(htmlFiles.map(urlPathFor));
+for (const expected of EXPECTED) {
+  if (!pageSet.has(expected)) fail(`缺少预期页面 ${expected}`);
+}
+if (EXPECTED.every((p) => pageSet.has(p))) ok(`8 个预期页面齐全：${EXPECTED.join(' ')}`);
+
+let linkCount = 0;
+
+for (const file of htmlFiles) {
+  const html = readFileSync(file, 'utf8');
+  const pageUrl = urlPathFor(file);
+  const name = relative(DIST, file);
+
+  // --- 页面元信息 ---
+  const title = html.match(/<title>([^<]*)<\/title>/)?.[1]?.trim();
+  if (!title) fail(`${name}: 缺 <title>`);
+  const description = html.match(/<meta\s+name="description"\s+content="([^"]*)"/i)?.[1]?.trim();
+  if (!description) fail(`${name}: 缺 meta description`);
+  const canonical = html.match(/<link\s+rel="canonical"\s+href="([^"]*)"/i)?.[1]?.trim();
+  if (!canonical) fail(`${name}: 缺 canonical`);
+  else if (canonical !== SITE + pageUrl) fail(`${name}: canonical=${canonical}，期望 ${SITE + pageUrl}`);
+  const h1s = html.match(/<h1\b[^>]*>/gi) ?? [];
+  if (h1s.length !== 1) fail(`${name}: h1 个数=${h1s.length}，期望 1`);
+
+  // --- 站内引用 ---
+  const refs = new Set();
+  for (const m of html.matchAll(/<a\b[^>]*\bhref="([^"]*)"/gi)) refs.add(m[1]);
+  for (const m of html.matchAll(/<img\b[^>]*\bsrc="([^"]*)"/gi)) refs.add(m[1]);
+  for (const m of html.matchAll(/<script\b[^>]*\bsrc="([^"]*)"/gi)) refs.add(m[1]);
+  for (const m of html.matchAll(/<link\b[^>]*\bhref="([^"]*)"/gi)) {
+    if (!/\brel="(canonical|alternate|sitemap|icon)"/i.test(m[0])) refs.add(m[1]);
+  }
+
+  for (const ref of refs) {
+    if (
+      ref === '' ||
+      ref.startsWith('#') ||
+      /^[a-z][a-z0-9+.-]*:/i.test(ref) ||
+      ref.startsWith('//')
+    ) {
+      continue;
+    }
+    linkCount += 1;
+    const absolute = ref.startsWith('/') ? ref : new URL(ref, SITE + pageUrl).pathname + new URL(ref, SITE + pageUrl).hash;
+    const [pathPart, hashPart] = absolute.split('#');
+    const target = fileForUrlPath(pathPart);
+    if (!target) {
+      fail(`${name}: 站内链接指向不存在的文件 ${ref}`);
+      continue;
+    }
+    if (hashPart) {
+      const targetHtml = readFileSync(join(DIST, target), 'utf8');
+      const escaped = hashPart.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const hasAnchor = new RegExp(`\\bid="${escaped}"|\\bname="${escaped}"`).test(targetHtml);
+      if (!hasAnchor) fail(`${name}: 链接锚点不存在 ${ref}`);
+    }
+  }
+
+  if (pageUrl === '/404/') {
+    for (const must of ['/', '/docs/quickstart/', '/changelog/']) {
+      if (![...refs].some((r) => r === must)) fail(`${name}: 404 页缺少出口链接 ${must}`);
+    }
+    if (/type="search"/i.test(html) || /pagefind/i.test(html)) fail(`${name}: 404 页不应有搜索框`);
+  }
+
+  // --- 可见文本：禁用词 ---
+  const text = visibleText(html);
+  for (const word of BANNED) {
+    if (text.includes(word)) fail(`${name}: 可见文本含禁用词「${word}」`);
+  }
+
+  // --- 内部路径 / 凭证 ---
+  for (const leak of LEAKS) {
+    if (html.includes(leak)) fail(`${name}: 含不应出现的内容「${leak}」`);
+  }
+}
+
+ok(`检查了 ${htmlFiles.length} 个页面、${linkCount} 条站内引用，全部落到 dist 文件`);
+
+// --- 首页关 JS 可读：正文必须在静态 HTML 里，而不是靠脚本注入 ---
+const homeHtml = readFileSync(join(DIST, 'index.html'), 'utf8');
+const homeText = visibleText(homeHtml);
+for (const phrase of ['一位员工一个容器', '渠道原生', '可审计', '开始安装', 'v0.5.0-rc13']) {
+  if (!homeText.includes(phrase)) fail(`首页静态 HTML 里找不到正文短语「${phrase}」`);
+}
+ok('首页正文短语在静态 HTML 里（关 JS 可读）');
+
+// --- sitemap ---
+const sitemapFiles = readdirSync(DIST).filter((f) => /^sitemap-\d+\.xml$/.test(f));
+if (sitemapFiles.length === 0) {
+  fail('dist 里没有 sitemap-*.xml');
+} else {
+  const locs = new Set();
+  for (const f of sitemapFiles) {
+    const xml = readFileSync(join(DIST, f), 'utf8');
+    for (const m of xml.matchAll(/<loc>([^<]+)<\/loc>/g)) locs.add(m[1]);
+  }
+  const paths = new Set([...locs].map((loc) => new URL(loc).pathname));
+  for (const expected of EXPECTED_IN_SITEMAP) {
+    if (!paths.has(expected)) fail(`sitemap 缺 ${expected}`);
+  }
+  for (const path of paths) {
+    if (!fileForUrlPath(path)) fail(`sitemap 里的 ${path} 在 dist 里没有对应页面`);
+  }
+  for (const path of paths) {
+    if (!EXPECTED_IN_SITEMAP.includes(path)) fail(`sitemap 里有预期之外的地址 ${path}`);
+  }
+  ok(`sitemap 含 ${paths.size} 个地址：${[...paths].sort().join(' ')}`);
+}
+
+// --- 资源文件存在性：public/assets 全部进 dist ---
+const assetFiles = readdirSync(join(DIST, 'assets'));
+for (const f of assetFiles) {
+  if (!statSync(join(DIST, 'assets', f)).isFile()) fail(`assets/${f} 不是文件`);
+}
+ok(`dist/assets 有 ${assetFiles.length} 个文件`);
+
+if (failures.length > 0) {
+  console.error(`\nFAIL（${failures.length} 项）`);
+  for (const f of failures) console.error('  - ' + f);
+  process.exit(1);
+}
+
+console.log('PASS');
+for (const c of checks) console.log('  ✓ ' + c);

@@ -1,0 +1,92 @@
+---
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import { srcUrl } from '../../lib/sources';
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'NanoSec 与 OpenBot：差在哪，怎么选',
+    description:
+      '按八个维度对照 NanoSec 与 OpenBot。对照对象尚未锁定（O1）：本页只列 NanoSec 一侧的事实与出处，右列留空，不写对手优劣。',
+  }}
+  hasSidebar={false}
+>
+  <p class="ns-notice">
+    <strong>状态：待锁定对照项目（O1）。</strong>
+    2026-12-24 检索到 5 个以上同名 OpenBot 仓库（regnull、openbot-build、Mangaba-ai、principal-ai、Leka74），尚未锁定要对照的那一个。
+    锁定之前，本页只列 NanoSec 一侧的事实，右列留空，不写对手优劣；<strong>本页不应上线</strong>。
+  </p>
+
+  <p class="ns-lede">
+    两个项目都回答「自托管跑 AI 员工」。把硬性条件逐行对照，两边给不出的那一格就是答案。
+  </p>
+
+  <div class="ns-table-wide">
+    <table>
+      <thead>
+        <tr><th>维度</th><th>NanoSec</th><th>OpenBot（待锁定）</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>隔离</td>
+          <td>一人一容器，可销毁重建 <a href={srcUrl('README.md', 47, 49)}>（README.md:47-49）</a></td>
+          <td>待锁定</td>
+        </tr>
+        <tr>
+          <td>渠道</td>
+          <td>网页、企微、飞书、微信客服、CLI、微信小程序 <a href={srcUrl('README.md', 44, 45)}>（README.md:44-45）</a></td>
+          <td>待锁定</td>
+        </tr>
+        <tr>
+          <td>部署</td>
+          <td>Compose、Swarm、Kubernetes <a href={srcUrl('docs/DEPLOYMENT.md', 22, 27)}>（DEPLOYMENT.md:22-27）</a></td>
+          <td>待锁定</td>
+        </tr>
+        <tr>
+          <td>权限</td>
+          <td>五角色 <a href={srcUrl('docs/MANAGEMENT_PORTAL_DESIGN.md', 693, 705)}>（MANAGEMENT_PORTAL_DESIGN.md:693-705）</a></td>
+          <td>待锁定</td>
+        </tr>
+        <tr>
+          <td>审计</td>
+          <td><code>admin_audit_log</code> 与容器内逐会话 JSONL <a href={srcUrl('docs/ARCHITECTURE.md', 797, 799)}>（ARCHITECTURE.md:797-799）</a></td>
+          <td>待锁定</td>
+        </tr>
+        <tr>
+          <td>配额</td>
+          <td>容器按层级 512 MB / 1 CPU 起；存储去重后计 <a href={srcUrl('docs/ARCHITECTURE.md', 732, 734)}>（ARCHITECTURE.md:732-734）</a></td>
+          <td>待锁定</td>
+        </tr>
+        <tr>
+          <td>技术栈</td>
+          <td>Go 单仓，一个 MongoDB <a href={srcUrl('README.md', 57, 59)}>（README.md:57-59）</a></td>
+          <td>待锁定</td>
+        </tr>
+        <tr>
+          <td>许可</td>
+          <td>AGPL-3.0 <a href={srcUrl('README.md', 22, 22)}>（README.md:22）</a></td>
+          <td>待锁定</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <section class="ns-section">
+    <h2>怎么选</h2>
+    <p>把硬性条件逐行对照，两边给不出的那一格就是答案。右列在对照对象锁定并逐格核实之前保持空白。</p>
+  </section>
+
+  <footer class="ns-sources">
+    <h2>事实出处（主仓 9dffdce）</h2>
+    <ul>
+      <li><a href={srcUrl('README.md', 44, 49)}>README.md:44-49</a> 渠道与一人一容器</li>
+      <li><a href={srcUrl('README.md', 57, 59)}>README.md:57-59</a> 一个 MongoDB，每模块一个前缀</li>
+      <li><a href={srcUrl('README.md', 22, 22)}>README.md:22</a> AGPL-3.0</li>
+      <li><a href={srcUrl('docs/DEPLOYMENT.md', 22, 27)}>DEPLOYMENT.md:22-27</a> 三种部署形态</li>
+      <li><a href={srcUrl('docs/MANAGEMENT_PORTAL_DESIGN.md', 693, 705)}>MANAGEMENT_PORTAL_DESIGN.md:693-705</a> 五角色</li>
+      <li><a href={srcUrl('docs/ARCHITECTURE.md', 732, 734)}>ARCHITECTURE.md:732-734</a> 配额</li>
+      <li><a href={srcUrl('docs/ARCHITECTURE.md', 797, 799)}>ARCHITECTURE.md:797-799</a> 审计</li>
+      <li>对手列：无（未锁定，不写）。同名仓库检索：2026-12-24 Web 检索。</li>
+    </ul>
+  </footer>
+</StarlightPage>

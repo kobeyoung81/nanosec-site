@@ -1,0 +1,26 @@
+---
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+---
+
+<StarlightPage
+  frontmatter={{
+    title: '没找到这一页',
+    description: '你要找的地址不在这里。去首页、快速开始或版本记录。',
+  }}
+  hasSidebar={false}
+>
+  <img
+    class="ns-lockup"
+    src="/assets/logo-brand-lockup-1082x256.svg"
+    alt="NanoSec"
+    width="1082"
+    height="256"
+    style="width: min(300px, 60%); height: auto;"
+  />
+  <p class="ns-lede">你要找的地址不在这里。去：</p>
+  <div class="ns-actions">
+    <a class="ns-btn ns-btn-primary" href="/">首页</a>
+    <a class="ns-btn" href="/docs/quickstart/">快速开始</a>
+    <a class="ns-btn" href="/changelog/">版本记录</a>
+  </div>
+</StarlightPage>
