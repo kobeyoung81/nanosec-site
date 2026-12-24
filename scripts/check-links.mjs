@@ -131,6 +131,12 @@ for (const file of htmlFiles) {
   const canonical = html.match(/<link\s+rel="canonical"\s+href="([^"]*)"/i)?.[1]?.trim();
   if (!canonical) fail(`${name}: 缺 canonical`);
   else if (canonical !== SITE + pageUrl) fail(`${name}: canonical=${canonical}，期望 ${SITE + pageUrl}`);
+  const ogImage = html.match(/<meta\s+property="og:image"\s+content="([^"]*)"/i)?.[1]?.trim();
+  if (!ogImage) fail(`${name}: 缺 og:image`);
+  else if (!ogImage.startsWith(SITE + '/')) fail(`${name}: og:image 不是本站绝对地址 ${ogImage}`);
+  else if (!fileForUrlPath(new URL(ogImage).pathname)) fail(`${name}: og:image 指向的文件不存在 ${ogImage}`);
+  const twitterImage = html.match(/<meta\s+name="twitter:image"\s+content="([^"]*)"/i)?.[1]?.trim();
+  if (!twitterImage) fail(`${name}: 缺 twitter:image`);
   const h1s = html.match(/<h1\b[^>]*>/gi) ?? [];
   if (h1s.length !== 1) fail(`${name}: h1 个数=${h1s.length}，期望 1`);
 
@@ -261,6 +267,18 @@ if (!/<button[^>]*aria-controls="starlight__sidebar"/.test(quickstartHtml)) {
 }
 if (!quickstartHtml.includes('id="starlight__sidebar"')) {
   fail('文档页缺少侧栏面板 #starlight__sidebar');
+}
+const quickstartText = visibleText(quickstartHtml);
+for (const phrase of [
+  '模型中心',
+  '添加服务商',
+  '添加模型',
+  '下发到内置类型',
+  '首次对话',
+  '运行中',
+  'docker compose down',
+]) {
+  if (!quickstartText.includes(phrase)) fail(`quickstart 缺少必需内容「${phrase}」`);
 }
 ok(
   `旧浏览器产物扫描：${cssFiles.length} 份 CSS 无媒体范围语法，CSS/JS 无 :has()，HTML 无 popover / popovertarget`,
