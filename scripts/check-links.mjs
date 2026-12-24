@@ -288,6 +288,12 @@ if (!homeHtml.includes('data-set-lang="zh"') || !homeHtml.includes('data-set-lan
 for (const stale of ['41/41', '十分钟']) {
   if (homeText.includes(stale)) fail(`首页含无出处的数字/说法「${stale}」`);
 }
+if (!homeText.includes('容器按档位限配额，存储按用户设上限') || homeText.includes('容器与存储按档位')) {
+  fail('首页能力卡应区分「容器按档位配额」与「存储按用户上限」（B-1）');
+}
+if (!homeText.includes('containers have tiered quotas and storage has a per-user ceiling')) {
+  fail('首页英文能力卡应区分容器档位配额与存储按用户上限（B-1）');
+}
 if (!homeText.includes('十个服务')) fail('首页缺少「十个服务」口径');
 for (const service of [
   'nanoadmin',

@@ -48,6 +48,9 @@ export const capabilityLinks = {
     src('docs/ARCHITECTURE.md', 797, 799),
     src('docs/ARCHITECTURE.md', 649, 650),
     src('docs/ARCHITECTURE.md', 733, 734),
+    src('docs/ARCHITECTURE.md', 812, 814),
+    src('nanoartifacts/internal/config/config.go', 20, 20),
+    src('nanoartifacts/internal/config/config.go', 40, 40),
   ],
 };
 
@@ -299,7 +302,7 @@ export const landingCopy: Record<Lang, any> = {
           number: '5',
           unit: '个角色 + 审计日志',
           note: 'admin · support(Operations) · operator(DevOps) · auditor · user',
-          body: '五角色权限、管理动作写入 admin_audit_log、会话权威副本是容器内 JSONL、容器与存储按档位限配额。',
+          body: '五角色权限、管理动作写入 admin_audit_log、会话权威副本是容器内 JSONL、容器按档位限配额，存储按用户设上限（按内容去重计）。',
           evidence: '看证据',
         },
       ],
@@ -564,7 +567,7 @@ export const landingCopy: Record<Lang, any> = {
           number: '5',
           unit: 'roles + audit log',
           note: 'admin · support (Operations) · operator (DevOps) · auditor · user',
-          body: 'Five roles; admin actions land in admin_audit_log; the authoritative session copy is a JSONL file inside the container; containers and storage have tiered quotas.',
+          body: 'Five roles; admin actions land in admin_audit_log; the authoritative session copy is a JSONL file inside the container; containers have tiered quotas and storage has a per-user ceiling (deduplicated by content).',
           evidence: 'See sources',
         },
       ],
