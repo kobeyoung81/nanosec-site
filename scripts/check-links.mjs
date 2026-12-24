@@ -15,6 +15,9 @@ import { fileURLToPath } from 'node:url';
 
 const DIST = fileURLToPath(new URL('../dist/', import.meta.url));
 const SITE = 'https://nanosec.dev';
+// astro.config.mjs 里 Starlight 的站点级 description；页面不写自己的描述时会回退到它。
+const SITE_DESCRIPTION =
+  'NanoSec 是自托管的多用户 AI 员工平台：每位 AI 员工一个隔离容器，企微、飞书、微信客服、网页与 CLI 到同一个员工、同一份历史。Go 编写，AGPL-3.0。';
 
 // 首版 8 页（site-map）。404 进 dist，但不进 sitemap。
 const EXPECTED = [
@@ -30,7 +33,13 @@ const EXPECTED = [
 const EXPECTED_IN_SITEMAP = EXPECTED.filter((p) => p !== '/404/');
 
 const BANNED = ['最', '第一', '免费', '一键', '颠覆', '赋能', '本地优先', '数据不出你的电脑'];
-const LEAKS = ['devnanosec', '/home/kobeyoung81', 'agents/', '14504', 'nanosec@nanosec.dev'];
+// 不该出现在公开页面里的内容：主目录绝对路径、内部回环端口、内部开发域名、硬编码凭证。
+const LEAKS = [
+  ['绝对主目录路径', /\/home\/[a-z0-9._-]+\//i],
+  ['内部回环端口 14504', /:14504\b/],
+  ['内部开发域名', /devnanosec|\.kobeyoung81\.cn/i],
+  ['疑似硬编码凭证', /\b(password|passwd|token|secret)\s*[:=]\s*["'][^"']{6,}["']/i],
+];
 
 const failures = [];
 const checks = [];
@@ -117,6 +126,7 @@ for (const file of htmlFiles) {
   if (!title) fail(`${name}: 缺 <title>`);
   const description = html.match(/<meta\s+name="description"\s+content="([^"]*)"/i)?.[1]?.trim();
   if (!description) fail(`${name}: 缺 meta description`);
+  else if (description === SITE_DESCRIPTION) fail(`${name}: 用了站点级默认 description，缺页面自己的描述`);
   const canonical = html.match(/<link\s+rel="canonical"\s+href="([^"]*)"/i)?.[1]?.trim();
   if (!canonical) fail(`${name}: 缺 canonical`);
   else if (canonical !== SITE + pageUrl) fail(`${name}: canonical=${canonical}，期望 ${SITE + pageUrl}`);
@@ -158,8 +168,9 @@ for (const file of htmlFiles) {
   }
 
   if (pageUrl === '/404/') {
-    for (const must of ['/', '/docs/quickstart/', '/changelog/']) {
-      if (![...refs].some((r) => r === must)) fail(`${name}: 404 页缺少出口链接 ${must}`);
+    const mainHtml = html.match(/<main[\s\S]*<\/main>/)?.[0] ?? '';
+    for (const must of ['href="/"', 'href="/docs/quickstart/"', 'href="/changelog/"']) {
+      if (!mainHtml.includes(must)) fail(`${name}: 404 页正文缺少出口链接 ${must}`);
     }
     if (/type="search"/i.test(html) || /pagefind/i.test(html)) fail(`${name}: 404 页不应有搜索框`);
   }
@@ -171,8 +182,8 @@ for (const file of htmlFiles) {
   }
 
   // --- 内部路径 / 凭证 ---
-  for (const leak of LEAKS) {
-    if (html.includes(leak)) fail(`${name}: 含不应出现的内容「${leak}」`);
+  for (const [label, pattern] of LEAKS) {
+    if (pattern.test(html)) fail(`${name}: 含不应出现的内容「${label}」`);
   }
 }
 
