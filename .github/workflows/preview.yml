@@ -1,0 +1,89 @@
+name: preview
+
+# B-80 分支预览：手动触发或 PR 时把当前分支构建到 /preview/<分支>/，
+# 与 master 的构建一起发布到 GitHub Pages，供视觉核查打开预览地址。
+on:
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: '要预览的分支名（留空 = 触发时的分支）'
+        required: false
+        default: ''
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      preview_path: ${{ steps.meta.outputs.base }}/
+      slug: ${{ steps.meta.outputs.slug }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || inputs.branch || github.sha }}
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Resolve branch slug and preview base
+        id: meta
+        run: |
+          BRANCH="${{ github.event.pull_request.head.ref || inputs.branch || github.ref_name }}"
+          SLUG=$(printf '%s' "$BRANCH" | sed 's#[^A-Za-z0-9._-]#-#g')
+          echo "branch=$BRANCH" >> "$GITHUB_OUTPUT"
+          echo "slug=$SLUG" >> "$GITHUB_OUTPUT"
+          echo "base=/preview/$SLUG" >> "$GITHUB_OUTPUT"
+      - run: npm ci
+      - name: Build preview under /preview/<branch>/
+        env:
+          PREVIEW_BASE: ${{ steps.meta.outputs.base }}
+        run: npm run build
+      - name: Prefix root-relative URLs for the preview sub-path
+        run: node scripts/prefix-preview.mjs dist "${{ steps.meta.outputs.base }}"
+      - name: Check preview links stay within the preview build
+        run: |
+          node - <<'EOF'
+          const { readFileSync } = require('node:fs');
+          const html = readFileSync('dist/index.html', 'utf8');
+          if (!html.includes('/preview/')) {
+            console.error('preview prefix missing');
+            process.exit(1);
+          }
+          console.log('preview dist ok');
+          EOF
+      - name: Build master for the rest of the site
+        run: |
+          git worktree add ../site-master origin/master
+          cd ../site-master
+          npm ci
+          npm run build
+      - name: Assemble site with the preview sub-path
+        run: |
+          mkdir -p ../site-master/dist/preview
+          cp -r dist "../site-master/dist/preview/${{ steps.meta.outputs.slug }}"
+          ls -d "../site-master/dist/preview/${{ steps.meta.outputs.slug }}"
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: ../site-master/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}${{ needs.build.outputs.preview_path }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

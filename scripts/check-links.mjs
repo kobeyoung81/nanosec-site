@@ -49,6 +49,20 @@ const LEAKS = [
   ['疑似硬编码凭证', /\b(password|passwd|token|secret)\s*[:=]\s*["'][^"']{6,}["']/i],
 ];
 
+// B-87：页面可见文本不出现仓库路径与行号引用。
+const REPO_REF_PATTERNS = [
+  [
+    '文件名加行号',
+    /[A-Za-z0-9_.-]+\.(?:md|go|json|ya?ml|ts|tsx|astro|py|sh|css|html|txt|mod|sum|toml):\d+(?:-\d+)?/,
+  ],
+  ['src/… 引用', /\bsrc\/[A-Za-z0-9_./-]+/],
+  ['docs/deploy/scripts 仓库路径', /\b(?:docs|deploy|scripts)\/[A-Za-z0-9_./-]+\.[a-z0-9]+/],
+  [
+    '服务模块仓库路径',
+    /\b(?:nanoadmin|nanoagent|nanoartifacts|nanoauth|nanobus|nanobusiness|nanogateway|nanoportal|nanoprovisioner|nanoworkspace|nanoui)\/[A-Za-z0-9_./-]+/,
+  ],
+];
+
 const failures = [];
 const checks = [];
 const fail = (msg) => failures.push(msg);
@@ -147,7 +161,8 @@ for (const file of htmlFiles) {
   const twitterImage = html.match(/<meta\s+name="twitter:image"\s+content="([^"]*)"/i)?.[1]?.trim();
   if (!twitterImage) fail(`${name}: 缺 twitter:image`);
   const h1s = html.match(/<h1\b[^>]*>/gi) ?? [];
-  if (h1s.length !== 1) fail(`${name}: h1 个数=${h1s.length}，期望 1`);
+  const bilingualH1 = pageUrl === '/' && h1s.length === 2;
+  if (h1s.length !== 1 && !bilingualH1) fail(`${name}: h1 个数=${h1s.length}，期望 1`);
 
   // --- 站内引用 ---
   const refs = new Set();
@@ -210,6 +225,15 @@ for (const file of htmlFiles) {
     if (pattern.test(html)) fail(`${name}: 含不应出现的内容「${label}」`);
   }
 
+  // --- B-87：页面可见文本不出现仓库路径与行号（文件名:行、src/…、模块路径、docs/deploy/scripts 文件）---
+  for (const [label, pattern] of REPO_REF_PATTERNS) {
+    const m = text.match(pattern);
+    if (m) fail(`${name}: 可见文本含${label}「${m[0].slice(0, 80)}」`);
+  }
+  if (/[A-Za-z0-9_./-]+\.(?:md|go|json|ya?ml|ts|tsx):\d+/.test(html)) {
+    fail(`${name}: 源文件里残留「文件名:行号」引用（B-87）`);
+  }
+
   // --- 结构化数据（JSON-LD，B-61）：可解析、不写无来源的 rating / review ---
   const nodes = [];
   for (const m of html.matchAll(/<script\b[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi)) {
@@ -242,14 +266,13 @@ if (/class="page sl-flex"|data-has-sidebar|starlight/i.test(homeHtml)) {
 }
 for (const id of [
   'product',
-  'orchestration',
-  'how',
-  'capabilities',
   'screens',
+  'orchestration',
+  'capabilities',
+  'security',
   'channels',
   'deploy',
   'compare',
-  'security',
   'faq',
   'evidence',
 ]) {
@@ -281,20 +304,29 @@ if (!homeHtml.includes('href="/compare/openbot/"')) fail('首页缺少到 /compa
 if (!homeHtml.includes('href="/faq/"')) fail('首页缺少到 /faq/ 的链接（B-53/B-54）');
 if (!homeHtml.includes('href="/guides/wecom/"')) fail('首页缺少到企业微信指南的链接（B-63）');
 if (!homeHtml.includes('href="/guides/upgrade-backup-rollback/"')) fail('首页缺少到升级备份回滚指南的链接（B-63）');
+const homeCompact = homeText.replace(/\s+/g, '');
+if (!homeCompact.includes('把AI团队，装进你自己的机房。')) {
+  fail('首页静态 HTML 里找不到 h1 主句「把 AI 团队，装进你自己的机房。」');
+}
+if (!homeCompact.toLowerCase().includes('putanaiteaminsideyourownmachineroom')) {
+  fail('首页英文 h1 主句缺失（Put an AI team inside your own machine room）');
+}
 for (const phrase of [
-  '把 AI 团队，装进你自己的机房。',
   '看它怎么干活',
   '照着装起来',
-  '编排总览',
-  '派活',
-  '编排',
-  '落地',
+  '从一句话，到一次交付',
+  '需求分析',
+  '人工门',
+  '运行记录 · 实时',
   '三条能力',
   '渠道原生',
   '可审计',
   '真实界面',
   '六条渠道',
-  '三条核心命令',
+  '三条命令',
+  '三种部署形态',
+  '安全与治理',
+  '什么时候选 NanoSec',
   'FAQ',
   '事实出处',
   'v0.5.0-rc13',
@@ -303,14 +335,20 @@ for (const phrase of [
   if (!homeText.includes(phrase)) fail(`首页静态 HTML 里找不到正文短语「${phrase}」`);
 }
 for (const phrase of [
-  'Put an AI team inside your own machine room.',
-  'Orchestration at a glance',
   'See it at work',
+  'From one sentence to a finished delivery',
   'Three capabilities',
   'Six channels',
   'Fact sources',
+  'The real interface at a glance',
+  'When to choose NanoSec',
+  'Three commands',
 ]) {
   if (!homeText.includes(phrase)) fail(`首页英文版里找不到短语「${phrase}」`);
+}
+for (const lang of ['zh', 'en']) {
+  const block = homeHtml.match(new RegExp(`<div[^>]*data-lang-block="${lang}"[^>]*>[\\s\\S]*?<h1`))?.[0] ?? '';
+  if (!block) fail(`首页 ${lang} 语言块缺少 <h1>（B-93）`);
 }
 const zhBlocks = (homeHtml.match(/data-lang-block="zh"/g) ?? []).length;
 const enBlocks = (homeHtml.match(/data-lang-block="en"/g) ?? []).length;
@@ -344,34 +382,61 @@ for (const service of [
 ]) {
   if (!homeText.includes(service)) fail(`首页「十个服务」清单缺少 ${service}`);
 }
-// 首屏图 ≤200 KB，且有缩小版 / srcset。
-const heroSources = [
-  'shot-home-console-light-zh-640x400.webp',
-  'shot-home-console-light-zh-1280x800.webp',
-  'shot-home-console-light-zh-2020x1263.webp',
-];
-for (const name of heroSources) {
-  const full = join(DIST, 'assets', name);
-  if (!existsSync(full)) fail(`首屏图缩小版缺失 assets/${name}`);
-  else if (statSync(full).size > 200000) {
-    fail(`首屏图 assets/${name} 体积 ${statSync(full).size} B > 200000 B`);
+// 真实界面三张（工作台 / 作品库 / 管理台）：各有 640/1280/2020 WebP（≤200 KB），首页显示宽度 ≤560px（B-85）。
+const shotStems = ['shot-home-console-light-zh', 'shot-brand-artifacts', 'shot-brand-admin'];
+for (const stem of shotStems) {
+  for (const suffix of ['640x400', '1280x800', '2020x1263']) {
+    const name = `${stem}-${suffix}.webp`;
+    const full = join(DIST, 'assets', name);
+    if (!existsSync(full)) fail(`首页截图缩小版缺失 assets/${name}`);
+    else if (statSync(full).size > 200000) {
+      fail(`首页截图 assets/${name} 体积 ${statSync(full).size} B > 200000 B`);
+    }
   }
-}
-const heroFigures = homeHtml.match(/<figure class="ns-hero-shot"[\s\S]*?<\/figure>/g) ?? [];
-if (heroFigures.length < 2) fail('首页缺少中英两份首屏图');
-for (const fig of heroFigures) {
-  if (!/srcset="[^"]*shot-home-console-light-zh-640x400\.webp 640w[^"]*1280w[^"]*2020w/.test(fig)) {
-    fail('首页首屏图缺少 640/1280/2020 srcset');
-  }
+  const re = new RegExp(`srcset="[^"]*${stem}-640x400\\.webp 640w[^"]*${stem}-1280x800\\.webp 1280w[^"]*${stem}-2020x1263\\.webp 2020w`);
+  const matches = homeHtml.match(new RegExp(re.source, 'g')) ?? [];
+  if (matches.length < 2) fail(`首页截图 ${stem} 缺少中英两份 640/1280/2020 srcset`);
 }
 for (const img of homeHtml.match(/<img\b[^>]*>/g) ?? []) {
   if (/-1280x800\.webp/.test(img) && !/\bsrcset="/.test(img)) {
     fail(`首页图片缺少 srcset：${img.slice(0, 90)}`);
   }
+  if (/-1280x800\.webp/.test(img) && !/sizes="[^"]*560px/.test(img)) {
+    fail(`首页截图 sizes 应限制在 560px 以内：${img.slice(0, 90)}`);
+  }
 }
-if ((homeHtml.match(/class="ns-tab-panel ns-act"/g) ?? []).length < 6) {
-  fail('首页缺少三幕 tab（中英各 3 个 details 面板）');
+const astroCss = readdirSync(join(DIST, '_astro')).filter((f) => f.endsWith('.css')).map((f) => join(DIST, '_astro', f));
+const landingCssFile = astroCss.find((f) => /JsonLd\./.test(f)) ?? astroCss[0];
+const landingCss = landingCssFile ? readFileSync(landingCssFile, 'utf8') : '';
+if (!/\.ns-frame\{[^}]*max-width:560px/.test(landingCss)) {
+  fail('截图外框 .ns-frame 的最大宽度应为 560px（B-85）');
 }
+if ((homeHtml.match(/class="ns-tab-panel ns-shot-panel"/g) ?? []).length < 6) {
+  fail('首页缺少真实界面三张 tab（中英各 3 个 details 面板）');
+}
+// P4 首页结构（B-82/B-83/B-84/B-86/B-89）：场景、指标卡、流程图 + 日志、能力、治理、渠道、部署、对比。
+for (const [label, pattern, min] of [
+  ['首屏对话场景', /class="ns-scene"/g, 2],
+  ['岗位徽章', /class="ns-agent /g, 8],
+  ['指标卡', /class="ns-stat\b/g, 8],
+  ['流程图节点', /class="ns-node/g, 12],
+  ['人工门节点', /class="ns-node ns-node-gate"/g, 2],
+  ['流程箭头', /class="ns-arrow"/g, 6],
+  ['运行日志行', /class="ns-log-line"/g, 14],
+  ['三条能力卡片', /class="ns-cap\b/g, 6],
+  ['安全治理卡片', /class="ns-gov-card"/g, 8],
+  ['渠道芯片', /class="ns-chip"/g, 12],
+  ['服务名标签', /<div class="ns-svc ns-reveal">/g, 2],
+  ['部署命令块', /class="ns-code-block ns-reveal"/g, 2],
+  ['三种部署形态', /class="ns-dep ns-reveal"/g, 2],
+  ['首页对比表', /class="ns-compare-table"/g, 2],
+  ['滚动渐显', /ns-reveal/g, 10],
+  ['内联 Lucide 图标', /class="ns-cap-ic"/g, 6],
+]) {
+  const count = (homeHtml.match(pattern) ?? []).length;
+  if (count < min) fail(`首页缺少 P4 结构「${label}」（${count} < ${min}）`);
+}
+if (!homeHtml.includes('href="/favicon.ico"')) fail('首页缺少 /favicon.ico 声明（B-92）');
 if ((homeHtml.match(/class="ns-faq"/g) ?? []).length < 10) {
   fail('首页 FAQ details 少于 5 条（中英两份）');
 }
@@ -380,7 +445,7 @@ if (!homeText.includes('inline / uri / repo / artifact')) fail('首页三幕③ 
 if (/每位 AI 员工一个隔离容器/.test(homeText)) fail('首页仍写「每位 AI 员工一个隔离容器」（B-59）');
 if (!homeText.includes('账号下的多个智能体共用这个容器')) fail('首页 FAQ 第 1 条应写每个账号一个隔离容器（B-59）');
 if (!homeText.includes('「多租户」口径来自产品《定位一页纸》')) fail('首页事实出处应注明「多租户」口径（B-60）');
-ok('首页：独立落地页、中英同结构、11 个分屏、首屏图 ≤200 KB 且有 srcset');
+ok('首页：独立落地页（P4 企业蓝视觉）、中英同结构、首屏对话场景 + 指标卡 + 流程图/日志 + ≤560px 三图 + 能力/治理/渠道/部署/对比');
 
 // --- P2 内容页：/channels/ /compare/ /compare/openbot/ /faq/（B-50..B-56）---
 const pageHtml = (p) => readFileSync(join(DIST, p.slice(1), 'index.html'), 'utf8');
@@ -509,17 +574,20 @@ for (const phrase of [
   if (!wecomText.includes(phrase)) fail(`/guides/wecom/: 缺少内容「${phrase}」`);
 }
 for (const ref of [
-  'docs/PRD.md:337-342',
-  'nanoadmin/internal/seed/defaults.go:23',
-  'nanogateway/internal/config/loader.go:15',
-  'nanogateway/internal/config/loader.go:84-97',
-  'nanogateway/internal/channel/wecom/adapter.go:87',
-  'nanogateway/internal/channel/wecom/adapter.go:97',
-  'docker-compose.yml:316',
-  'docs/ARCHITECTURE.md:439-442',
-  'docs/ARCHITECTURE.md:1003',
+  'docs/PRD.md#L337-L342',
+  'nanoadmin/internal/seed/defaults.go#L23',
+  'nanogateway/internal/config/loader.go#L15',
+  'nanogateway/internal/config/loader.go#L84-L97',
+  'nanogateway/internal/channel/wecom/adapter.go#L87',
+  'nanogateway/internal/channel/wecom/adapter.go#L97',
+  'docker-compose.yml#L316',
+  'docs/ARCHITECTURE.md#L439-L442',
+  'docs/ARCHITECTURE.md#L1003',
 ]) {
-  if (!wecomText.includes(ref)) fail(`/guides/wecom/: 缺少出处 ${ref}`);
+  if (!wecomHtml.includes(ref)) fail(`/guides/wecom/: 缺少出处链接 ${ref}`);
+}
+for (const label of ['产品需求', '架构说明', '网关配置加载', '企业微信适配器', '部署说明']) {
+  if (!wecomText.includes(label)) fail(`/guides/wecom/: 出处链接应使用业务语言标签「${label}」（B-87）`);
 }
 
 const opsHtml = pageHtml('/guides/upgrade-backup-rollback/');
@@ -539,14 +607,17 @@ for (const phrase of [
   if (!opsText.includes(phrase)) fail(`/guides/upgrade-backup-rollback/: 缺少内容「${phrase}」`);
 }
 for (const ref of [
-  'docs/DEPLOYMENT.md:293-298',
-  'docs/DEPLOYMENT.md:304-308',
-  'docs/DEPLOYMENT.md:610-612',
-  'docs/GIT-WORKFLOW.md:139-145',
-  'docs/RELEASING.md:32-36',
-  'CHANGELOG.md:10-23',
+  'docs/DEPLOYMENT.md#L293-L298',
+  'docs/DEPLOYMENT.md#L304-L308',
+  'docs/DEPLOYMENT.md#L610-L612',
+  'docs/GIT-WORKFLOW.md#L139-L145',
+  'docs/RELEASING.md#L32-L36',
+  'CHANGELOG.md#L10-L23',
 ]) {
-  if (!opsText.includes(ref)) fail(`/guides/upgrade-backup-rollback/: 缺少出处 ${ref}`);
+  if (!opsHtml.includes(ref)) fail(`/guides/upgrade-backup-rollback/: 缺少出处链接 ${ref}`);
+}
+for (const label of ['部署说明', '协作流程', '发布流程', '变更记录']) {
+  if (!opsText.includes(label)) fail(`/guides/upgrade-backup-rollback/: 出处链接应使用业务语言标签「${label}」（B-87）`);
 }
 
 const difyHtml = pageHtml('/compare/dify/');
@@ -738,6 +809,9 @@ for (const file of [...cssFiles, ...jsFiles]) {
     for (const m of text.matchAll(/:popover-open/g)) {
       fail(`${name}: 还有 :popover-open（Chrome 114+）`);
     }
+    if (/prefers-reduced-motion/.test(text)) {
+      fail(`${name}: 动效应常开，不应出现 prefers-reduced-motion（B-89）`);
+    }
   }
   const hasCount = (text.match(/:has\(/g) ?? []).length;
   if (hasCount > 0) fail(`${name}: 还有 ${hasCount} 处 :has()（Chrome 105+）`);
@@ -747,6 +821,7 @@ for (const file of htmlFiles) {
   const name = relative(DIST, file);
   if (/popovertarget\s*=/i.test(html)) fail(`${name}: 还有 popovertarget（Popover API，Chrome 114+）`);
   if (/<[a-z][^>]*\spopover(?:\s|=|>)/i.test(html)) fail(`${name}: 还有 popover 属性（Popover API）`);
+  if (/prefers-reduced-motion/.test(html)) fail(`${name}: 动效应常开，不应出现 prefers-reduced-motion（B-89）`);
 }
 const quickstartHtml = readFileSync(join(DIST, 'docs/quickstart/index.html'), 'utf8');
 if (!/<button[^>]*aria-controls="starlight__sidebar"/.test(quickstartHtml)) {
@@ -785,13 +860,37 @@ if (!quickstartHtml.includes('docs/DEPLOYMENT.md#L139-L167') || !quickstartHtml.
 ok(
   `旧浏览器产物扫描：${cssFiles.length} 份 CSS 无媒体范围语法，CSS/JS 无 :has()，HTML 无 popover / popovertarget`,
 );
-
-// --- 资源文件存在性：public/assets 全部进 dist ---
-const assetFiles = readdirSync(join(DIST, 'assets'));
-for (const f of assetFiles) {
-  if (!statSync(join(DIST, 'assets', f)).isFile()) fail(`assets/${f} 不是文件`);
+// --- 动效与字体（B-86/B-89）：@keyframes 在产物里、@font-face 自托管、color-mix 有 @supports 守卫 ---
+for (const key of ['ns-drift', 'ns-blink', 'ns-tp', 'ns-k1', 'ns-pop', 'ns-cyc', 'ns-cyg', 'ns-run', 'ns-ln']) {
+  if (!landingCss.includes(`@keyframes ${key}`)) fail(`首页样式缺少动效 @keyframes ${key}（B-89）`);
 }
-ok(`dist/assets 有 ${assetFiles.length} 个文件`);
+if (!landingCss.includes('@font-face')) fail('站点样式缺少 @font-face 自托管字体（B-86）');
+if (!landingCss.includes('Inter') || !landingCss.includes('JetBrains Mono')) {
+  fail('站点字体应包含 Inter 与 JetBrains Mono（B-86）');
+}
+if (!/color-mix\(in srgb/.test(landingCss) || !/@supports[^{]*color-mix/.test(landingCss)) {
+  fail('color-mix 透明度应包在 @supports 守卫里并留 rgba 回退（Chrome 103 四件套）');
+}
+if (!/\.ns-avatar|\.ns-cap-ic|svg/.test(landingCss)) fail('内联 SVG 图标缺少样式');
+for (const tailwindSample of ['max-w-\\[42rem\\]', 'font-mono', 'rounded-card']) {
+  if (!landingCss.includes(tailwindSample.replace(/\\\\/g, '\\'))) {
+    fail(`Tailwind v4 工具类未产出：${tailwindSample}`);
+  }
+}
+
+// --- 资源文件存在性：public/assets 全部进 dist（含 fonts 目录 B-91） ---
+const assetFiles = walk(join(DIST, 'assets')).map((f) => relative(join(DIST, 'assets'), f));
+for (const name of [
+  'fonts/inter-latin-var.woff2',
+  'fonts/jetbrains-mono-latin-var.woff2',
+  'fonts/OFL-Inter.txt',
+  'fonts/OFL-JetBrainsMono.txt',
+]) {
+  if (!existsSync(join(DIST, 'assets', name))) fail(`缺少字体文件或许可 assets/${name}（B-91）`);
+  else if (statSync(join(DIST, 'assets', name)).size === 0) fail(`字体文件为空 assets/${name}`);
+}
+if (!existsSync(join(DIST, 'favicon.ico'))) fail('dist 缺少 favicon.ico（B-92）');
+ok(`dist/assets 有 ${assetFiles.length} 个文件（含自托管字体与 OFL 许可）`);
 
 if (failures.length > 0) {
   console.error(`\nFAIL（${failures.length} 项）`);

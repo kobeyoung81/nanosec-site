@@ -142,6 +142,11 @@ function transformRules(css) {
     const next = block.close + 1;
 
     if (prelude.startsWith('@')) {
+      // 动效常开（B-89）：站点负责人拍板不随系统「减少动态效果」关闭，直接丢整段。
+      if (/^@media\s*\(prefers-reduced-motion\b/i.test(prelude)) {
+        i = next;
+        continue;
+      }
       if (GROUP_AT_RULES.test(prelude)) {
         out += `${rawPrelude}{${transformRules(body)}}`;
       } else {

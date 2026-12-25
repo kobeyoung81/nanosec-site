@@ -474,7 +474,7 @@ try {
     }
   }
 
-  // 首页：tab 可点击与键盘切换（三幕 + 真实界面两组）
+  // 首页：真实界面三张 tab 可点击与键盘切换（P4 视觉改版）
   for (const { width, height } of WIDTHS) {
     page.errors.length = 0;
     await goto(page, '/', width, height);
@@ -522,7 +522,7 @@ try {
         return { groups: out.length, out };
       })()`,
     );
-    if (tabs.groups !== 2) fail(`${tag}: 可见 tab 组数 ${tabs.groups}，期望 2`);
+    if (tabs.groups !== 1) fail(`${tag}: 可见 tab 组数 ${tabs.groups}，期望 1（真实界面三张）`);
     for (const [gi, g] of tabs.out.entries()) {
       if (!g.initial.tablistVisible || g.initial.tabs !== 3 || g.initial.selected !== 0 || g.initial.visiblePanels !== 1) {
         fail(`${tag} 组${gi}: 初始 tab 状态 ${JSON.stringify(g.initial)}`);
@@ -835,7 +835,7 @@ try {
     if (detailsState.evidenceBefore || !detailsState.evidenceAfter || detailsState.sourceLinks < 10) {
       fail(`${tag}: 事实出处折叠未展开 ${JSON.stringify(detailsState)}`);
     }
-    if (detailsState.copies !== 3 || !detailsState.copyVisible) {
+    if (detailsState.copies !== 1 || !detailsState.copyVisible) {
       fail(`${tag}: 复制按钮状态 ${JSON.stringify(detailsState)}`);
     }
     await sleep(200);
@@ -868,15 +868,19 @@ try {
           panels: panels.length,
           openPanels: panels.filter((p) => p.open && visible(p)).length,
           faqOpen: faq ? faq.open : null,
+          flowText: document.querySelector('[data-lang-block="zh"] .ns-wf')
+            ? document.querySelector('[data-lang-block="zh"] .ns-wf').innerText
+            : '',
           text: main ? main.innerText.slice(0, 120) : '',
         };
       })()`,
     );
     if (state.hasJsClass) fail(`${tag}: 关 JS 时不应有 .js 类`);
     if (state.tablistVisible) fail(`${tag}: 关 JS 时 tab 按钮应隐藏`);
-    if (state.panels !== 6 || state.openPanels !== 6) fail(`${tag}: 关 JS 时三幕/截图应纵向展开 ${JSON.stringify(state)}`);
+    if (state.panels !== 3 || state.openPanels !== 3) fail(`${tag}: 关 JS 时三张截图应纵向展开 ${JSON.stringify(state)}`);
     if (!state.faqOpen) fail(`${tag}: 关 JS 时 FAQ details 打不开 ${JSON.stringify(state)}`);
     if (!state.text.includes('把 AI 团队')) fail(`${tag}: 关 JS 正文不可读 ${JSON.stringify(state.text)}`);
+    if (!state.flowText.includes('需求分析') || !state.flowText.includes('人工门')) fail(`${tag}: 关 JS 时流程图正文不可读`);
     if (nojs.errors.length > 0) fail(`${tag}: 未捕获错误 ${nojs.errors.join(' | ')}`);
   }
 } finally {
@@ -900,6 +904,6 @@ console.log(`PASS（${LABEL}）`);
 console.log(`  ✓ ${WIDTHS.map((w) => w.width).join(' / ')} px × ${PAGES.length} 页：无横向溢出、0 未捕获错误、触控目标 ≥44px`);
 console.log('  ✓ 文档页：宽屏侧栏可见；窄屏菜单按钮（无 popover）打开侧栏并可点到链接');
 console.log('  ✓ 首页：窄屏/平板菜单可打开、10 个入口 ≥44px；1024/1440 桌面导航不横滑');
-console.log('  ✓ 首页：三幕与真实界面 tab 可点击与键盘切换；中英切换与 ?lang=en；FAQ/证据 details 可展开');
+console.log('  ✓ 首页：真实界面三张 tab 可点击与键盘切换；中英切换与 ?lang=en；FAQ/证据 details 可展开');
 console.log('  ✓ 目录高亮（starlight-toc）正常初始化并标出当前小节');
 process.exit(0);
