@@ -637,6 +637,9 @@ for (const phrase of [
 ]) {
   if (!difyText.includes(phrase)) fail(`/compare/dify/: 缺少公开事实「${phrase}」`);
 }
+if (difyText.includes('README.md') || /\bLICENSE\b/.test(difyText)) {
+  fail('/compare/dify/: 对照对象出处链接文字应是业务语言，不出现 README.md / LICENSE 文件名（R-4）');
+}
 if (!difyHtml.includes('href="https://marketplace.dify.ai/plugins/langgenius/wecom-bot"')) {
   fail('/compare/dify/: 缺少 WeCom Bot 插件出处（marketplace.dify.ai）');
 }

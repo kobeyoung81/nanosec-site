@@ -298,6 +298,19 @@ const MEASURE = `(() => {
   };
 })()`;
 
+// 有中英双语块的页面（`?lang=en` 时同一结构）：R-1 回归——EN 在每个宽度都要无横向溢出。
+const EN_PAGES = [
+  '/',
+  '/channels/',
+  '/compare/',
+  '/compare/openbot/',
+  '/compare/dify/',
+  '/faq/',
+  '/guides/',
+  '/guides/wecom/',
+  '/guides/upgrade-backup-rollback/',
+];
+
 try {
   const page = await openPage();
 
@@ -330,6 +343,20 @@ try {
         }
       }
       if (page.errors.length > 0) fail(`${tag}: 未捕获错误 ${page.errors.join(' | ')}`);
+
+      if (EN_PAGES.includes(path)) {
+        page.errors.length = 0;
+        await goto(page, `${path}?lang=en`, width, height);
+        const mEn = await evaluate(page, MEASURE);
+        const tagEn = `${LABEL} ${width}px ${path}?lang=en`;
+        if (mEn.docWidth > mEn.winWidth + 1 || mEn.bodyWidth > mEn.winWidth + 1) {
+          fail(`${tagEn}: 横向溢出 doc=${mEn.docWidth} body=${mEn.bodyWidth} win=${mEn.winWidth}`);
+        }
+        for (const item of mEn.small) {
+          fail(`${tagEn}: 触控目标 <44px ${item.sel} ${item.w}×${item.h} (${item.text})`);
+        }
+        if (page.errors.length > 0) fail(`${tagEn}: 未捕获错误 ${page.errors.join(' | ')}`);
+      }
     }
   }
 
@@ -472,7 +499,39 @@ try {
     if (!navWide.navVisible || navWide.links !== 10 || navWide.scrollable || navWide.mobileVisible || navWide.overflow) {
       fail(`${tag}：${JSON.stringify(navWide)}`);
     }
+    // EN 在 1024 也要 10 个入口且不横溢（R-1：原 1024 EN 溢出 23px）
+    await goto(page, '/?lang=en', width, height);
+    const navWideEn = await evaluate(
+      page,
+      `(() => {
+        const nav = document.querySelector('.ns-nav');
+        const r = nav.getBoundingClientRect();
+        const mobile = document.querySelector('.ns-mobile-nav');
+        return {
+          lang: document.documentElement.lang,
+          navVisible: r.width > 0,
+          scrollable: nav.scrollWidth > nav.clientWidth + 1,
+          links: nav.querySelectorAll('a').length,
+          mobileVisible: mobile ? getComputedStyle(mobile).display !== 'none' : false,
+          overflow: document.documentElement.scrollWidth > window.innerWidth + 1,
+          docWidth: document.documentElement.scrollWidth,
+          winWidth: window.innerWidth,
+        };
+      })()`,
+    );
+    if (
+      navWideEn.lang !== 'en' ||
+      !navWideEn.navVisible ||
+      navWideEn.links !== 10 ||
+      navWideEn.scrollable ||
+      navWideEn.mobileVisible ||
+      navWideEn.overflow
+    ) {
+      fail(`${tag} EN：${JSON.stringify(navWideEn)}`);
+    }
   }
+
+  await evaluate(page, `(() => { try { localStorage.removeItem('nanosec-lang'); } catch {} return true; })()`);
 
   // 首页：真实界面三张 tab 可点击与键盘切换（P4 视觉改版）
   for (const { width, height } of WIDTHS) {
@@ -901,7 +960,7 @@ if (failures.length > 0) {
   process.exit(1);
 }
 console.log(`PASS（${LABEL}）`);
-console.log(`  ✓ ${WIDTHS.map((w) => w.width).join(' / ')} px × ${PAGES.length} 页：无横向溢出、0 未捕获错误、触控目标 ≥44px`);
+console.log(`  ✓ ${WIDTHS.map((w) => w.width).join(' / ')} px × ${PAGES.length} 页（+ ${EN_PAGES.length} 页 ?lang=en）：无横向溢出、0 未捕获错误、触控目标 ≥44px`);
 console.log('  ✓ 文档页：宽屏侧栏可见；窄屏菜单按钮（无 popover）打开侧栏并可点到链接');
 console.log('  ✓ 首页：窄屏/平板菜单可打开、10 个入口 ≥44px；1024/1440 桌面导航不横滑');
 console.log('  ✓ 首页：真实界面三张 tab 可点击与键盘切换；中英切换与 ?lang=en；FAQ/证据 details 可展开');

@@ -10,11 +10,11 @@ export const DIFY_RELEASES = 'https://github.com/langgenius/dify/releases';
 export const DIFY_WECOM_PLUGIN = 'https://marketplace.dify.ai/plugins/langgenius/wecom-bot';
 export const DIFY_CHECKED = '2026-12-25';
 
-const link = (href: string, label: string): Link => ({ href, label });
+const link = (href: string, label: string, labelEn?: string): Link => ({ href, label, labelEn });
 const SITE = link(DIFY_URL, 'dify.ai');
 const PRICING = link(DIFY_PRICING, 'dify.ai/pricing');
-const README = link(DIFY_README, 'README.md');
-const LICENSE = link(DIFY_LICENSE, 'LICENSE');
+const README = link(DIFY_README, 'Dify 官方说明', 'Dify README');
+const LICENSE = link(DIFY_LICENSE, 'Dify 许可条款', 'Dify license');
 const RELEASES = link(DIFY_RELEASES, 'Releases');
 const REPO = link(DIFY_REPO, 'github.com/langgenius/dify');
 const MARKETPLACE_WECOM = link(DIFY_WECOM_PLUGIN, 'marketplace.dify.ai/plugins/langgenius/wecom-bot');
@@ -103,8 +103,8 @@ export const difyTargetSources = [
   link(DIFY_URL, 'dify.ai'),
   link(DIFY_PRICING, 'dify.ai/pricing'),
   link(DIFY_REPO, 'github.com/langgenius/dify'),
-  link(DIFY_README, 'README.md（main）'),
-  link(DIFY_LICENSE, 'LICENSE（main）'),
+  link(DIFY_README, 'Dify 官方说明（main）', 'Dify README (main)'),
+  link(DIFY_LICENSE, 'Dify 许可条款（main）', 'Dify license (main)'),
   link(DIFY_RELEASES, 'Releases'),
   link(DIFY_WECOM_PLUGIN, 'WeCom Bot 插件（marketplace.dify.ai）'),
 ];

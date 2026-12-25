@@ -418,6 +418,25 @@
     }
   }
 
+  /* R-1：英文导航文案更长，1024 宽桌面导航放不下（实测 813px + 语言切换 92px）。
+     在折叠断点之上（1024–1152）压缩英文导航的字号与内边距，中文保持样稿字号。 */
+  @media (max-width: 72rem) {
+    html[lang='en'] .ns-top-inner {
+      gap: 0.25rem;
+    }
+    html[lang='en'] .ns-nav {
+      gap: 0;
+    }
+    html[lang='en'] .ns-nav a {
+      padding: 0 0.4rem;
+      font-size: 0.875rem;
+    }
+    html[lang='en'] .ns-nav a.ns-nav-cta {
+      margin-inline-start: 0.25rem;
+      padding: 0 0.75rem;
+    }
+  }
+
   /* ---- 页面主体（内容页沿用 .ns-main） ---- */
 
   .ns-main {
@@ -431,10 +450,10 @@
     overflow-wrap: anywhere;
   }
 
+  /* 首页由内层 .ns-wrap 负责容器宽度与左右内边距（R-2：与样稿 .wrap 一致，避免两层叠加）。 */
   .ns-home {
-    max-width: var(--max);
-    margin: 0 auto;
-    padding: 0 1.5rem 2rem;
+    margin: 0;
+    padding: 0;
   }
   .ns-home p,
   .ns-home li {
@@ -1679,7 +1698,6 @@
 
   @media (max-width: 40rem) {
     .ns-wrap,
-    .ns-home,
     .ns-main,
     .ns-top-inner,
     .ns-footer-inner {
