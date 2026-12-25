@@ -408,8 +408,9 @@ for (const img of homeHtml.match(/<img\b[^>]*>/g) ?? []) {
 const astroCss = readdirSync(join(DIST, '_astro')).filter((f) => f.endsWith('.css')).map((f) => join(DIST, '_astro', f));
 const landingCssFile = astroCss.find((f) => /JsonLd\./.test(f)) ?? astroCss[0];
 const landingCss = landingCssFile ? readFileSync(landingCssFile, 'utf8') : '';
-if (!/\.ns-frame\{[^}]*max-width:560px/.test(landingCss)) {
-  fail('截图外框 .ns-frame 的最大宽度应为 560px（B-85）');
+const frameWidths = [...landingCss.matchAll(/\.ns-frame\{[^}]*max-width:\s*([^;}]+)/g)].map((m) => m[1].trim());
+if (frameWidths.length === 0 || frameWidths.some((w) => w !== '560px')) {
+  fail(`截图外框 .ns-frame 的最大宽度应全部为 560px（B-85），实测 ${JSON.stringify(frameWidths)}`);
 }
 if ((homeHtml.match(/class="ns-tab-panel ns-shot-panel"/g) ?? []).length < 6) {
   fail('首页缺少真实界面三张 tab（中英各 3 个 details 面板）');
@@ -862,7 +863,9 @@ ok(
 );
 // --- 动效与字体（B-86/B-89）：@keyframes 在产物里、@font-face 自托管、color-mix 有 @supports 守卫 ---
 for (const key of ['ns-drift', 'ns-blink', 'ns-tp', 'ns-k1', 'ns-pop', 'ns-cyc', 'ns-cyg', 'ns-run', 'ns-ln']) {
-  if (!landingCss.includes(`@keyframes ${key}`)) fail(`首页样式缺少动效 @keyframes ${key}（B-89）`);
+  if (!new RegExp(`@keyframes\\s+${key}\\s*\\{`).test(landingCss)) {
+    fail(`首页样式缺少动效 @keyframes ${key}（B-89）`);
+  }
 }
 if (!landingCss.includes('@font-face')) fail('站点样式缺少 @font-face 自托管字体（B-86）');
 if (!landingCss.includes('Inter') || !landingCss.includes('JetBrains Mono')) {
