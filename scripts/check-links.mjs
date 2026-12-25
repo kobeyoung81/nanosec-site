@@ -502,13 +502,20 @@ for (const phrase of [
   'no channels enabled',
   'docker compose restart nanogateway',
   'ack.enabled',
+  '/callback',
+  '127.0.0.1:14402:8080',
+  'wecom: channel started',
 ]) {
   if (!wecomText.includes(phrase)) fail(`/guides/wecom/: 缺少内容「${phrase}」`);
 }
 for (const ref of [
   'docs/PRD.md:337-342',
   'nanoadmin/internal/seed/defaults.go:23',
+  'nanogateway/internal/config/loader.go:15',
   'nanogateway/internal/config/loader.go:84-97',
+  'nanogateway/internal/channel/wecom/adapter.go:87',
+  'nanogateway/internal/channel/wecom/adapter.go:97',
+  'docker-compose.yml:316',
   'docs/ARCHITECTURE.md:439-442',
   'docs/ARCHITECTURE.md:1003',
 ]) {
@@ -537,7 +544,7 @@ for (const ref of [
   'docs/DEPLOYMENT.md:610-612',
   'docs/GIT-WORKFLOW.md:139-145',
   'docs/RELEASING.md:32-36',
-  'CHANGELOG.md:10-22',
+  'CHANGELOG.md:10-23',
 ]) {
   if (!opsText.includes(ref)) fail(`/guides/upgrade-backup-rollback/: 缺少出处 ${ref}`);
 }
@@ -549,6 +556,17 @@ if (/<meta\s+name="robots"\s+content="noindex"/i.test(difyHtml)) fail('/compare/
 if (!difyText.includes('dify.ai')) fail('/compare/dify/: 缺少对照对象 dify.ai');
 if (!difyText.includes('2026-12-25')) fail('/compare/dify/: 缺少核查日期 2026-12-25');
 if (!difyText.includes('未公开')) fail('/compare/dify/: 查不到的项应写「未公开」');
+for (const phrase of [
+  'audit logs',
+  'WeCom Bot',
+  'marketplace.dify.ai',
+  'Compare models and prompts',
+]) {
+  if (!difyText.includes(phrase)) fail(`/compare/dify/: 缺少公开事实「${phrase}」`);
+}
+if (!difyHtml.includes('href="https://marketplace.dify.ai/plugins/langgenius/wecom-bot"')) {
+  fail('/compare/dify/: 缺少 WeCom Bot 插件出处（marketplace.dify.ai）');
+}
 let difyCells = 0;
 for (const tbody of difyHtml.matchAll(/<tbody>([\s\S]*?)<\/tbody>/g)) {
   for (const rowHtml of tbody[1].matchAll(/<tr\b[\s\S]*?<\/tr>/g)) {

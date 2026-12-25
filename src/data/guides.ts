@@ -66,6 +66,18 @@ export const guides: Guide[] = [
           },
           {
             text: {
+              zh: '回调监听默认在容器内 :8081（channels.wecom.callbackAddr 的默认值），HTTP 路径是 /callback；主仓 compose 对网关只发布 127.0.0.1:14402:8080，没有发布 8081。要让企业微信的回调到达网关，需要你自己加端口映射、反向代理或集群 Service 暴露该地址（主仓没有现成配置）。',
+              en: 'The callback listener defaults to :8081 inside the container (the channels.wecom.callbackAddr default) and serves the HTTP path /callback; the repository compose file only publishes 127.0.0.1:14402:8080 for the gateway, not 8081. For WeCom callbacks to reach the gateway you must publish that address yourself with a port mapping, a reverse proxy or a cluster Service (the repository ships no ready-made configuration).',
+            },
+            links: [
+              src('nanogateway/internal/config/loader.go', 15, 15),
+              src('nanogateway/internal/config/loader.go', 94, 97),
+              src('nanogateway/internal/channel/wecom/adapter.go', 87, 87),
+              src('docker-compose.yml', 316, 316),
+            ],
+          },
+          {
+            text: {
               zh: '企业微信适配器走 HTTP callback（仓库内置 go-workwx）。网关共五个适配器：网页对话、企业微信、飞书、微信客服、CLI。',
               en: 'The WeCom adapter receives over an HTTP callback (go-workwx is vendored in). The gateway ships five adapters: web chat, WeCom, Feishu, WeChat customer service and CLI.',
             },
@@ -204,6 +216,16 @@ docker compose restart nanogateway`,
           },
           {
             text: {
+              zh: '确认回调可达：用企业微信后台或外部机器请求你暴露的回调地址（路径 /callback）；nanogateway 启动日志有 wecom: channel started，addr 即 callbackAddr。',
+              en: 'Confirm the callback is reachable: request your exposed callback URL (path /callback) from the WeCom admin or from outside; nanogateway logs wecom: channel started with addr set to callbackAddr.',
+            },
+            links: [
+              src('nanogateway/internal/channel/wecom/adapter.go', 87, 87),
+              src('nanogateway/internal/channel/wecom/adapter.go', 97, 97),
+            ],
+          },
+          {
+            text: {
               zh: '自动回执默认关闭；需要时设 ack.enabled=true 并填 ack.text。',
               en: 'Auto-acknowledgement is off by default; set ack.enabled=true and fill ack.text when you want it.',
             },
@@ -306,7 +328,7 @@ docker compose build nanosec`,
               zh: '发布状态：尚无正式 release；仓库里的 tag 全部是 -rc 预发布，CHANGELOG 的 [Unreleased] 也没有条目。',
               en: 'Release status: there is no stable release yet; every tag is a -rc pre-release and CHANGELOG’s [Unreleased] is empty.',
             },
-            links: [src('CHANGELOG.md', 10, 22)],
+            links: [src('CHANGELOG.md', 10, 23)],
           },
         ],
         codes: [
