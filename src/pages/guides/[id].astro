@@ -6,6 +6,7 @@ import SiteScript from '../../components/SiteScript.astro';
 import JsonLd from '../../components/JsonLd.astro';
 import { guides, guidesIndex, type Guide } from '../../data/guides';
 import { breadcrumbLd } from '../../lib/jsonld';
+import { labelOf } from '../../data/landing';
 
 export function getStaticPaths() {
   return guides.map((g) => ({ params: { id: g.id }, props: { guide: g } }));
@@ -89,7 +90,7 @@ const crumbs = breadcrumbLd([
                       {pt.links.map((l, j) => (
                         <span>
                           {j > 0 ? ' · ' : ''}
-                          <a href={l.href}>{l.label}</a>
+                          <a href={l.href}>{labelOf(l, lang)}</a>
                         </span>
                       ))}
                     </span>
@@ -114,7 +115,7 @@ const crumbs = breadcrumbLd([
             </p>
             <ul class="ns-srclist">
               {sources.map((l) => (
-                <li><a href={l.href}>{l.label}</a></li>
+                <li><a href={l.href}>{labelOf(l, lang)}</a></li>
               ))}
             </ul>
           </section>

@@ -4,7 +4,7 @@ import SiteHeader from '../../components/SiteHeader.astro';
 import SiteFooter from '../../components/SiteFooter.astro';
 import SiteScript from '../../components/SiteScript.astro';
 import JsonLd from '../../components/JsonLd.astro';
-import { compareLinks, landingCopy } from '../../data/landing';
+import { compareLinks, landingCopy, labelOf } from '../../data/landing';
 import { comparePages } from '../../data/compare';
 import { breadcrumbLd } from '../../lib/jsonld';
 
@@ -109,7 +109,7 @@ const crumbs = breadcrumbLd([
               {compareLinks.map((l, j) => (
                 <span>
                   {j > 0 ? ' · ' : ''}
-                  <a href={l.href}>{l.label}</a>
+                  <a href={l.href}>{labelOf(l, lang)}</a>
                 </span>
               ))}
             </p>

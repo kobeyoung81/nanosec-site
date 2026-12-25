@@ -11,6 +11,7 @@ import {
   openbotRows,
 } from '../../data/compare';
 import { breadcrumbLd } from '../../lib/jsonld';
+import { labelOf } from '../../data/landing';
 
 const langs = ['zh', 'en'] as const;
 const C = comparePages.openbot;
@@ -91,7 +92,7 @@ const crumbs = breadcrumbLd([
                         {r.nex.links.map((l, j) => (
                           <span>
                             {j > 0 ? ' · ' : ''}
-                            <a href={l.href}>{l.label}</a>
+                            <a href={l.href}>{labelOf(l, lang)}</a>
                           </span>
                         ))}
                       </span>
@@ -104,7 +105,7 @@ const crumbs = breadcrumbLd([
                           {r.bot.links.map((l, j) => (
                             <span>
                               {j > 0 ? ' · ' : ''}
-                              <a href={l.href} rel="noopener">{l.label}</a>
+                              <a href={l.href} rel="noopener">{labelOf(l, lang)}</a>
                             </span>
                           ))}
                         </span>
@@ -136,7 +137,7 @@ const crumbs = breadcrumbLd([
             <h2>{C[lang].nexSourcesTitle}</h2>
             <ul class="ns-srclist">
               {nexSources.map((l) => (
-                <li><a href={l.href}>{l.label}</a></li>
+                <li><a href={l.href}>{labelOf(l, lang)}</a></li>
               ))}
             </ul>
             <h2>{C[lang].botSourcesTitle}</h2>

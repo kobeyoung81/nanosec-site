@@ -21,7 +21,7 @@ export const faqPage = {
     lede: '关于 NanoSec 的 8 个问题：它是什么、需要什么才能装、数据放在哪、支持哪些渠道、怎么接模型、权限怎么分、有没有正式版、怎么报漏洞。每条附主仓出处。',
     sourcesTitle: '事实出处（主仓 9dffdce）',
     sourceNote: '主仓基线：develop @ 9dffdce（v0.5.0-rc13，2026-12-22）。',
-    tenantNote: '「多租户」口径来自产品《定位一页纸》；主仓 README.md:9 写作 multi-user。',
+    tenantNote: '「多租户」口径来自产品《定位一页纸》；仓库说明写作 multi-user。',
     relatedTitle: '相关页面',
     related: [
       { href: '/channels/', zh: '六条渠道怎么接', en: 'How to connect the six channels' },
@@ -40,7 +40,7 @@ export const faqPage = {
     lede: 'Eight questions about NanoSec: what it is, what you need to install it, where data lives, which channels are supported, how to connect a model, how roles work, whether there is a stable release, and how to report a vulnerability. Each has a repository source.',
     sourcesTitle: 'Fact sources (nanosec 9dffdce)',
     sourceNote: 'Repository baseline: develop @ 9dffdce (v0.5.0-rc13, 2026-12-22).',
-    tenantNote: '“Multi-tenant” follows the product positioning one-pager; README.md:9 in the repository says multi-user.',
+    tenantNote: '“Multi-tenant” follows the product positioning one-pager; the repository guide says multi-user.',
     relatedTitle: 'Related pages',
     related: [
       { href: '/channels/', zh: '六条渠道怎么接', en: 'How to connect the six channels' },

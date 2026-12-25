@@ -14,8 +14,7 @@ import { releases, BASELINE_TAG, BASELINE_SHA, BASELINE_DATE } from '../data/rel
 >
   <p class="ns-notice">
     <strong>尚无正式发布。</strong>
-    仓库里的 tag 全部是 <code>-rc</code> 预发布；GitHub Releases 页为空；<code>CHANGELOG.md</code> 的
-    <code>[Unreleased]</code> 也没有条目。在首次正式发布之前，以 git 历史为准；旧 tag 不打补丁。
+    仓库里的 tag 全部是 <code>-rc</code> 预发布；GitHub Releases 页为空；变更记录的 <code>[Unreleased]</code> 也没有条目。在首次正式发布之前，以 git 历史为准；旧 tag 不打补丁。
   </p>
 
   <p class="ns-lede">
@@ -45,13 +44,13 @@ import { releases, BASELINE_TAG, BASELINE_SHA, BASELINE_DATE } from '../data/rel
     <h2>怎么读这份记录</h2>
     <ul>
       <li>版本列链接到该 tag 的代码树，提交列链接到该提交；两者都可以用 <code>git ls-remote</code> 对照。</li>
-      <li>README 的 release 徽章写 <code>v0.1.0</code>，但 GitHub Releases 页是空的、仓库里也没有 <code>v0.1.0</code> 这个 tag——本页不把任何版本标为已发布（缺口 B-02）。</li>
-      <li><code>CHANGELOG.md</code> 只说明格式与「以 git 历史为准」；每个 tag 的标题取自该提交的标题（缺口 B-03）。</li>
+      <li>仓库说明里的 release 徽章写 <code>v0.1.0</code>，但 GitHub Releases 页是空的、仓库里也没有 <code>v0.1.0</code> 这个 tag——本页不把任何版本标为已发布（缺口 B-02）。</li>
+      <li>变更记录只说明格式与「以 git 历史为准」；每个 tag 的标题取自该提交的标题（缺口 B-03）。</li>
     </ul>
     <p class="ns-card-footnote">
-      出处：<a href={srcUrl('CHANGELOG.md', 7, 23)}>CHANGELOG.md:7-23</a>、
-      <a href={srcUrl('README.md', 24, 24)}>README.md:24</a>、
-      <a href={srcUrl('SECURITY.md', 5, 6)}>SECURITY.md:5-6</a>；
+      出处：<a href={srcUrl('CHANGELOG.md', 7, 23)}>变更记录</a>、
+      <a href={srcUrl('README.md', 24, 24)}>仓库说明</a>、
+      <a href={srcUrl('SECURITY.md', 5, 6)}>安全策略</a>；
       tag 与提交号来自主仓 <code>git for-each-ref</code> 与 <code>git log -1</code> 实测（2026-12-24）。
     </p>
   </section>
@@ -59,10 +58,10 @@ import { releases, BASELINE_TAG, BASELINE_SHA, BASELINE_DATE } from '../data/rel
   <footer class="ns-sources">
     <h2>事实出处（主仓 9dffdce）</h2>
     <ul>
-      <li><a href={srcUrl('CHANGELOG.md', 7, 23)}>CHANGELOG.md:7-23</a> 记录规则与空 [Unreleased]</li>
-      <li><a href={srcUrl('README.md', 24, 24)}>README.md:24</a> release 徽章</li>
-      <li><a href={srcUrl('SECURITY.md', 5, 6)}>SECURITY.md:5-6</a> 旧 tag 不补丁</li>
-      <li><a href={srcUrl('docs/DEPLOYMENT.md', 49, 55)}>DEPLOYMENT.md:49-55</a> 镜像与版本</li>
+      <li><a href={srcUrl('CHANGELOG.md', 7, 23)}>变更记录</a> 记录规则与空 [Unreleased]</li>
+      <li><a href={srcUrl('README.md', 24, 24)}>仓库说明</a> release 徽章</li>
+      <li><a href={srcUrl('SECURITY.md', 5, 6)}>安全策略</a> 旧 tag 不补丁</li>
+      <li><a href={srcUrl('docs/DEPLOYMENT.md', 49, 55)}>部署说明</a> 镜像与版本</li>
     </ul>
   </footer>
 </StarlightPage>

@@ -5,7 +5,7 @@ import SiteFooter from '../components/SiteFooter.astro';
 import SiteScript from '../components/SiteScript.astro';
 import JsonLd from '../components/JsonLd.astro';
 import { channels, channelsCommon, channelsPage } from '../data/channels';
-import { src } from '../data/landing';
+import { src, labelOf } from '../data/landing';
 import { breadcrumbLd } from '../lib/jsonld';
 
 const langs = ['zh', 'en'] as const;
@@ -62,7 +62,7 @@ const crumbs = breadcrumbLd([
           )}
           <p class="ns-lede">{C[lang].lede}</p>
           <p class="ns-note">
-            {C[lang].listNote} <a href={listSource.href}>{listSource.label}</a>
+            {C[lang].listNote} <a href={listSource.href}>{labelOf(listSource, lang)}</a>
           </p>
 
           <section class="ns-section" id={`${lang}-common`}>
@@ -75,7 +75,7 @@ const crumbs = breadcrumbLd([
                     {pt.links.map((l, j) => (
                       <span>
                         {j > 0 ? ' · ' : ''}
-                        <a href={l.href}>{l.label}</a>
+                        <a href={l.href}>{labelOf(l, lang)}</a>
                       </span>
                     ))}
                   </span>
@@ -96,7 +96,7 @@ const crumbs = breadcrumbLd([
                       {pt.links.map((l, j) => (
                         <span>
                           {j > 0 ? ' · ' : ''}
-                          <a href={l.href}>{l.label}</a>
+                          <a href={l.href}>{labelOf(l, lang)}</a>
                         </span>
                       ))}
                     </span>
@@ -112,7 +112,7 @@ const crumbs = breadcrumbLd([
                       {pt.links.map((l, j) => (
                         <span>
                           {j > 0 ? ' · ' : ''}
-                          <a href={l.href}>{l.label}</a>
+                          <a href={l.href}>{labelOf(l, lang)}</a>
                         </span>
                       ))}
                     </span>
@@ -128,7 +128,7 @@ const crumbs = breadcrumbLd([
                       {pt.links.map((l, j) => (
                         <span>
                           {j > 0 ? ' · ' : ''}
-                          <a href={l.href}>{l.label}</a>
+                          <a href={l.href}>{labelOf(l, lang)}</a>
                         </span>
                       ))}
                     </span>

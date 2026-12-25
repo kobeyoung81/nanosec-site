@@ -4,7 +4,7 @@ import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import SiteScript from '../components/SiteScript.astro';
 import JsonLd from '../components/JsonLd.astro';
-import { landingCopy } from '../data/landing';
+import { landingCopy, labelOf } from '../data/landing';
 import { faqLinks, faqPage } from '../data/faq';
 import { breadcrumbLd, faqPageLd } from '../lib/jsonld';
 
@@ -75,7 +75,7 @@ const crumbs = breadcrumbLd([
                     {(faqLinks[i] || []).map((l, j) => (
                       <span>
                         {j > 0 ? ' · ' : ''}
-                        <a href={l.href}>{l.label}</a>
+                        <a href={l.href}>{labelOf(l, lang)}</a>
                       </span>
                     ))}
                   </p>
@@ -99,7 +99,7 @@ const crumbs = breadcrumbLd([
             <p class="ns-note">{C[lang].tenantNote}</p>
             <ul class="ns-srclist">
               {allSources.map((l) => (
-                <li><a href={l.href}>{l.label}</a></li>
+                <li><a href={l.href}>{labelOf(l, lang)}</a></li>
               ))}
             </ul>
           </section>

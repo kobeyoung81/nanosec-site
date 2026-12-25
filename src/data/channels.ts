@@ -243,8 +243,8 @@ export const channels: Channel[] = [
     name: { zh: '微信小程序', en: 'WeChat Mini Program' },
     how: [
       p(
-        '独立部署，不在 compose 栈里：nanoui/backend 默认端口 8088，单独起（cd backend && NANOUI_BACKEND_NANOAUTH_URL=… go run ./cmd/nanoui-backend）。',
-        'Deployed on its own, outside the compose stack: nanoui/backend listens on 8088 by default (cd backend && NANOUI_BACKEND_NANOAUTH_URL=… go run ./cmd/nanoui-backend).',
+        '小程序界面后端独立部署，不在 compose 栈里：默认端口 8088，单独起（见控制台界面说明）。',
+        'The mini program backend runs on its own, outside the compose stack: port 8088 by default (see the console guide).',
         [src('nanoui/README.md', 6, 7), src('nanoui/README.md', 24, 34)],
       ),
       p(
