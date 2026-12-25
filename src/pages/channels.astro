@@ -3,8 +3,10 @@ import '../styles/landing.css';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import SiteScript from '../components/SiteScript.astro';
+import JsonLd from '../components/JsonLd.astro';
 import { channels, channelsCommon, channelsPage } from '../data/channels';
 import { src } from '../data/landing';
+import { breadcrumbLd } from '../lib/jsonld';
 
 const langs = ['zh', 'en'] as const;
 const C = channelsPage;
@@ -13,6 +15,10 @@ const titleEn = C.en.title;
 const descZh = C.zh.description;
 const descEn = C.en.description;
 const listSource = src('README.md', 44, 46);
+const crumbs = breadcrumbLd([
+  { name: 'NanoSec', path: '/' },
+  { name: '渠道', path: '/channels/' },
+]);
 ---
 
 <!doctype html>
@@ -42,6 +48,7 @@ const listSource = src('README.md', 44, 46);
     <meta name="twitter:image:alt" content="NanoSec——自托管的多用户 AI 员工平台" />
     <link rel="icon" href="/assets/logo-brand-mark-256x256.svg" />
     <script is:inline>document.documentElement.classList.add('js');</script>
+    <JsonLd data={crumbs} />
   </head>
   <body>
     <SiteHeader />

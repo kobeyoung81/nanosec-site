@@ -1,0 +1,155 @@
+---
+import '../../styles/landing.css';
+import SiteHeader from '../../components/SiteHeader.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+import SiteScript from '../../components/SiteScript.astro';
+import JsonLd from '../../components/JsonLd.astro';
+import { DIFY_CHECKED, difyRows, difyPage, difyTargetSources } from '../../data/dify';
+import { breadcrumbLd } from '../../lib/jsonld';
+
+const langs = ['zh', 'en'] as const;
+const C = difyPage;
+const titleZh = C.zh.title;
+const titleEn = C.en.title;
+const descZh = C.zh.description;
+const descEn = C.en.description;
+const nexSources = [
+  ...new Map(
+    difyRows
+      .flatMap((r) => r.nex.links)
+      .map((l) => [l.href, l]),
+  ).values(),
+];
+const crumbs = breadcrumbLd([
+  { name: 'NanoSec', path: '/' },
+  { name: '对比', path: '/compare/' },
+  { name: C.zh.h1, path: '/compare/dify/' },
+]);
+---
+
+<!doctype html>
+<html
+  lang="zh-CN"
+  data-lang-active="zh"
+  data-title-zh={titleZh}
+  data-title-en={titleEn}
+  data-desc-zh={descZh}
+  data-desc-en={descEn}
+>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{titleZh}</title>
+    <meta name="description" content={descZh} />
+    <link rel="canonical" href="https://nanosec.dev/compare/dify/" />
+    <link rel="alternate" hreflang="en" href="https://nanosec.dev/compare/dify/?lang=en" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={titleZh} />
+    <meta property="og:description" content={descZh} />
+    <meta property="og:image" content="https://nanosec.dev/assets/card-home-og-1200x630.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="NanoSec——自托管的多用户 AI 员工平台" />
+    <meta name="twitter:image" content="https://nanosec.dev/assets/card-home-og-1200x630.png" />
+    <meta name="twitter:image:alt" content="NanoSec——自托管的多用户 AI 员工平台" />
+    <link rel="icon" href="/assets/logo-brand-mark-256x256.svg" />
+    <script is:inline>document.documentElement.classList.add('js');</script>
+    <JsonLd data={crumbs} />
+  </head>
+  <body>
+    <SiteHeader />
+    <main id="main" class="ns-main">
+      {langs.map((lang) => (
+        <div data-lang-block={lang} hidden={lang === 'en'}>
+          {lang === 'zh' ? (
+            <h1>{C[lang].h1}</h1>
+          ) : (
+            <p class="ns-h1" role="heading" aria-level="1">{C[lang].h1}</p>
+          )}
+          <p class="ns-lede">{C[lang].lede}</p>
+          <p class="ns-note">{C[lang].tableCaption}</p>
+
+          <div class="ns-table-wide" role="region" aria-label={C[lang].h1} tabindex="0">
+            <table class="ns-compare-table">
+              <thead>
+                <tr>
+                  {C[lang].tableHead.map((h: string) => <th scope="col">{h}</th>)}
+                </tr>
+              </thead>
+              <tbody>
+                {difyRows.map((r) => (
+                  <tr>
+                    <th scope="row">{r.dim[lang]}</th>
+                    <td>
+                      {r.nex.text[lang]}{' '}
+                      <span class="ns-note">
+                        {r.nex.links.map((l, j) => (
+                          <span>
+                            {j > 0 ? ' · ' : ''}
+                            <a href={l.href}>{l.label}</a>
+                          </span>
+                        ))}
+                      </span>
+                    </td>
+                    <td>
+                      {r.bot.text[lang]}
+                      {r.bot.links.length > 0 ? (
+                        <span class="ns-note">
+                          {' '}
+                          {r.bot.links.map((l, j) => (
+                            <span>
+                              {j > 0 ? ' · ' : ''}
+                              <a href={l.href} rel="noopener">{l.label}</a>
+                            </span>
+                          ))}
+                        </span>
+                      ) : r.bot.siteUrl ? (
+                        <span class="ns-note">
+                          {' '}
+                          <a href={r.bot.siteUrl} rel="noopener">{r.bot.siteLabel}</a>
+                        </span>
+                      ) : null}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          <section class="ns-section" id={`${lang}-how`}>
+            <h2>{C[lang].howTitle}</h2>
+            <ul>
+              {C[lang].how.map((line: string) => <li>{line}</li>)}
+            </ul>
+            <p class="ns-actions">
+              <a class="ns-btn" href="/compare/">{C[lang].backCompare}</a>
+              <a class="ns-btn" href="/faq/">{C[lang].faqLink}</a>
+            </p>
+          </section>
+
+          <section class="ns-section" id={`${lang}-sources`}>
+            <h2>{C[lang].nexSourcesTitle}</h2>
+            <ul class="ns-srclist">
+              {nexSources.map((l) => (
+                <li><a href={l.href}>{l.label}</a></li>
+              ))}
+            </ul>
+            <h2>{C[lang].botSourcesTitle}</h2>
+            <p class="ns-note">{C[lang].botSourcesNote}</p>
+            <ul class="ns-srclist">
+              {difyTargetSources.map((l) => (
+                <li>
+                  <a href={l.href} rel="noopener">{l.label}</a>
+                  {' — '}
+                  {lang === 'zh' ? `${DIFY_CHECKED} 核对` : `checked ${DIFY_CHECKED}`}
+                </li>
+              ))}
+            </ul>
+          </section>
+        </div>
+      ))}
+    </main>
+    <SiteFooter />
+    <SiteScript />
+  </body>
+</html>

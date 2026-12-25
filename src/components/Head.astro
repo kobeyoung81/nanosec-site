@@ -1,10 +1,23 @@
 ---
-// Starlight 的 Head 覆写：保留 Starlight 生成的全部 head 项，补上社交分享图（OG 卡片）。
+// Starlight 的 Head 覆写：保留 Starlight 生成的全部 head 项，补上社交分享图（OG 卡片）
+// 与面包屑结构化数据（JSON-LD）。
 // 静态资源 public/assets/card-home-og-1200x630.png 已在仓库里，之前没有页面引用它。
+import { breadcrumbLd } from '../lib/jsonld';
+
 const { head } = Astro.locals.starlightRoute;
 
 const OG_IMAGE = 'https://nanosec.dev/assets/card-home-og-1200x630.png';
 const OG_IMAGE_ALT = 'NanoSec——自托管的多用户 AI 员工平台';
+
+const BREADCRUMB_NAMES: Record<string, string> = {
+  '/docs/quickstart/': '快速开始',
+  '/security/': '安全',
+  '/changelog/': '版本记录',
+  '/deploy/': '部署',
+  '/brand/': '品牌资源',
+};
+const path = Astro.url.pathname.endsWith('/') ? Astro.url.pathname : `${Astro.url.pathname}/`;
+const pageName = BREADCRUMB_NAMES[path];
 
 const extra = [];
 if (!head.some((entry) => entry.attrs?.property === 'og:image')) {
@@ -15,6 +28,15 @@ if (!head.some((entry) => entry.attrs?.property === 'og:image')) {
     { tag: 'meta', attrs: { property: 'og:image:alt', content: OG_IMAGE_ALT } },
     { tag: 'meta', attrs: { name: 'twitter:image', content: OG_IMAGE } },
     { tag: 'meta', attrs: { name: 'twitter:image:alt', content: OG_IMAGE_ALT } },
+  );
+}
+if (pageName) {
+  const crumbs = breadcrumbLd([
+    { name: 'NanoSec', path: '/' },
+    { name: pageName, path },
+  ]);
+  extra.push(
+    { tag: 'script', attrs: { type: 'application/ld+json' }, content: JSON.stringify(crumbs) },
   );
 }
 ---

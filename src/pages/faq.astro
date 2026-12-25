@@ -3,8 +3,10 @@ import '../styles/landing.css';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import SiteScript from '../components/SiteScript.astro';
+import JsonLd from '../components/JsonLd.astro';
 import { landingCopy } from '../data/landing';
 import { faqLinks, faqPage } from '../data/faq';
+import { breadcrumbLd, faqPageLd } from '../lib/jsonld';
 
 const langs = ['zh', 'en'] as const;
 const C = faqPage;
@@ -13,6 +15,12 @@ const titleEn = C.en.title;
 const descZh = C.zh.description;
 const descEn = C.en.description;
 const allSources = [...new Map(faqLinks.flat().map((l) => [l.href, l])).values()];
+// FAQPage 的问答与页面可见文案同源（默认中文）。
+const faqLd = faqPageLd(landingCopy.zh.faq.items);
+const crumbs = breadcrumbLd([
+  { name: 'NanoSec', path: '/' },
+  { name: C.zh.h1, path: '/faq/' },
+]);
 ---
 
 <!doctype html>
@@ -42,6 +50,8 @@ const allSources = [...new Map(faqLinks.flat().map((l) => [l.href, l])).values()
     <meta name="twitter:image:alt" content="NanoSec——自托管的多用户 AI 员工平台" />
     <link rel="icon" href="/assets/logo-brand-mark-256x256.svg" />
     <script is:inline>document.documentElement.classList.add('js');</script>
+    <JsonLd data={crumbs} />
+    <JsonLd data={faqLd} />
   </head>
   <body>
     <SiteHeader />

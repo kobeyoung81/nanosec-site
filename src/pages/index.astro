@@ -20,6 +20,8 @@ import { faqLinks } from '../data/faq';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import SiteScript from '../components/SiteScript.astro';
+import JsonLd from '../components/JsonLd.astro';
+import { homeLd } from '../lib/jsonld';
 
 const langs = ['zh', 'en'] as const;
 const C = landingCopy;
@@ -95,6 +97,7 @@ const srcsetFor = (item: (typeof shots)[number]) =>
     <meta name="twitter:image:alt" content="NanoSec——把 AI 团队，装进你自己的机房" />
     <link rel="icon" href="/assets/logo-brand-mark-256x256.svg" />
     <script is:inline>document.documentElement.classList.add('js');</script>
+    {homeLd().map((node) => <JsonLd data={node} />)}
   </head>
   <body>
     <SiteHeader isHome />
@@ -336,6 +339,7 @@ const srcsetFor = (item: (typeof shots)[number]) =>
             </p>
             <p class="ns-actions">
               <a class="ns-btn" href={C[lang].channels.moreHref}>{C[lang].channels.more}</a>
+              <a class="ns-btn" href={C[lang].channels.guideHref}>{C[lang].channels.guide}</a>
             </p>
           </div>
         ))}
@@ -369,6 +373,7 @@ const srcsetFor = (item: (typeof shots)[number]) =>
             <p class="ns-actions">
               <a class="ns-btn ns-btn-primary" href={C[lang].deploy.fullHref}>{C[lang].deploy.full}</a>
               <a class="ns-btn" href={C[lang].deploy.formsHref}>{C[lang].deploy.forms}</a>
+              <a class="ns-btn" href={C[lang].deploy.guideHref}>{C[lang].deploy.guide}</a>
             </p>
             <details class="ns-details">
               <summary>{C[lang].deploy.portsSummary}</summary>

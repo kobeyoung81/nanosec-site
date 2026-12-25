@@ -19,13 +19,17 @@ const SITE = 'https://nanosec.dev';
 const SITE_DESCRIPTION =
   'NanoSec 是自托管的多用户 AI 员工平台：每个账号一个隔离容器，账号下的多个智能体共用它；企微、飞书、微信客服、网页与 CLI 到同一个人、同一份历史。Go 编写，AGPL-3.0。';
 
-// 首版 8 页（site-map）+ P2 内容页 4 个（/channels/ /compare/ /compare/openbot/ /faq/）。404 进 dist，但不进 sitemap。
+// 首版 8 页（site-map）+ P2 内容页 4 个（/channels/ /compare/ /compare/openbot/ /faq/）+ P3 内容页 4 个（/guides/ 两篇指南 /compare/dify/）。404 进 dist，但不进 sitemap。
 const EXPECTED = [
   '/',
   '/channels/',
   '/compare/',
   '/compare/openbot/',
+  '/compare/dify/',
   '/faq/',
+  '/guides/',
+  '/guides/wecom/',
+  '/guides/upgrade-backup-rollback/',
   '/docs/quickstart/',
   '/security/',
   '/changelog/',
@@ -119,6 +123,8 @@ for (const expected of EXPECTED) {
 if (EXPECTED.every((p) => pageSet.has(p))) ok(`${EXPECTED.length} 个预期页面齐全：${EXPECTED.join(' ')}`);
 
 let linkCount = 0;
+// 每页解析通过的 JSON-LD 节点，供后面的结构化数据断言使用。
+const ldNodes = new Map();
 
 for (const file of htmlFiles) {
   const html = readFileSync(file, 'utf8');
@@ -203,6 +209,27 @@ for (const file of htmlFiles) {
   for (const [label, pattern] of LEAKS) {
     if (pattern.test(html)) fail(`${name}: 含不应出现的内容「${label}」`);
   }
+
+  // --- 结构化数据（JSON-LD，B-61）：可解析、不写无来源的 rating / review ---
+  const nodes = [];
+  for (const m of html.matchAll(/<script\b[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi)) {
+    const raw = m[1];
+    let parsed;
+    try {
+      parsed = JSON.parse(raw);
+    } catch (err) {
+      fail(`${name}: JSON-LD 不能 JSON.parse（${err.message}）`);
+      continue;
+    }
+    if (/"aggregateRating"|"review"/.test(raw)) {
+      fail(`${name}: JSON-LD 含无来源的 aggregateRating / review`);
+    }
+    for (const node of Array.isArray(parsed) ? parsed : [parsed]) {
+      if (!node['@type']) fail(`${name}: JSON-LD 节点缺 @type`);
+      else nodes.push(node);
+    }
+  }
+  ldNodes.set(pageUrl, nodes);
 }
 
 ok(`检查了 ${htmlFiles.length} 个页面、${linkCount} 条站内引用，全部落到 dist 文件`);
@@ -234,6 +261,7 @@ for (const nav of [
   'href="#product"',
   'href="#orchestration"',
   'href="/channels/"',
+  'href="/guides/"',
   'href="#deploy"',
   'href="/compare/"',
   'href="/faq/"',
@@ -244,8 +272,15 @@ for (const nav of [
   if (!homeHtml.includes(nav)) fail(`首页顶栏缺少入口 ${nav}`);
 }
 if (!homeHtml.includes('href="/brand/"')) fail('首页页脚缺少品牌页入口 /brand/');
+// 顶栏（SiteHeader 的 .ns-nav）本身要挂指南入口，不能只靠页脚出现 href。
+const homeNavHtml = homeHtml.match(/<nav class="ns-nav"[\s\S]*?<\/nav>/)?.[0] ?? '';
+const homeNavHrefs = [...homeNavHtml.matchAll(/<a\b[^>]*href="([^"]*)"/g)].map((m) => m[1]);
+if (!homeNavHrefs.includes('/guides/')) fail('首页顶栏 .ns-nav 缺少 /guides/ 入口（B-63）');
+if (homeNavHrefs.length !== 10) fail(`首页顶栏 .ns-nav 入口 ${homeNavHrefs.length} 个，期望 10（9 项 + GitHub）`);
 if (!homeHtml.includes('href="/compare/openbot/"')) fail('首页缺少到 /compare/openbot/ 的链接（B-54）');
 if (!homeHtml.includes('href="/faq/"')) fail('首页缺少到 /faq/ 的链接（B-53/B-54）');
+if (!homeHtml.includes('href="/guides/wecom/"')) fail('首页缺少到企业微信指南的链接（B-63）');
+if (!homeHtml.includes('href="/guides/upgrade-backup-rollback/"')) fail('首页缺少到升级备份回滚指南的链接（B-63）');
 for (const phrase of [
   '把 AI 团队，装进你自己的机房。',
   '看它怎么干活',
@@ -405,7 +440,9 @@ const compareIndexHtml = pageHtml('/compare/');
 const compareIndexText = visibleText(compareIndexHtml);
 bilingual('/compare/', compareIndexHtml);
 if (!compareIndexHtml.includes('href="/compare/openbot/"')) fail('/compare/: 缺少到 /compare/openbot/ 的入口');
+if (!compareIndexHtml.includes('href="/compare/dify/"')) fail('/compare/: 缺少到 /compare/dify/ 的入口（B-63）');
 if (!compareIndexText.includes('openbot.run')) fail('/compare/: 缺少对照对象 openbot.run');
+if (!compareIndexText.includes('Dify')) fail('/compare/: 缺少对照对象 Dify（B-63）');
 if (!compareIndexHtml.includes('href="/#compare"')) fail('/compare/: 缺少回首页对比一节的入口');
 if (!compareIndexHtml.includes('class="ns-compare-table"')) fail('/compare/: 缺少类别级对比表');
 
@@ -436,9 +473,186 @@ for (const tbody of compareHtml.matchAll(/<tbody>([\s\S]*?)<\/tbody>/g)) {
   }
 }
 if (botCells < 28) fail(`/compare/openbot/: 对照表右列 ${botCells} 格，期望中英共 ≥28 格（14 行 × 2）`);
+if (!compareText.includes('softwareVersion')) fail('/compare/openbot/: 版本行应指向 openbot.run 的 softwareVersion（B-68）');
+if (/0\.96\.\d/.test(compareText)) fail('/compare/openbot/: 版本号写死会漂，改指向 openbot.run（B-68）');
 ok('P2 内容页：/channels/、/compare/、/compare/openbot/、/faq/ 中英同结构、断言齐全');
 
+// --- P3：/guides/、两篇指南、/compare/dify/（B-62/B-65/B-66）---
+const guidesHtml = pageHtml('/guides/');
+const guidesText = visibleText(guidesHtml);
+bilingual('/guides/', guidesHtml);
+if (!guidesHtml.includes('href="/guides/wecom/"')) fail('/guides/: 缺少到 /guides/wecom/ 的入口');
+if (!guidesHtml.includes('href="/guides/upgrade-backup-rollback/"')) fail('/guides/: 缺少到 /guides/upgrade-backup-rollback/ 的入口');
+for (const phrase of ['已有指南', '在企业微信里接入 NanoSec', '升级、备份与回滚']) {
+  if (!guidesText.includes(phrase)) fail(`/guides/: 缺少内容「${phrase}」`);
+}
+
+const wecomHtml = pageHtml('/guides/wecom/');
+const wecomText = visibleText(wecomHtml);
+bilingual('/guides/wecom/', wecomHtml);
+for (const phrase of [
+  'channels.wecom.enabled',
+  'channels.wecom.corpID',
+  'channels.wecom.corpSecret',
+  'channels.wecom.agentID',
+  'channels.wecom.token',
+  'channels.wecom.encodingAESKey',
+  'channels.wecom.callbackAddr',
+  ':8081',
+  'no channels enabled',
+  'docker compose restart nanogateway',
+  'ack.enabled',
+  '/callback',
+  '127.0.0.1:14402:8080',
+  'wecom: channel started',
+]) {
+  if (!wecomText.includes(phrase)) fail(`/guides/wecom/: 缺少内容「${phrase}」`);
+}
+for (const ref of [
+  'docs/PRD.md:337-342',
+  'nanoadmin/internal/seed/defaults.go:23',
+  'nanogateway/internal/config/loader.go:15',
+  'nanogateway/internal/config/loader.go:84-97',
+  'nanogateway/internal/channel/wecom/adapter.go:87',
+  'nanogateway/internal/channel/wecom/adapter.go:97',
+  'docker-compose.yml:316',
+  'docs/ARCHITECTURE.md:439-442',
+  'docs/ARCHITECTURE.md:1003',
+]) {
+  if (!wecomText.includes(ref)) fail(`/guides/wecom/: 缺少出处 ${ref}`);
+}
+
+const opsHtml = pageHtml('/guides/upgrade-backup-rollback/');
+const opsText = visibleText(opsHtml);
+bilingual('/guides/upgrade-backup-rollback/', opsHtml);
+for (const phrase of [
+  'docker compose up -d --build',
+  '--force-recreate admin-init bus-init',
+  'docker compose build nanosec',
+  'mongodump --db nanosec',
+  'nanosec-data-<user-id>',
+  'sys_migrations',
+  '14403',
+  '14400',
+  'NANOSEC_BUS_INTERNAL_TOKEN',
+]) {
+  if (!opsText.includes(phrase)) fail(`/guides/upgrade-backup-rollback/: 缺少内容「${phrase}」`);
+}
+for (const ref of [
+  'docs/DEPLOYMENT.md:293-298',
+  'docs/DEPLOYMENT.md:304-308',
+  'docs/DEPLOYMENT.md:610-612',
+  'docs/GIT-WORKFLOW.md:139-145',
+  'docs/RELEASING.md:32-36',
+  'CHANGELOG.md:10-23',
+]) {
+  if (!opsText.includes(ref)) fail(`/guides/upgrade-backup-rollback/: 缺少出处 ${ref}`);
+}
+
+const difyHtml = pageHtml('/compare/dify/');
+const difyText = visibleText(difyHtml);
+bilingual('/compare/dify/', difyHtml);
+if (/<meta\s+name="robots"\s+content="noindex"/i.test(difyHtml)) fail('/compare/dify/: 不应带 robots noindex');
+if (!difyText.includes('dify.ai')) fail('/compare/dify/: 缺少对照对象 dify.ai');
+if (!difyText.includes('2026-12-25')) fail('/compare/dify/: 缺少核查日期 2026-12-25');
+if (!difyText.includes('未公开')) fail('/compare/dify/: 查不到的项应写「未公开」');
+for (const phrase of [
+  'Dify Enterprise 官网列 audit logs',
+  'Dify Enterprise on the site lists audit logs',
+  'WeCom Bot',
+  'marketplace.dify.ai',
+  'Compare models and prompts',
+]) {
+  if (!difyText.includes(phrase)) fail(`/compare/dify/: 缺少公开事实「${phrase}」`);
+}
+if (!difyHtml.includes('href="https://marketplace.dify.ai/plugins/langgenius/wecom-bot"')) {
+  fail('/compare/dify/: 缺少 WeCom Bot 插件出处（marketplace.dify.ai）');
+}
+let difyCells = 0;
+for (const tbody of difyHtml.matchAll(/<tbody>([\s\S]*?)<\/tbody>/g)) {
+  for (const rowHtml of tbody[1].matchAll(/<tr\b[\s\S]*?<\/tr>/g)) {
+    const tds = [...rowHtml[0].matchAll(/<td\b[^>]*>([\s\S]*?)<\/td>/g)].map((m) => m[1]);
+    if (tds.length < 2) continue;
+    difyCells += 1;
+    const right = tds[tds.length - 1];
+    const hasSource =
+      /未公开|Not published/.test(right) ||
+      /href="https:\/\/(?:dify\.ai|github\.com\/langgenius\/dify)/.test(right);
+    if (!hasSource) {
+      fail(`/compare/dify/: 右列有一格既没有出处也没有写「未公开」：${visibleText(right).slice(0, 60)}`);
+    }
+  }
+}
+if (difyCells < 28) fail(`/compare/dify/: 对照表右列 ${difyCells} 格，期望中英共 ≥28 格（14 行 × 2）`);
+const difyRowsShown = (difyHtml.match(/<th scope="row">/g) ?? []).length;
+if (difyRowsShown !== 28) fail(`/compare/dify/: 维度行 ${difyRowsShown} 个，期望 28（14 维 × 中英）`);
+const openbotRowsShown = (compareHtml.match(/<th scope="row">/g) ?? []).length;
+if (openbotRowsShown !== difyRowsShown) fail(`/compare/openbot/ 与 /compare/dify/ 维度数不一致（${openbotRowsShown} vs ${difyRowsShown}）`);
+ok('P3 内容页：/guides/、两篇指南、/compare/dify/ 中英同结构、出处与「未公开」断言齐全');
+
+// --- JSON-LD（B-61 / B-67）---
+const ldTypesOf = (pageUrl) => (ldNodes.get(pageUrl) ?? []).map((n) => n['@type']);
+for (const pageUrl of EXPECTED) {
+  if (pageUrl === '/404/') continue;
+  if (ldTypesOf(pageUrl).length === 0) fail(`${pageUrl}: 缺少 JSON-LD（B-61）`);
+}
+const homeNodes = ldNodes.get('/') ?? [];
+for (const type of ['SoftwareApplication', 'Organization', 'WebSite']) {
+  if (!homeNodes.some((n) => n['@type'] === type && n.url === `${SITE}/`)) {
+    fail(`/: 缺少首页 JSON-LD ${type}（或 url 不是 ${SITE}/）`);
+  }
+}
+const appNode = homeNodes.find((n) => n['@type'] === 'SoftwareApplication');
+if (!appNode || appNode.name !== 'NanoSec' || !appNode.description || !appNode.softwareVersion) {
+  fail('/: SoftwareApplication 缺 name / description / softwareVersion');
+}
+for (const pageUrl of EXPECTED) {
+  if (pageUrl === '/' || pageUrl === '/404/') continue;
+  const bc = (ldNodes.get(pageUrl) ?? []).find((n) => n['@type'] === 'BreadcrumbList');
+  if (!bc) {
+    fail(`${pageUrl}: 缺 BreadcrumbList`);
+    continue;
+  }
+  const items = Array.isArray(bc.itemListElement) ? bc.itemListElement : [];
+  if (items.length < 2) fail(`${pageUrl}: BreadcrumbList 少于 2 项`);
+  items.forEach((it, i) => {
+    if (it.position !== i + 1) fail(`${pageUrl}: BreadcrumbList 第 ${i + 1} 项 position 应为 ${i + 1}`);
+    if (typeof it.name !== 'string' || !it.name) fail(`${pageUrl}: BreadcrumbList 第 ${i + 1} 项缺 name`);
+    if (typeof it.item !== 'string' || !it.item.startsWith(`${SITE}/`)) {
+      fail(`${pageUrl}: BreadcrumbList item 不是本站绝对地址 ${it.item}`);
+    }
+  });
+  if (items[0]?.item !== `${SITE}/`) fail(`${pageUrl}: BreadcrumbList 首项应是首页`);
+  if (items[items.length - 1]?.item !== SITE + pageUrl) {
+    fail(`${pageUrl}: BreadcrumbList 末项应是当前页 ${SITE + pageUrl}`);
+  }
+}
+const faqNode = (ldNodes.get('/faq/') ?? []).find((n) => n['@type'] === 'FAQPage');
+if (!faqNode) fail('/faq/: 缺 FAQPage JSON-LD');
+else {
+  const visibleFaq = [];
+  const details = [...faqHtml.matchAll(/<details class="ns-faq">([\s\S]*?)<\/details>/g)].map((m) => m[1]);
+  for (const d of details.slice(0, 8)) {
+    const q = decodeEntities((d.match(/<summary>([\s\S]*?)<\/summary>/) ?? [])[1] ?? '').trim();
+    const a = decodeEntities((d.match(/<div class="ns-faq-body">\s*<p>([\s\S]*?)<\/p>/) ?? [])[1] ?? '').trim();
+    visibleFaq.push({ q, a });
+  }
+  const entities = Array.isArray(faqNode.mainEntity) ? faqNode.mainEntity : [];
+  if (entities.length !== 8) fail(`/faq/: FAQPage mainEntity ${entities.length} 条，期望 8 条`);
+  if (visibleFaq.length !== 8 || visibleFaq.some((v) => !v.q || !v.a)) {
+    fail(`/faq/: 可见 FAQ 提取失败（${visibleFaq.length} 条）`);
+  }
+  entities.forEach((e, i) => {
+    const v = visibleFaq[i] ?? {};
+    if (e.name !== v.q) fail(`/faq/: FAQPage 第 ${i + 1} 问与可见文案不一致`);
+    if ((e.acceptedAnswer?.text ?? '') !== v.a) fail(`/faq/: FAQPage 第 ${i + 1} 条答案与可见文案不一致`);
+  });
+  if (faqNode.url !== `${SITE}/faq/`) fail(`/faq/: FAQPage url 应为 ${SITE}/faq/`);
+}
+ok('JSON-LD：首页三类、每页 BreadcrumbList、/faq/ FAQPage 与可见文案逐条一致，无 rating/review');
+
 // --- sitemap ---
+const sitemapPaths = new Set();
 const sitemapFiles = readdirSync(DIST).filter((f) => /^sitemap-\d+\.xml$/.test(f));
 if (sitemapFiles.length === 0) {
   fail('dist 里没有 sitemap-*.xml');
@@ -448,7 +662,8 @@ if (sitemapFiles.length === 0) {
     const xml = readFileSync(join(DIST, f), 'utf8');
     for (const m of xml.matchAll(/<loc>([^<]+)<\/loc>/g)) locs.add(m[1]);
   }
-  const paths = new Set([...locs].map((loc) => new URL(loc).pathname));
+  const paths = sitemapPaths;
+  for (const loc of locs) paths.add(new URL(loc).pathname);
   for (const expected of EXPECTED_IN_SITEMAP) {
     if (!paths.has(expected)) fail(`sitemap 缺 ${expected}`);
   }
@@ -459,6 +674,51 @@ if (sitemapFiles.length === 0) {
     if (!EXPECTED_IN_SITEMAP.includes(path)) fail(`sitemap 里有预期之外的地址 ${path}`);
   }
   ok(`sitemap 含 ${paths.size} 个地址：${[...paths].sort().join(' ')}`);
+}
+
+// --- /llms.txt（B-60）：纯文本、三段齐全、白名单与 sitemap 一致 ---
+const llmsFile = join(DIST, 'llms.txt');
+if (!existsSync(llmsFile)) {
+  fail('dist 里没有 llms.txt（B-60）');
+} else {
+  const llms = readFileSync(llmsFile, 'utf8');
+  for (const phrase of [
+    '## 1. 实体声明',
+    '## 2. 数字口径与日期',
+    '## 3. 可抓 URL 白名单',
+    'https://nanosec.dev',
+    'https://github.com/kobeyoung81/nanosec',
+    'v0.5.0-rc13',
+    '2026-12-22',
+    '9dffdce',
+    'AGPL-3.0',
+    '服务：十个',
+    '渠道：六条',
+    '尚无正式 release',
+    'do not fetch',
+  ]) {
+    if (!llms.includes(phrase)) fail(`llms.txt: 缺少「${phrase}」`);
+  }
+  for (const word of BANNED) {
+    if (llms.includes(word)) fail(`llms.txt: 含站点规范禁用词「${word}」`);
+  }
+  for (const [label, pattern] of LEAKS) {
+    if (pattern.test(llms)) fail(`llms.txt: 含不应出现的内容「${label}」`);
+  }
+  const listStart = llms.indexOf('## 3.');
+  const listed = [...llms.slice(listStart).matchAll(/^- (https:\/\/nanosec\.dev\/\S*)\s*$/gm)].map(
+    (m) => new URL(m[1]).pathname,
+  );
+  const listedSet = new Set(listed);
+  if (listedSet.size !== listed.length) fail('llms.txt: 白名单有重复地址');
+  for (const path of listedSet) {
+    if (!fileForUrlPath(path)) fail(`llms.txt: 白名单里的 ${path} 在 dist 里不存在`);
+    if (!sitemapPaths.has(path)) fail(`llms.txt: 白名单里的 ${path} 不在 sitemap 里`);
+  }
+  for (const path of sitemapPaths) {
+    if (!listedSet.has(path)) fail(`llms.txt: 白名单缺 sitemap 地址 ${path}`);
+  }
+  ok(`llms.txt：三段齐全、白名单 ${listedSet.size} 个地址与 sitemap 一致`);
 }
 
 // --- 旧浏览器产物扫描：Chrome 103 看不懂的东西不能漏进 dist ---

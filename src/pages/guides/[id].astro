@@ -1,0 +1,135 @@
+---
+import '../../styles/landing.css';
+import SiteHeader from '../../components/SiteHeader.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+import SiteScript from '../../components/SiteScript.astro';
+import JsonLd from '../../components/JsonLd.astro';
+import { guides, guidesIndex, type Guide } from '../../data/guides';
+import { breadcrumbLd } from '../../lib/jsonld';
+
+export function getStaticPaths() {
+  return guides.map((g) => ({ params: { id: g.id }, props: { guide: g } }));
+}
+
+interface Props {
+  guide: Guide;
+}
+const { guide: G } = Astro.props;
+const langs = ['zh', 'en'] as const;
+const C = guidesIndex;
+const titleZh = G.metaTitle.zh;
+const titleEn = G.metaTitle.en;
+const descZh = G.description.zh;
+const descEn = G.description.en;
+const canonical = `https://nanosec.dev${G.href}`;
+const sources = [
+  ...new Map(
+    G.sections
+      .flatMap((s) => s.points.flatMap((p) => p.links))
+      .map((l) => [l.href, l]),
+  ).values(),
+];
+const crumbs = breadcrumbLd([
+  { name: 'NanoSec', path: '/' },
+  { name: '指南', path: '/guides/' },
+  { name: G.title.zh, path: G.href },
+]);
+---
+
+<!doctype html>
+<html
+  lang="zh-CN"
+  data-lang-active="zh"
+  data-title-zh={titleZh}
+  data-title-en={titleEn}
+  data-desc-zh={descZh}
+  data-desc-en={descEn}
+>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{titleZh}</title>
+    <meta name="description" content={descZh} />
+    <link rel="canonical" href={canonical} />
+    <link rel="alternate" hreflang="en" href={`${canonical}?lang=en`} />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content={titleZh} />
+    <meta property="og:description" content={descZh} />
+    <meta property="og:image" content="https://nanosec.dev/assets/card-home-og-1200x630.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="NanoSec——自托管的多用户 AI 员工平台" />
+    <meta name="twitter:image" content="https://nanosec.dev/assets/card-home-og-1200x630.png" />
+    <meta name="twitter:image:alt" content="NanoSec——自托管的多用户 AI 员工平台" />
+    <link rel="icon" href="/assets/logo-brand-mark-256x256.svg" />
+    <script is:inline>document.documentElement.classList.add('js');</script>
+    <JsonLd data={crumbs} />
+  </head>
+  <body>
+    <SiteHeader />
+    <main id="main" class="ns-main">
+      {langs.map((lang) => (
+        <div data-lang-block={lang} hidden={lang === 'en'}>
+          {lang === 'zh' ? (
+            <h1>{G.title[lang]}</h1>
+          ) : (
+            <p class="ns-h1" role="heading" aria-level="1">{G.title[lang]}</p>
+          )}
+          <p class="ns-lede">{G.lede[lang]}</p>
+
+          {G.sections.map((s) => (
+            <section class="ns-section" id={`${lang}-${s.id}`}>
+              <h2>{s.title[lang]}</h2>
+              {s.intro ? <p class="ns-note">{s.intro[lang]}</p> : null}
+              <ul>
+                {s.points.map((pt) => (
+                  <li>
+                    {pt.text[lang]}{' '}
+                    <span class="ns-note">
+                      {pt.links.map((l, j) => (
+                        <span>
+                          {j > 0 ? ' · ' : ''}
+                          <a href={l.href}>{l.label}</a>
+                        </span>
+                      ))}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+              {(s.codes ?? []).map((c) => (
+                <div class="ns-code">
+                  <pre><code>{c.code}</code></pre>
+                  {c.note ? <p class="ns-step-note">{c.note[lang]}</p> : null}
+                </div>
+              ))}
+            </section>
+          ))}
+
+          <section class="ns-section" id={`${lang}-sources`}>
+            <h2>{lang === 'zh' ? '事实出处（主仓 9dffdce）' : 'Fact sources (nanosec 9dffdce)'}</h2>
+            <p class="ns-note">
+              {lang === 'zh'
+                ? '主仓基线：develop @ 9dffdce（v0.5.0-rc13，2026-12-22）。每条宣称旁的链接指向该提交上的文件与行号。'
+                : 'Repository baseline: develop @ 9dffdce (v0.5.0-rc13, 2026-12-22). Links next to each claim point to the file and line range at that commit.'}
+            </p>
+            <ul class="ns-srclist">
+              {sources.map((l) => (
+                <li><a href={l.href}>{l.label}</a></li>
+              ))}
+            </ul>
+          </section>
+
+          <section class="ns-section">
+            <p class="ns-actions">
+              <a class="ns-btn" href="/guides/">{lang === 'zh' ? '所有指南' : 'All guides'}</a>
+              <a class="ns-btn" href="/channels/">{lang === 'zh' ? '六条渠道怎么接' : 'How to connect the six channels'}</a>
+              <a class="ns-btn" href="/faq/">{lang === 'zh' ? '常见问题' : 'FAQ'}</a>
+            </p>
+          </section>
+        </div>
+      ))}
+    </main>
+    <SiteFooter />
+    <SiteScript />
+  </body>
+</html>
