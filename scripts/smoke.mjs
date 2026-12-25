@@ -781,12 +781,12 @@ try {
     const state = await evaluate(
       page,
       `(() => ({
-        sections: document.querySelectorAll('[data-lang-block="zh"] section[id^="zh-"]').length,
+        sections: ['zh-before', 'zh-keys', 'zh-set', 'zh-verify', 'zh-sources'].filter((id) => document.getElementById(id)).length,
         codeBlocks: document.querySelectorAll('[data-lang-block="zh"] .ns-code pre').length,
         codeScrollable: [...document.querySelectorAll('[data-lang-block="zh"] .ns-code pre')].every((el) => el.scrollWidth <= el.clientWidth + 1 || getComputedStyle(el).overflowX === 'auto'),
       }))()`,
     );
-    if (state.sections < 4) fail(`${tag}: 小节 ${state.sections} 个，期望 ≥4`);
+    if (state.sections !== 5) fail(`${tag}: 小节 ${state.sections} 个，期望 5（4 节 + 出处）`);
     if (state.codeBlocks < 1 || !state.codeScrollable) fail(`${tag}: 代码块 ${JSON.stringify(state)}`);
     if (page.errors.length > 0) fail(`${tag}: 未捕获错误 ${page.errors.join(' | ')}`);
   }

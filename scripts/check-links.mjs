@@ -272,6 +272,11 @@ for (const nav of [
   if (!homeHtml.includes(nav)) fail(`首页顶栏缺少入口 ${nav}`);
 }
 if (!homeHtml.includes('href="/brand/"')) fail('首页页脚缺少品牌页入口 /brand/');
+// 顶栏（SiteHeader 的 .ns-nav）本身要挂指南入口，不能只靠页脚出现 href。
+const homeNavHtml = homeHtml.match(/<nav class="ns-nav"[\s\S]*?<\/nav>/)?.[0] ?? '';
+const homeNavHrefs = [...homeNavHtml.matchAll(/<a\b[^>]*href="([^"]*)"/g)].map((m) => m[1]);
+if (!homeNavHrefs.includes('/guides/')) fail('首页顶栏 .ns-nav 缺少 /guides/ 入口（B-63）');
+if (homeNavHrefs.length !== 10) fail(`首页顶栏 .ns-nav 入口 ${homeNavHrefs.length} 个，期望 10（9 项 + GitHub）`);
 if (!homeHtml.includes('href="/compare/openbot/"')) fail('首页缺少到 /compare/openbot/ 的链接（B-54）');
 if (!homeHtml.includes('href="/faq/"')) fail('首页缺少到 /faq/ 的链接（B-53/B-54）');
 if (!homeHtml.includes('href="/guides/wecom/"')) fail('首页缺少到企业微信指南的链接（B-63）');
