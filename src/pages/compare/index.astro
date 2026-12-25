@@ -3,8 +3,10 @@ import '../../styles/landing.css';
 import SiteHeader from '../../components/SiteHeader.astro';
 import SiteFooter from '../../components/SiteFooter.astro';
 import SiteScript from '../../components/SiteScript.astro';
+import JsonLd from '../../components/JsonLd.astro';
 import { compareLinks, landingCopy } from '../../data/landing';
 import { comparePages } from '../../data/compare';
+import { breadcrumbLd } from '../../lib/jsonld';
 
 const langs = ['zh', 'en'] as const;
 const C = comparePages.index;
@@ -13,6 +15,10 @@ const titleZh = C.zh.title;
 const titleEn = C.en.title;
 const descZh = C.zh.description;
 const descEn = C.en.description;
+const crumbs = breadcrumbLd([
+  { name: 'NanoSec', path: '/' },
+  { name: '对比', path: '/compare/' },
+]);
 ---
 
 <!doctype html>
@@ -42,6 +48,7 @@ const descEn = C.en.description;
     <meta name="twitter:image:alt" content="NanoSec——自托管的多用户 AI 员工平台" />
     <link rel="icon" href="/assets/logo-brand-mark-256x256.svg" />
     <script is:inline>document.documentElement.classList.add('js');</script>
+    <JsonLd data={crumbs} />
   </head>
   <body>
     <SiteHeader />
@@ -58,13 +65,15 @@ const descEn = C.en.description;
           <section class="ns-section" id={`${lang}-pages`}>
             <h2>{C[lang].pagesTitle}</h2>
             <div class="ns-grid ns-grid-2">
-              <article class="ns-card">
-                <h3>{C[lang].cardTitle}</h3>
-                <p>{C[lang].cardBody}</p>
-                <p class="ns-actions">
-                  <a class="ns-btn ns-btn-primary" href="/compare/openbot/">{C[lang].cardCta}</a>
-                </p>
-              </article>
+              {C[lang].cards.map((card: { title: string; body: string; cta: string; href: string }) => (
+                <article class="ns-card">
+                  <h3>{card.title}</h3>
+                  <p>{card.body}</p>
+                  <p class="ns-actions">
+                    <a class="ns-btn ns-btn-primary" href={card.href}>{card.cta}</a>
+                  </p>
+                </article>
+              ))}
             </div>
           </section>
 

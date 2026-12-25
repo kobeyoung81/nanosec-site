@@ -9,8 +9,9 @@ export interface Bi {
 export interface CompareCell {
   text: Bi;
   links: Link[];
-  /** 右列来源是 openbot.run 公开页（2026-12-24 核对）。 */
-  site?: boolean;
+  /** 右列逐格没有具体出处时，点开的对照对象公开页。 */
+  siteUrl?: string;
+  siteLabel?: string;
 }
 
 export interface CompareRow {
@@ -30,7 +31,14 @@ const row = (
 ): CompareRow => ({
   dim,
   nex: { text: { zh: nex.zh, en: nex.en }, links: nex.links },
-  bot: 'links' in bot ? { text: bot, links: bot.links } : { text: bot, links: [], site: true },
+  bot: 'links' in bot
+    ? { text: { zh: bot.zh, en: bot.en }, links: bot.links }
+    : {
+        text: { zh: bot.zh, en: bot.en },
+        links: [],
+        siteUrl: OPENBOT_URL,
+        siteLabel: 'openbot.run',
+      },
 });
 
 export const openbotRows: CompareRow[] = [
@@ -183,8 +191,8 @@ export const openbotRows: CompareRow[] = [
       links: [{ href: tagUrl('v0.5.0-rc13'), label: 'tag v0.5.0-rc13' }, src('CHANGELOG.md', 7, 23)],
     },
     {
-      zh: '0.96.1（官网 JSON-LD softwareVersion，2026-12-24 查）',
-      en: '0.96.1 (softwareVersion in the site’s JSON-LD, checked 2026-12-24)',
+      zh: '详见 openbot.run（页面 JSON-LD 的 softwareVersion；核查日期 2026-12-24）',
+      en: 'See openbot.run (softwareVersion in the page’s JSON-LD; checked 2026-12-24)',
     },
   ),
 ];
@@ -194,14 +202,24 @@ export const comparePages = {
     zh: {
       title: '对比：NanoSec 与别的选择 | NanoSec',
       description:
-        'NanoSec 的对比页：类别级对照（SaaS 助手 / 单机开源 / NanoSec）摘要，以及逐项对照 NanoSec 与 openbot.run 的入口；每条附出处。',
+        'NanoSec 的对比页：类别级对照（SaaS 助手 / 单机开源 / NanoSec）摘要，以及逐项对照 NanoSec 与 openbot.run、dify.ai 的入口；每条附出处。',
       h1: '对比：NanoSec 与别的选择',
       lede: '先看类别级对照，再看逐项对照。每条 NanoSec 的宣称都链到主仓出处。',
       pagesTitle: '逐项对照',
-      cardTitle: 'NanoSec 与 OpenBot（openbot.run）',
-      cardBody:
-        '按维度逐项对照 NanoSec 与 openbot.run（Synthetify Labs 的 OpenBot）：形态、隔离、渠道、团队协作、权限、审计、配额、模型、数据、部署、技术栈、价格、许可、版本。每格有出处或写「未公开」。核查日期：2026-12-24。',
-      cardCta: '看逐项对照',
+      cards: [
+        {
+          title: 'NanoSec 与 OpenBot（openbot.run）',
+          body: '按维度逐项对照 NanoSec 与 openbot.run（Synthetify Labs 的 OpenBot）：形态、隔离、渠道、团队协作、权限、审计、配额、模型、数据、部署、技术栈、价格、许可、版本。每格有出处或写「未公开」。核查日期：2026-12-24。',
+          cta: '看逐项对照',
+          href: '/compare/openbot/',
+        },
+        {
+          title: 'NanoSec 与 Dify（dify.ai）',
+          body: '按同样 14 个维度逐项对照 NanoSec 与 Dify（LangGenius）：形态、隔离、渠道、团队协作、权限、审计、配额、模型、数据、部署、技术栈、价格、许可、版本。右列来自 dify.ai 与 GitHub 公开页，每格有出处或写「未公开」。核查日期：2026-12-25。',
+          cta: '看逐项对照',
+          href: '/compare/dify/',
+        },
+      ],
       homepageTitle: '类别级对照（首页摘要）',
       homepageNote: '完整说明见首页',
       homepageHref: '/#compare',
@@ -217,14 +235,24 @@ export const comparePages = {
     en: {
       title: 'Compare: NanoSec and the alternatives | NanoSec',
       description:
-        'NanoSec comparison: a category-level summary (SaaS assistant / single-user open source / NanoSec) and an item-by-item comparison of NanoSec and openbot.run; every claim has a source.',
+        'NanoSec comparison: a category-level summary (SaaS assistant / single-user open source / NanoSec) and item-by-item comparisons of NanoSec against openbot.run and dify.ai; every claim has a source.',
       h1: 'Compare: NanoSec and the alternatives',
       lede: 'Start with the category-level summary, then the item-by-item comparison. Every NanoSec claim links to the repository.',
       pagesTitle: 'Item by item',
-      cardTitle: 'NanoSec and OpenBot (openbot.run)',
-      cardBody:
-        'An item-by-item comparison of NanoSec and openbot.run (Synthetify Labs’ OpenBot): form, isolation, channels, teamwork, permissions, audit, quotas, models, data, deployment, stack, price, license, version. Each cell has a source or says “Not published”. Checked 2026-12-24.',
-      cardCta: 'See the comparison',
+      cards: [
+        {
+          title: 'NanoSec and OpenBot (openbot.run)',
+          body: 'An item-by-item comparison of NanoSec and openbot.run (Synthetify Labs’ OpenBot): form, isolation, channels, teamwork, permissions, audit, quotas, models, data, deployment, stack, price, license, version. Each cell has a source or says “Not published”. Checked 2026-12-24.',
+          cta: 'See the comparison',
+          href: '/compare/openbot/',
+        },
+        {
+          title: 'NanoSec and Dify (dify.ai)',
+          body: 'The same 14 dimensions, comparing NanoSec and Dify (LangGenius): form, isolation, channels, teamwork, permissions, audit, quotas, models, data, deployment, stack, price, license, version. The right column comes from dify.ai and GitHub public pages; each cell has a source or says “Not published”. Checked 2026-12-25.',
+          cta: 'See the comparison',
+          href: '/compare/dify/',
+        },
+      ],
       homepageTitle: 'Category summary (home page)',
       homepageNote: 'Full wording on the home page',
       homepageHref: '/#compare',

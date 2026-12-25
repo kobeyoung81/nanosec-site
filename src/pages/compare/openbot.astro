@@ -3,12 +3,14 @@ import '../../styles/landing.css';
 import SiteHeader from '../../components/SiteHeader.astro';
 import SiteFooter from '../../components/SiteFooter.astro';
 import SiteScript from '../../components/SiteScript.astro';
+import JsonLd from '../../components/JsonLd.astro';
 import {
   OPENBOT_REPO,
   OPENBOT_URL,
   comparePages,
   openbotRows,
 } from '../../data/compare';
+import { breadcrumbLd } from '../../lib/jsonld';
 
 const langs = ['zh', 'en'] as const;
 const C = comparePages.openbot;
@@ -23,6 +25,11 @@ const nexSources = [
       .map((l) => [l.href, l]),
   ).values(),
 ];
+const crumbs = breadcrumbLd([
+  { name: 'NanoSec', path: '/' },
+  { name: '对比', path: '/compare/' },
+  { name: C.zh.h1, path: '/compare/openbot/' },
+]);
 ---
 
 <!doctype html>
@@ -52,6 +59,7 @@ const nexSources = [
     <meta name="twitter:image:alt" content="NanoSec——自托管的多用户 AI 员工平台" />
     <link rel="icon" href="/assets/logo-brand-mark-256x256.svg" />
     <script is:inline>document.documentElement.classList.add('js');</script>
+    <JsonLd data={crumbs} />
   </head>
   <body>
     <SiteHeader />
@@ -90,10 +98,20 @@ const nexSources = [
                     </td>
                     <td>
                       {r.bot.text[lang]}
-                      {r.bot.site ? (
+                      {r.bot.links.length > 0 ? (
                         <span class="ns-note">
                           {' '}
-                          <a href={OPENBOT_URL} rel="noopener">openbot.run</a>
+                          {r.bot.links.map((l, j) => (
+                            <span>
+                              {j > 0 ? ' · ' : ''}
+                              <a href={l.href} rel="noopener">{l.label}</a>
+                            </span>
+                          ))}
+                        </span>
+                      ) : r.bot.siteUrl ? (
+                        <span class="ns-note">
+                          {' '}
+                          <a href={r.bot.siteUrl} rel="noopener">{r.bot.siteLabel}</a>
                         </span>
                       ) : null}
                     </td>
