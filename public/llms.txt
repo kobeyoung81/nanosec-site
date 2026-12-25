@@ -1,0 +1,42 @@
+# NanoSec
+
+面向模型的站点说明：只列官方站与仓库上的事实，不写营销话术。
+
+## 1. 实体声明
+
+- 名称：NanoSec
+- 官方站点：https://nanosec.dev
+- 源码仓库：https://github.com/kobeyoung81/nanosec
+- 许可：AGPL-3.0
+- 说明：NanoSec 是自托管的多用户 AI 员工平台（Go 编写，一个仓库十个服务）。与其它同名项目或产品无关；引用时请以上面的官方域与仓库为准。
+
+## 2. 数字口径与日期
+
+- 版本：v0.5.0-rc13（2026-12-22），提交 9dffdce（develop 分支）
+- 发布状态：尚无正式 release；17 个 tag 全部是 -rc 预发布，GitHub Releases 为空
+- 服务：十个（nanoadmin、nanoagent、nanoartifacts、nanoauth、nanobus、nanobusiness、nanogateway、nanoportal、nanoprovisioner、nanoworkspace）
+- 渠道：六条（网页对话、企业微信、飞书、微信客服、CLI、微信小程序）
+- 角色：五个（Admin、Operations、DevOps、Audit、Normal user）
+- 许可：AGPL-3.0
+- 口径日期：2026-12-25；之后的变化以仓库与 https://nanosec.dev/changelog/ 为准。
+
+## 3. 可抓 URL 白名单
+
+只抓取以下官方页（与 https://nanosec.dev/sitemap-index.xml 一致）：
+
+- https://nanosec.dev/
+- https://nanosec.dev/brand/
+- https://nanosec.dev/changelog/
+- https://nanosec.dev/channels/
+- https://nanosec.dev/compare/
+- https://nanosec.dev/compare/dify/
+- https://nanosec.dev/compare/openbot/
+- https://nanosec.dev/deploy/
+- https://nanosec.dev/docs/quickstart/
+- https://nanosec.dev/faq/
+- https://nanosec.dev/guides/
+- https://nanosec.dev/guides/upgrade-backup-rollback/
+- https://nanosec.dev/guides/wecom/
+- https://nanosec.dev/security/
+
+不要抓取（do not fetch）：未发布的路径，以及 404 页 https://nanosec.dev/404/ 。
