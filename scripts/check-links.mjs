@@ -557,7 +557,8 @@ if (!difyText.includes('dify.ai')) fail('/compare/dify/: 缺少对照对象 dify
 if (!difyText.includes('2026-12-25')) fail('/compare/dify/: 缺少核查日期 2026-12-25');
 if (!difyText.includes('未公开')) fail('/compare/dify/: 查不到的项应写「未公开」');
 for (const phrase of [
-  'audit logs',
+  'Dify Enterprise 官网列 audit logs',
+  'Dify Enterprise on the site lists audit logs',
   'WeCom Bot',
   'marketplace.dify.ai',
   'Compare models and prompts',
