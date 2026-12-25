@@ -3,7 +3,7 @@
 // 用来跑旧版 Chromium 103（CI 里下载快照）；同一脚本也能跑最新版 Chrome。
 //
 // 检查：
-//   - 6 个导航页能打开，页面标题非空，0 个未捕获异常 / console error
+//   - 全部 14 个导航/内容页能打开，页面标题非空，0 个未捕获异常 / console error
 //   - 360 / 390 / 768 / 1024 / 1440 宽度下无横向溢出
 //   - 导航/菜单/侧栏控件的触控目标 ≥ 44px（.ns-*、菜单按钮、侧栏链接、主题选择）
 //   - 文档页侧栏：≥50rem 直接可见；窄屏用菜单按钮打开、点到侧栏里的链接
@@ -222,7 +222,11 @@ const PAGES = [
   '/channels/',
   '/compare/',
   '/compare/openbot/',
+  '/compare/dify/',
   '/faq/',
+  '/guides/',
+  '/guides/wecom/',
+  '/guides/upgrade-backup-rollback/',
   '/docs/quickstart/',
   '/security/',
   '/changelog/',
@@ -436,7 +440,7 @@ try {
     if (!result.ok) fail(`${tag}: ${result.why}`);
     else {
       if (result.before || !result.opened) fail(`${tag}: 菜单没有打开 ${JSON.stringify(result)}`);
-      if (result.links.length !== 9) fail(`${tag}: 链接数 ${result.links.length}，期望 9`);
+      if (result.links.length !== 10) fail(`${tag}: 链接数 ${result.links.length}，期望 10`);
       for (const link of result.links) {
         if (link.w < 44 || link.h < 44) fail(`${tag}: 菜单链接「${link.text}」${link.w}×${link.h} < 44`);
       }
@@ -446,7 +450,7 @@ try {
     if (page.errors.length > 0) fail(`${tag}: 未捕获错误 ${page.errors.join(' | ')}`);
   }
 
-  // 1024 / 1440：桌面导航可见，9 个入口不横滑
+  // 1024 / 1440：桌面导航可见，10 个入口不横滑
   for (const { width, height } of [WIDTHS[1], WIDTHS[0]]) {
     await goto(page, '/', width, height);
     const tag = `${LABEL} ${width}px 顶部导航`;
@@ -465,7 +469,7 @@ try {
         };
       })()`,
     );
-    if (!navWide.navVisible || navWide.links !== 9 || navWide.scrollable || navWide.mobileVisible || navWide.overflow) {
+    if (!navWide.navVisible || navWide.links !== 10 || navWide.scrollable || navWide.mobileVisible || navWide.overflow) {
       fail(`${tag}：${JSON.stringify(navWide)}`);
     }
   }
@@ -604,8 +608,8 @@ try {
     if (page.errors.length > 0) fail(`${tag}: 未捕获错误 ${page.errors.join(' | ')}`);
   }
 
-  // P2 内容页（/channels/ /compare/ /compare/openbot/ /faq/）：中英切换、?lang=en、导航与页面结构
-  const CONTENT_PAGES = ['/channels/', '/compare/', '/compare/openbot/', '/faq/'];
+  // P3 内容页（/guides/ 两篇指南 /compare/dify/）：中英切换、?lang=en、导航与页面结构
+  const CONTENT_PAGES = ['/channels/', '/compare/', '/compare/openbot/', '/compare/dify/', '/faq/', '/guides/', '/guides/wecom/', '/guides/upgrade-backup-rollback/'];
   for (const path of CONTENT_PAGES) {
     for (const { width, height } of [WIDTHS[0], WIDTHS[3]]) {
       page.errors.length = 0;
@@ -652,10 +656,10 @@ try {
         fail(`${tag}: 中英块数不一致 zh=${langState.blocksZh} en=${langState.blocksEn}`);
       }
       if (width === WIDTHS[0].width) {
-        if (langState.nav.length !== 9) fail(`${tag}: 桌面导航入口 ${langState.nav.length}，期望 9`);
+        if (langState.nav.length !== 10) fail(`${tag}: 桌面导航入口 ${langState.nav.length}，期望 10`);
         if (!langState.nav.includes('/#product')) fail(`${tag}: 内容页顶栏首页锚点应带 / 前缀 ${JSON.stringify(langState.nav)}`);
-        if (!langState.nav.includes('/channels/') || !langState.nav.includes('/compare/') || !langState.nav.includes('/faq/')) {
-          fail(`${tag}: 顶栏缺 /channels/ /compare/ /faq/ ${JSON.stringify(langState.nav)}`);
+        if (!langState.nav.includes('/channels/') || !langState.nav.includes('/compare/') || !langState.nav.includes('/faq/') || !langState.nav.includes('/guides/')) {
+          fail(`${tag}: 顶栏缺 /channels/ /compare/ /faq/ /guides/ ${JSON.stringify(langState.nav)}`);
         }
       }
       await goto(page, path + '?lang=en', width, height);
@@ -682,7 +686,7 @@ try {
     }
   }
 
-  // 内容页窄屏：自写菜单可开、入口 9 个且 ≥44px，打开后不横向溢出
+  // 内容页窄屏：自写菜单可开、入口 10 个且 ≥44px，打开后不横向溢出
   for (const path of CONTENT_PAGES) {
     page.errors.length = 0;
     await goto(page, path, 390, 844);
@@ -703,7 +707,7 @@ try {
     if (!menu.ok) fail(`${tag}: ${menu.why}`);
     else {
       if (!menu.opened) fail(`${tag}: 菜单没有打开`);
-      if (menu.links.length !== 9) fail(`${tag}: 链接数 ${menu.links.length}，期望 9`);
+      if (menu.links.length !== 10) fail(`${tag}: 链接数 ${menu.links.length}，期望 10`);
       for (const link of menu.links) {
         if (link.w < 44 || link.h < 44) fail(`${tag}: 菜单链接「${link.text}」${link.w}×${link.h} < 44`);
       }
@@ -750,6 +754,40 @@ try {
       `(() => document.querySelectorAll('[data-lang-block="zh"] section[id^="zh-ch-"]').length)()`,
     );
     if (sections !== 6) fail(`${tag}: 渠道小节 ${sections} 个，期望 6`);
+    if (page.errors.length > 0) fail(`${tag}: 未捕获错误 ${page.errors.join(' | ')}`);
+  }
+
+  // P3 内容页：/compare/dify/ 14 维；/guides/ 2 张卡；/guides/wecom/ 4 节；代码块不弄出横向溢出
+  {
+    page.errors.length = 0;
+    await goto(page, '/compare/dify/', 390, 844);
+    const tag = `${LABEL} 390px /compare/dify/ 维度`;
+    const rows = await evaluate(page, `(() => document.querySelectorAll('[data-lang-block="zh"] tbody tr').length)()`);
+    if (rows !== 14) fail(`${tag}: 维度行 ${rows} 个，期望 14`);
+    if (page.errors.length > 0) fail(`${tag}: 未捕获错误 ${page.errors.join(' | ')}`);
+  }
+  {
+    page.errors.length = 0;
+    await goto(page, '/guides/', 390, 844);
+    const tag = `${LABEL} 390px /guides/ 卡片`;
+    const cards = await evaluate(page, `(() => document.querySelectorAll('[data-lang-block="zh"] .ns-card').length)()`);
+    if (cards !== 2) fail(`${tag}: 指南卡 ${cards} 张，期望 2`);
+    if (page.errors.length > 0) fail(`${tag}: 未捕获错误 ${page.errors.join(' | ')}`);
+  }
+  {
+    page.errors.length = 0;
+    await goto(page, '/guides/wecom/', 390, 844);
+    const tag = `${LABEL} 390px /guides/wecom/ 小节`;
+    const state = await evaluate(
+      page,
+      `(() => ({
+        sections: document.querySelectorAll('[data-lang-block="zh"] section[id^="zh-"]').length,
+        codeBlocks: document.querySelectorAll('[data-lang-block="zh"] .ns-code pre').length,
+        codeScrollable: [...document.querySelectorAll('[data-lang-block="zh"] .ns-code pre')].every((el) => el.scrollWidth <= el.clientWidth + 1 || getComputedStyle(el).overflowX === 'auto'),
+      }))()`,
+    );
+    if (state.sections < 4) fail(`${tag}: 小节 ${state.sections} 个，期望 ≥4`);
+    if (state.codeBlocks < 1 || !state.codeScrollable) fail(`${tag}: 代码块 ${JSON.stringify(state)}`);
     if (page.errors.length > 0) fail(`${tag}: 未捕获错误 ${page.errors.join(' | ')}`);
   }
 
@@ -861,7 +899,7 @@ if (failures.length > 0) {
 console.log(`PASS（${LABEL}）`);
 console.log(`  ✓ ${WIDTHS.map((w) => w.width).join(' / ')} px × ${PAGES.length} 页：无横向溢出、0 未捕获错误、触控目标 ≥44px`);
 console.log('  ✓ 文档页：宽屏侧栏可见；窄屏菜单按钮（无 popover）打开侧栏并可点到链接');
-console.log('  ✓ 首页：窄屏/平板菜单可打开、9 个入口 ≥44px；1024/1440 桌面导航不横滑');
+console.log('  ✓ 首页：窄屏/平板菜单可打开、10 个入口 ≥44px；1024/1440 桌面导航不横滑');
 console.log('  ✓ 首页：三幕与真实界面 tab 可点击与键盘切换；中英切换与 ?lang=en；FAQ/证据 details 可展开');
 console.log('  ✓ 目录高亮（starlight-toc）正常初始化并标出当前小节');
 process.exit(0);
