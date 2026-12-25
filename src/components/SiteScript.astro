@@ -46,6 +46,27 @@
       })();
       if (initialLang === 'en') setLang('en', false);
 
+      // 滚动渐显（动效常开）：IntersectionObserver 不可用时直接显示。
+      const reveals = Array.from(document.querySelectorAll<HTMLElement>('.ns-reveal'));
+      if (reveals.length > 0) {
+        if ('IntersectionObserver' in window) {
+          const io = new IntersectionObserver(
+            (entries) => {
+              entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                  entry.target.classList.add('ns-in');
+                  io.unobserve(entry.target);
+                }
+              });
+            },
+            { threshold: 0.05 },
+          );
+          reveals.forEach((el) => io.observe(el));
+        } else {
+          reveals.forEach((el) => el.classList.add('ns-in'));
+        }
+      }
+
       // Tabs: with JS on, tablist buttons drive the panels; without JS, the
       // panels are plain <details open> and the tablist is hidden by CSS.
       document.querySelectorAll<HTMLElement>('[data-tabs]').forEach((group) => {

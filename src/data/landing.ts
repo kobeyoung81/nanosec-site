@@ -1,16 +1,20 @@
-import { srcUrl } from '../lib/sources';
+import { srcUrl, sourceLabel } from '../lib/sources';
 
 export type Lang = 'zh' | 'en';
 
 export interface Link {
   href: string;
   label: string;
+  labelEn?: string;
 }
 
-export const src = (path: string, start?: number, end?: number): Link => ({
-  href: srcUrl(path, start, end),
-  label: start ? (end && end !== start ? `${path}:${start}-${end}` : `${path}:${start}`) : path,
-});
+export const src = (path: string, start?: number, end?: number): Link => {
+  const name = sourceLabel(path);
+  return { href: srcUrl(path, start, end), label: name.zh, labelEn: name.en };
+};
+
+export const labelOf = (l: Link, lang: string): string =>
+  lang === 'en' && l.labelEn ? l.labelEn : l.label;
 
 export const navItems: { href: string; zh: string; en: string }[] = [
   { href: '#product', zh: '产品', en: 'Product' },
@@ -224,6 +228,64 @@ export const landingCopy: Record<Lang, any> = {
       statusLink: '版本记录',
       figureAlt: 'NanoSec 工作台：左侧智能体与频道，中间会话与输入区，浅色主题，演示数据',
       figureCaption: '中文工作台（浅色主题，演示数据）：左侧智能体，中间会话与输入区。',
+      titleLead: '把 AI 团队，',
+      titleMid: '装进你自己的',
+      titleEm: '机房',
+      titleTail: '。',
+      pill: 'v0.5.0-rc13 · 自托管 · 多租户 · AGPL-3.0',
+      ver: '10 个服务 · MongoDB · 对外端口 14403 · Docker / Swarm / Kubernetes',
+      scene: {
+        hd: '企业微信 · 业务单元「nanosec」',
+        tag: 'bu:prd_delivery',
+        me: '把这一批交付做完。',
+        roles: [
+          { name: '需求分析', icon: 'requirements', c: '#155dfc', c2: '#3b82f6' },
+          { name: '架构设计', icon: 'architecture', c: '#6d28d9', c2: '#8b5cf6' },
+          { name: '编码实现', icon: 'code', c: '#0f766e', c2: '#14b8a6' },
+          { name: '评审门', icon: 'gate', c: '#15803d', c2: '#22c55e' },
+        ],
+        reply: '收到。已拆成 9 个任务：需求分析 → 设计 → 实现 → 评审 → 部署 → 验收。到人工门时会停下来等你拍板。',
+        replyMeta: '09:41 · 任务经总线派给 product / architect / developer',
+        done: '验收通过，9/9 完成。记录与资产修订已入库，可随时回看。',
+        doneMeta: '10:36 · approved · 你在 10:31 拍的板',
+      },
+    },
+    stats: [
+      { b: '1 人 = 1 容器', span: '独立文件系统、配额与工具；free 512 MB / pro 2 GB / ultra 4 GB' },
+      { b: '6 条渠道', span: '企微 · 飞书 · 微信客服 · 网页 · CLI · 小程序，同一份历史' },
+      { b: '5 个角色', span: 'admin · support · operator · auditor · user，审计日志可追溯' },
+      { b: '9 / 9 任务', span: '2026-12-22 一批交付在 nanosec 业务单元上完整跑过' },
+    ],
+    workflow: {
+      kicker: '01',
+      title: '从一句话，到一次交付',
+      sub: '一个业务单元 = 角色 + 资产 + 流程 + 门。被打回的任务带着意见重跑，直到走到人工门。下面的流程图和右侧日志会循环演示一次完整流转。',
+      hdLeft: 'prd_delivery · nanosec 业务单元',
+      hdRight: 'running · 9 tasks',
+      rows: [
+        [
+          { name: '需求分析', role: 'product' },
+          { name: '设计', role: 'architect' },
+          { name: '实现', role: 'developer' },
+        ],
+        [
+          { name: '代码评审', role: 'code-reviewer' },
+          { name: '人工门', role: 'approved / revise / rejected', gate: true },
+          { name: '部署 · 验收', role: 'sre · qa' },
+        ],
+      ],
+      loop: 'revise / rejected → 带着意见打回，重跑该任务',
+      legend: ['智能体岗位（按 *.bu.json 定义流转）', '人工门（停下等人拍板）'],
+      logTitle: '运行记录 · 实时',
+      log: [
+        [{ c: 'd', s: '09:41' }, { c: 'b', s: ' [企微 ▸ nanosec]' }, { s: ' 把这一批交付做完。' }],
+        [{ c: 'd', s: '09:41' }, { c: 'k', s: ' bus' }, { s: ' dispatch → product-237308c3 · ' }, { c: 'k', s: 'task_ack' }, { s: ' ok' }],
+        [{ c: 'd', s: '09:52' }, { c: 'k', s: ' task_submit' }, { s: ' done → design · architect-83540114' }],
+        [{ c: 'd', s: '10:07' }, { c: 'k', s: ' task_submit' }, { s: ' done · 39 tests → implementation' }],
+        [{ c: 'd', s: '10:20' }, { s: ' code-reviewer → ' }, { c: 'k', s: 'approved' }, { s: ' → deploy_to_dev' }],
+        [{ c: 'd', s: '10:31' }, { s: ' human gate · u:00254a6f → ' }, { c: 'k', s: 'approved' }],
+        [{ c: 'd', s: '10:36' }, { s: ' 9/9 tasks done · admin_audit_log +12' }],
+      ],
     },
     overview: {
       title: '编排总览',
@@ -247,7 +309,7 @@ export const landingCopy: Record<Lang, any> = {
           body: '多批交付已完整跑过；2026-12-22 的一批 9/9 个任务完成。数字来自业务单元运行记录，不是仓库文件。',
         },
       ],
-      recordNote: '出处：业务单元运行记录（NanoSec 业务单元，2026-12-22，已完成运行 9/9 任务）；平台代码见 nanobusiness/README.md。',
+      recordNote: '出处：业务单元运行记录（NanoSec 业务单元，2026-12-22，已完成运行 9/9 任务）；平台代码见《业务单元说明》。',
     },
     acts: {
       title: '看它怎么干活：派活 → 编排 → 落地',
@@ -280,10 +342,13 @@ export const landingCopy: Record<Lang, any> = {
       ],
     },
     capabilities: {
+      kicker: '02',
       title: '三条能力',
       cards: [
         {
           title: '一容器一人',
+          icon: 'container',
+          kv: ['Docker', 'Swarm', 'Kubernetes', '512 MB – 4 GB'],
           number: '1',
           unit: '人 = 1 个容器',
           note: '三档配额：free 512 MB / 1 CPU · pro 2048 MB / 2 CPU · ultra 4096 MB / 4 CPU',
@@ -292,6 +357,8 @@ export const landingCopy: Record<Lang, any> = {
         },
         {
           title: '渠道原生',
+          icon: 'channel',
+          kv: ['企业微信', '飞书', '微信客服', '网页', 'CLI', '小程序'],
           number: '6',
           unit: '条渠道到同一个人',
           note: '企微 · 飞书 · 微信客服 · 网页对话 · CLI · 微信小程序',
@@ -300,17 +367,22 @@ export const landingCopy: Record<Lang, any> = {
         },
         {
           title: '可审计',
+          icon: 'audit',
+          kv: ['admin', 'support', 'operator', 'auditor', 'user'],
           number: '5',
           unit: '个角色 + 审计日志',
           note: 'admin · support(Operations) · operator(DevOps) · auditor · user',
-          body: '五角色权限、管理动作写入 admin_audit_log、会话权威副本是容器内 JSONL、容器按档位限配额，存储按用户设上限（按内容去重计）。',
+          body: '五角色权限、管理动作写入 admin_audit_log、会话权威副本是容器内 JSONL、容器按档位限配额，存储按用户设上限（按内容去重计）；交付按资产修订与 locator（inline / uri / repo / artifact）记录。',
           evidence: '看证据',
         },
       ],
     },
     shots: {
       title: '真实界面',
-      lede: '三张截图，演示数据。工作台截图界面内显示的拍摄时间为 2026-11-21。',
+      lede: '工作台、作品库、管理台三张截图，演示数据；按原始分辨率显示，宽度不超过 560px。',
+      note: '工作台截图界面内显示的拍摄时间为 2026-11-21。',
+      barHost: '你的主机:14403',
+      headTitle: '真实界面，一眼看懂',
       tabs: ['工作台', '作品库', '管理台'],
       captions: [
         '工作台（浅色主题，演示数据）：左侧智能体，中间会话与输入区。',
@@ -331,16 +403,22 @@ export const landingCopy: Record<Lang, any> = {
       guide: '指南：在企业微信里接入 NanoSec',
       guideHref: '/guides/wecom/',
       items: [
-        { name: '网页对话', note: '控制台里的对话入口' },
-        { name: '企业微信', note: '企业微信渠道' },
-        { name: '飞书', note: '飞书渠道' },
-        { name: '微信客服', note: '微信客服渠道' },
-        { name: 'CLI', note: '命令行渠道' },
-        { name: '微信小程序', note: '微信小程序入口' },
+        { name: '网页对话', icon: 'web', note: '控制台里的对话入口' },
+        { name: '企业微信', icon: 'wechat', note: '企业微信渠道' },
+        { name: '飞书', icon: 'feishu', note: '飞书渠道' },
+        { name: '微信客服', icon: 'wechat', note: '微信客服渠道' },
+        { name: 'CLI', icon: 'cli', note: '命令行渠道' },
+        { name: '微信小程序', icon: 'miniapp', note: '微信小程序入口' },
       ],
     },
     deploy: {
-      title: '部署：三条核心命令',
+      kicker: '04',
+      title: '三条命令，装进机房',
+      formsList: [
+        { name: '单机 Compose', desc: '一条命令起 10 个服务，适合试用与小团队' },
+        { name: 'Docker Swarm', desc: '多节点、容器可迁移，适合一个机房内几台机器' },
+        { name: 'Kubernetes', desc: '按档位限配额，接入现有运维体系' },
+      ],
       lede: '前提：Docker 与 Compose v2，以及一个可连的 MongoDB 7+（单节点副本集即可）；栈不自带数据库容器。',
       steps: [
         { title: '克隆仓库并进入目录', code: 'git clone https://github.com/kobeyoung81/nanosec.git && cd nanosec' },
@@ -377,7 +455,8 @@ export const landingCopy: Record<Lang, any> = {
       ],
     },
     compare: {
-      title: '对比：什么时候选别人',
+      kicker: '05',
+      title: '什么时候选 NanoSec',
       lede: '按类别对照（SaaS 助手 / 单机开源 / NanoSec），不针对某一款产品。NanoSec 一列的事实都有主仓出处；另两列只描述类别。',
       head: ['', 'SaaS 助手', '单机开源', 'NanoSec'],
       rows: [
@@ -401,6 +480,7 @@ export const landingCopy: Record<Lang, any> = {
       ],
     },
     security: {
+      kicker: '03',
       title: '安全与治理',
       lede: 'NanoSec 跑在你的基础设施里；数据在你的 MongoDB 和容器卷里。这里只列要点，完整说明在安全页。',
       items: [
@@ -469,9 +549,9 @@ export const landingCopy: Record<Lang, any> = {
     },
     evidence: {
       title: '事实出处（主仓 9dffdce）',
-      lede: '主仓基线：develop @ 9dffdce（v0.5.0-rc13，2026-12-22）。每条宣称旁的链接指向该提交上的文件与行号。',
+      lede: '主仓基线：develop @ 9dffdce（v0.5.0-rc13，2026-12-22）。每条宣称旁的链接指向该提交上的出处。',
       note: '自举实证里的 9/9 来自业务单元运行记录（NanoSec 业务单元，2026-12-22），不是仓库文件。',
-      tenantNote: '「多租户」口径来自产品《定位一页纸》；主仓 README.md:9 写作 multi-user。',
+      tenantNote: '「多租户」口径来自产品《定位一页纸》；仓库说明写作 multi-user。',
     },
     footer: {
       channels: '渠道',
@@ -507,6 +587,64 @@ export const landingCopy: Record<Lang, any> = {
       statusLink: 'Changelog',
       figureAlt: 'NanoSec workbench: agents and channels on the left, conversation and composer in the middle, light theme, demo data',
       figureCaption: 'Chinese workbench (light theme, demo data): agents on the left, conversation and composer in the middle.',
+      titleLead: 'Put an AI team inside your own ',
+      titleMid: '',
+      titleEm: 'machine room',
+      titleTail: '.',
+      pill: 'v0.5.0-rc13 · Self-hosted · Multi-tenant · AGPL-3.0',
+      ver: '10 services · MongoDB · port 14403 public · Docker / Swarm / Kubernetes',
+      scene: {
+        hd: 'WeCom · business unit “nanosec”',
+        tag: 'bu:prd_delivery',
+        me: 'Finish this delivery batch.',
+        roles: [
+          { name: 'Requirements', icon: 'requirements', c: '#155dfc', c2: '#3b82f6' },
+          { name: 'Architecture', icon: 'architecture', c: '#6d28d9', c2: '#8b5cf6' },
+          { name: 'Implementation', icon: 'code', c: '#0f766e', c2: '#14b8a6' },
+          { name: 'Review gate', icon: 'gate', c: '#15803d', c2: '#22c55e' },
+        ],
+        reply: 'Got it. Split into 9 tasks: requirements → design → implementation → review → deploy → acceptance. It stops at the human gate for your call.',
+        replyMeta: '09:41 · tasks dispatched over the bus to product / architect / developer',
+        done: 'Accepted, 9/9 done. The record and asset revisions are saved and can be revisited.',
+        doneMeta: '10:36 · approved · you signed off at 10:31',
+      },
+    },
+    stats: [
+      { b: '1 person = 1 container', span: 'Own filesystem, quotas and tools; free 512 MB / pro 2 GB / ultra 4 GB' },
+      { b: '6 channels', span: 'WeCom · Feishu · WeChat customer service · Web · CLI · Mini Program, one history' },
+      { b: '5 roles', span: 'admin · support · operator · auditor · user, with auditable admin actions' },
+      { b: '9 / 9 tasks', span: 'A 2026-12-22 delivery batch completed on the nanosec business unit' },
+    ],
+    workflow: {
+      kicker: '01',
+      title: 'From one sentence to a finished delivery',
+      sub: 'A business unit = roles + assets + flows + gates. A sent-back task reruns with the note and continues until it reaches the human gate. The flow chart and the log on the right loop through one full run.',
+      hdLeft: 'prd_delivery · nanosec business unit',
+      hdRight: 'running · 9 tasks',
+      rows: [
+        [
+          { name: 'Requirements', role: 'product' },
+          { name: 'Design', role: 'architect' },
+          { name: 'Implementation', role: 'developer' },
+        ],
+        [
+          { name: 'Code review', role: 'code-reviewer' },
+          { name: 'Human gate', role: 'approved / revise / rejected', gate: true },
+          { name: 'Deploy · acceptance', role: 'sre · qa' },
+        ],
+      ],
+      loop: 'revise / rejected → send back with the note and rerun the task',
+      legend: ['Agent seats (flow defined by *.bu.json)', 'Human gate (waits for a person to decide)'],
+      logTitle: 'Run log · live',
+      log: [
+        [{ c: 'd', s: '09:41' }, { c: 'b', s: ' [WeCom ▸ nanosec]' }, { s: ' Finish this delivery batch.' }],
+        [{ c: 'd', s: '09:41' }, { c: 'k', s: ' bus' }, { s: ' dispatch → product-237308c3 · ' }, { c: 'k', s: 'task_ack' }, { s: ' ok' }],
+        [{ c: 'd', s: '09:52' }, { c: 'k', s: ' task_submit' }, { s: ' done → design · architect-83540114' }],
+        [{ c: 'd', s: '10:07' }, { c: 'k', s: ' task_submit' }, { s: ' done · 39 tests → implementation' }],
+        [{ c: 'd', s: '10:20' }, { s: ' code-reviewer → ' }, { c: 'k', s: 'approved' }, { s: ' → deploy_to_dev' }],
+        [{ c: 'd', s: '10:31' }, { s: ' human gate · u:00254a6f → ' }, { c: 'k', s: 'approved' }],
+        [{ c: 'd', s: '10:36' }, { s: ' 9/9 tasks done · admin_audit_log +12' }],
+      ],
     },
     overview: {
       title: 'Orchestration at a glance',
@@ -530,7 +668,7 @@ export const landingCopy: Record<Lang, any> = {
           body: 'Several delivery batches have run to completion; the 2026-12-22 batch completed 9/9 tasks. The number comes from a business-unit run record, not a repository file.',
         },
       ],
-      recordNote: 'Source: business-unit run record (nanosec business unit, 2026-12-22, completed run 9/9 tasks); the platform code is nanobusiness/README.md.',
+      recordNote: 'Source: business-unit run record (nanosec business unit, 2026-12-22, completed run 9/9 tasks); the platform code is covered by the business units guide.',
     },
     acts: {
       title: 'See it at work: assign → orchestrate → land',
@@ -563,10 +701,13 @@ export const landingCopy: Record<Lang, any> = {
       ],
     },
     capabilities: {
+      kicker: '02',
       title: 'Three capabilities',
       cards: [
         {
           title: 'One container per person',
+          icon: 'container',
+          kv: ['Docker', 'Swarm', 'Kubernetes', '512 MB – 4 GB'],
           number: '1',
           unit: 'person = 1 container',
           note: 'Three quota tiers: free 512 MB / 1 CPU · pro 2048 MB / 2 CPU · ultra 4096 MB / 4 CPU',
@@ -575,6 +716,8 @@ export const landingCopy: Record<Lang, any> = {
         },
         {
           title: 'Native channels',
+          icon: 'channel',
+          kv: ['WeCom', 'Feishu', 'WeChat CS', 'Web', 'CLI', 'Mini Program'],
           number: '6',
           unit: 'channels, one person',
           note: 'WeCom · Feishu · WeChat customer service · Web chat · CLI · WeChat Mini Program',
@@ -583,17 +726,22 @@ export const landingCopy: Record<Lang, any> = {
         },
         {
           title: 'Auditable',
+          icon: 'audit',
+          kv: ['admin', 'support', 'operator', 'auditor', 'user'],
           number: '5',
           unit: 'roles + audit log',
           note: 'admin · support (Operations) · operator (DevOps) · auditor · user',
-          body: 'Five roles; admin actions land in admin_audit_log; the authoritative session copy is a JSONL file inside the container; containers have tiered quotas and storage has a per-user ceiling (deduplicated by content).',
+          body: 'Five roles; admin actions land in admin_audit_log; the authoritative session copy is a JSONL file inside the container; containers have tiered quotas and storage has a per-user ceiling (deduplicated by content); deliveries are recorded as asset revisions with a locator (inline / uri / repo / artifact).',
           evidence: 'See sources',
         },
       ],
     },
     shots: {
       title: 'The real interface',
-      lede: 'Three screenshots with demo data. The workbench screenshot shows 2026-11-21 inside the UI.',
+      lede: 'Workbench, work library and admin console screenshots with demo data; shown at native resolution and no wider than 560px.',
+      note: 'The workbench screenshot shows 2026-11-21 inside the UI.',
+      barHost: 'your-host:14403',
+      headTitle: 'The real interface at a glance',
       tabs: ['Workbench', 'Work library', 'Admin console'],
       captions: [
         'Workbench (light theme, demo data): agents on the left, conversation and composer in the middle.',
@@ -614,16 +762,22 @@ export const landingCopy: Record<Lang, any> = {
       guide: 'Guide: connect NanoSec to WeCom',
       guideHref: '/guides/wecom/',
       items: [
-        { name: 'Web chat', note: 'Chat inside the console' },
-        { name: 'WeCom', note: 'WeCom channel' },
-        { name: 'Feishu', note: 'Feishu channel' },
-        { name: 'WeChat customer service', note: 'WeChat customer-service channel' },
-        { name: 'CLI', note: 'Command-line channel' },
-        { name: 'WeChat Mini Program', note: 'WeChat Mini Program entry' },
+        { name: 'Web chat', icon: 'web', note: 'Chat inside the console' },
+        { name: 'WeCom', icon: 'wechat', note: 'WeCom channel' },
+        { name: 'Feishu', icon: 'feishu', note: 'Feishu channel' },
+        { name: 'WeChat customer service', icon: 'wechat', note: 'WeChat customer-service channel' },
+        { name: 'CLI', icon: 'cli', note: 'Command-line channel' },
+        { name: 'WeChat Mini Program', icon: 'miniapp', note: 'WeChat Mini Program entry' },
       ],
     },
     deploy: {
-      title: 'Deploy: three core commands',
+      kicker: '04',
+      title: 'Three commands, into your own machine room',
+      formsList: [
+        { name: 'Single-node Compose', desc: 'Ten services in one command, for trials and small teams' },
+        { name: 'Docker Swarm', desc: 'Multiple nodes with movable containers, for a few machines in one room' },
+        { name: 'Kubernetes', desc: 'Tiered quotas, fitting your existing operations stack' },
+      ],
       lede: 'Requirements: Docker with Compose v2, and a MongoDB 7+ you can reach (a single-node replica set is enough); the stack does not ship a database container.',
       steps: [
         { title: 'Clone the repository and enter it', code: 'git clone https://github.com/kobeyoung81/nanosec.git && cd nanosec' },
@@ -660,7 +814,8 @@ export const landingCopy: Record<Lang, any> = {
       ],
     },
     compare: {
-      title: 'Compare: when to pick something else',
+      kicker: '05',
+      title: 'When to choose NanoSec',
       lede: 'A category-level comparison (SaaS assistants / single-user open source / NanoSec), not about one specific product. Every claim in the NanoSec column links to the repository; the other two columns describe categories only.',
       head: ['', 'SaaS assistant', 'Single-user open source', 'NanoSec'],
       rows: [
@@ -684,6 +839,7 @@ export const landingCopy: Record<Lang, any> = {
       ],
     },
     security: {
+      kicker: '03',
       title: 'Security and governance',
       lede: 'NanoSec runs on your infrastructure; data lives in your MongoDB and container volumes. These are the highlights; the full page has the details.',
       items: [
@@ -752,9 +908,9 @@ export const landingCopy: Record<Lang, any> = {
     },
     evidence: {
       title: 'Fact sources (nanosec 9dffdce)',
-      lede: 'Repository baseline: develop @ 9dffdce (v0.5.0-rc13, 2026-12-22). Links next to each claim point to the file and line range at that commit.',
+      lede: 'Repository baseline: develop @ 9dffdce (v0.5.0-rc13, 2026-12-22). Links next to each claim point to the source at that commit.',
       note: 'The 9/9 in the self-hosting proof comes from a business-unit run record (nanosec business unit, 2026-12-22), not a repository file.',
-      tenantNote: '“Multi-tenant” follows the product positioning one-pager; README.md:9 in the repository says multi-user.',
+      tenantNote: '“Multi-tenant” follows the product positioning one-pager; the repository guide says multi-user.',
     },
     footer: {
       channels: 'Channels',

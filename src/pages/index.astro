@@ -1,26 +1,23 @@
 ---
 import '../styles/landing.css';
-import { REPO, COMMIT_SHORT } from '../lib/sources';
-import { BASELINE_TAG, BASELINE_DATE } from '../data/releases';
+import { REPO } from '../lib/sources';
 import {
   landingCopy,
-  navItems,
   services,
   evidenceGroups,
   capabilityLinks,
-  overviewLinks,
-  actLinks,
   shotLinks,
-  deployLinks,
   compareLinks,
   securityLinks,
   src,
+  labelOf,
 } from '../data/landing';
 import { faqLinks } from '../data/faq';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import SiteScript from '../components/SiteScript.astro';
 import JsonLd from '../components/JsonLd.astro';
+import InlineIcon from '../components/InlineIcon.astro';
 import { homeLd } from '../lib/jsonld';
 
 const langs = ['zh', 'en'] as const;
@@ -31,13 +28,14 @@ const securityItemLinks = [
   [src('docs/ARCHITECTURE.md', 738, 740), src('docs/ARCHITECTURE.md', 649, 650)],
   [src('docs/MANAGEMENT_PORTAL_DESIGN.md', 693, 714)],
   [src('docs/ARCHITECTURE.md', 797, 799), src('docs/ARCHITECTURE.md', 733, 734), src('docs/ARCHITECTURE.md', 812, 814)],
-  [src('SECURITY.md', 8, 16), src('SECURITY.md', 28, 35)],
 ];
 
 const titleZh = 'NanoSec——把 AI 团队，装进你自己的机房';
-const descZh = '自托管的多租户 AI 团队平台：每位成员一个隔离容器，六条渠道、业务单元、工作流、人工门与审计；十个服务、一个 MongoDB，Go 编写，AGPL-3.0。';
+const descZh =
+  '自托管的多租户 AI 团队平台：每位成员一个隔离容器，六条渠道、业务单元、工作流、人工门与审计；十个服务、一个 MongoDB，Go 编写，AGPL-3.0。';
 const titleEn = 'NanoSec — Put an AI team inside your own machine room';
-const descEn = 'Self-hosted, multi-tenant AI staff platform: one isolated container per member, six channels, business units, workflows, human gates and audit; ten services, one MongoDB, written in Go, AGPL-3.0.';
+const descEn =
+  'Self-hosted, multi-tenant AI staff platform: one isolated container per member, six channels, business units, workflows, human gates and audit; ten services, one MongoDB, written in Go, AGPL-3.0.';
 
 const shots = [
   {
@@ -68,6 +66,8 @@ const shots = [
 
 const srcsetFor = (item: (typeof shots)[number]) =>
   item.widths.map(([suffix, w]) => `/assets/${item.stem}-${suffix}.webp ${w}w`).join(', ');
+
+const roleAnim = ['ns-s2', 'ns-s3', 'ns-s4', 'ns-s4b'];
 ---
 
 <!doctype html>
@@ -95,455 +95,496 @@ const srcsetFor = (item: (typeof shots)[number]) =>
     <meta property="og:image:alt" content="NanoSec——把 AI 团队，装进你自己的机房" />
     <meta name="twitter:image" content="https://nanosec.dev/assets/card-home-og-1200x630.png" />
     <meta name="twitter:image:alt" content="NanoSec——把 AI 团队，装进你自己的机房" />
-    <link rel="icon" href="/assets/logo-brand-mark-256x256.svg" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/assets/logo-brand-mark-256x256.svg" type="image/svg+xml" />
     <script is:inline>document.documentElement.classList.add('js');</script>
     {homeLd().map((node) => <JsonLd data={node} />)}
   </head>
   <body>
     <SiteHeader isHome />
 
-    <main id="main" class="ns-main">
+    <main id="main" class="ns-home">
       <section id="product" class="ns-hero">
-        {langs.map((lang) => (
-          <div class="ns-hero-copy" data-lang-block={lang} hidden={lang === 'en'}>
-            <p class="ns-eyebrow">{C[lang].hero.eyebrow}</p>
-            {lang === 'zh' ? (
-              <h1>{C[lang].hero.title}</h1>
-            ) : (
-              <p class="ns-h1" role="heading" aria-level="1">{C[lang].hero.title}</p>
-            )}
-            <p class="ns-lede">{C[lang].hero.lede}</p>
-            <div class="ns-actions">
-              <a class="ns-btn ns-btn-primary" href="#how">{C[lang].hero.primary}</a>
-              <a class="ns-btn" href="/docs/quickstart/">{C[lang].hero.secondary}</a>
-              <a class="ns-btn" href={REPO} rel="noopener">{C[lang].hero.github}</a>
+        <div class="ns-wrap">
+          {langs.map((lang) => (
+            <div class="ns-hero-grid" data-lang-block={lang} hidden={lang === 'en'}>
+              <div class="max-w-[42rem]">
+                <p class="ns-pill"><i></i>{C[lang].hero.pill}</p>
+                <h1>
+                  {C[lang].hero.titleLead}<br />
+                  {C[lang].hero.titleMid ? `${C[lang].hero.titleMid}` : ''}<em class="ns-em">{C[lang].hero.titleEm}</em>{C[lang].hero.titleTail}
+                </h1>
+                <p class="ns-lede">{C[lang].hero.lede}</p>
+                <div class="ns-actions">
+                  <a class="ns-btn ns-btn-primary" href="#orchestration">{C[lang].hero.primary}</a>
+                  <a class="ns-btn" href="/docs/quickstart/">{C[lang].hero.secondary}</a>
+                  <a class="ns-btn" href={REPO} rel="noopener">{C[lang].hero.github}</a>
+                </div>
+                <p class="ns-ver font-mono">{C[lang].hero.ver}</p>
+              </div>
+              <div class="ns-scene">
+                <div class="ns-scene-hd">
+                  <i></i>{C[lang].hero.scene.hd}<span>{C[lang].hero.scene.tag}</span>
+                </div>
+                <div class="ns-bub ns-bub-me ns-s1">{C[lang].hero.scene.me}</div>
+                <div class="ns-team">
+                  {C[lang].hero.scene.roles.map((role: any, i: number) => (
+                    <>
+                      <div class={`ns-agent ${roleAnim[i]}`}>
+                        <span class="ns-avatar" style={`--c:${role.c};--c2:${role.c2}`}>
+                          <InlineIcon name={role.icon} size={22} />
+                        </span>
+                        <small>{role.name}</small>
+                      </div>
+                      {i < C[lang].hero.scene.roles.length - 1 ? (
+                        <span class={`${i === 2 ? 'ns-team-arrow' : 'ns-plus'} ${roleAnim[i + 1]}`}>{i === 2 ? '→' : '+'}</span>
+                      ) : null}
+                    </>
+                  ))}
+                </div>
+                <div class="ns-bub ns-s5">
+                  <span class="ns-typing"><i></i><i></i><i></i></span>
+                </div>
+                <div class="ns-bub ns-s6">
+                  {C[lang].hero.scene.reply}
+                  <small>{C[lang].hero.scene.replyMeta}</small>
+                </div>
+                <div class="ns-bub ns-s7">
+                  {C[lang].hero.scene.done}
+                  <small>{C[lang].hero.scene.doneMeta}</small>
+                </div>
+              </div>
             </div>
-            <p class="ns-version">
-              <strong>{C[lang].hero.statusTag} {BASELINE_TAG}</strong>
-              <span>{C[lang].hero.statusNote} · {BASELINE_DATE} · <code>{COMMIT_SHORT}</code></span>
-              <span>{C[lang].hero.statusRelease} <a href="/changelog/">{C[lang].hero.statusLink}</a></span>
-            </p>
-          </div>
-        ))}
-        {langs.map((lang) => (
-          <figure class="ns-hero-shot" data-lang-block={lang} hidden={lang === 'en'}>
-            <img
-              src="/assets/shot-home-console-light-zh-1280x800.webp"
-              srcset={srcsetFor(shots[0])}
-              sizes="(max-width: 60rem) 100vw, 64rem"
-              width="2020"
-              height="1263"
-              loading="eager"
-              decoding="async"
-              alt={C[lang].hero.figureAlt}
-            />
-            <figcaption>{C[lang].hero.figureCaption}</figcaption>
-          </figure>
-        ))}
+          ))}
+        </div>
+      </section>
+
+      <section id="screens" class="ns-section">
+        <div class="ns-wrap">
+          {langs.map((lang) => (
+            <div data-lang-block={lang} hidden={lang === 'en'}>
+              <div class="ns-stats ns-reveal">
+                {C[lang].stats.map((stat: any) => (
+                  <div class="ns-stat rounded-card">
+                    <b>{stat.b}</b>
+                    <span>{stat.span}</span>
+                  </div>
+                ))}
+              </div>
+              <div class="ns-shots-grid ns-reveal" data-tabs>
+                <div>
+                  <h3>{C[lang].shots.headTitle}</h3>
+                  <p>{C[lang].shots.lede}</p>
+                  <div class="ns-tablist" role="tablist" aria-label={C[lang].shots.headTitle}>
+                    {C[lang].shots.tabs.map((label: string, i: number) => (
+                      <button
+                        type="button"
+                        class="ns-tab-btn"
+                        role="tab"
+                        id={`${lang}-shot-tab-${i}`}
+                        aria-controls={`${lang}-shot-${i}`}
+                        aria-selected={i === 0 ? 'true' : 'false'}
+                        tabindex={i === 0 ? 0 : -1}
+                      >{label}</button>
+                    ))}
+                  </div>
+                  <p class="ns-note">{C[lang].shots.note}</p>
+                </div>
+                <div>
+                  {shots.map((item, i) => (
+                    <details
+                      class="ns-tab-panel ns-shot-panel"
+                      id={`${lang}-shot-${i}`}
+                      role="tabpanel"
+                      aria-labelledby={`${lang}-shot-tab-${i}`}
+                      open
+                    >
+                      <summary>{C[lang].shots.tabs[i]}</summary>
+                      <figure class="ns-shot">
+                        <div class="ns-frame">
+                          <div class="ns-frame-bar"><i></i><i></i><i></i><span>{C[lang].shots.barHost}</span></div>
+                          <img
+                            src={`/assets/${item.stem}-1280x800.webp`}
+                            srcset={srcsetFor(item)}
+                            sizes="(max-width: 60rem) 100vw, 560px"
+                            width="2020"
+                            height="1263"
+                            loading={i === 0 ? 'eager' : 'lazy'}
+                            decoding="async"
+                            alt={C[lang].shots.alts[i]}
+                          />
+                          <div class="ns-frame-cap">{C[lang].shots.captions[i]}</div>
+                        </div>
+                      </figure>
+                    </details>
+                  ))}
+                  <p class="ns-note">
+                    {shotLinks.map((l, j) => (
+                      <span>
+                        {j > 0 ? ' · ' : ''}
+                        <a href={l.href}>{labelOf(l, lang)}</a>
+                      </span>
+                    ))}
+                  </p>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
       </section>
 
       <section id="orchestration" class="ns-section">
-        {langs.map((lang) => (
-          <div data-lang-block={lang} hidden={lang === 'en'}>
-            <h2>{C[lang].overview.title}</h2>
-            <p class="ns-lede">{C[lang].overview.lede}</p>
-            <p class="ns-services">
-              {C[lang].overview.services}
-              {services.map((s, i) => (
-                <span>
-                  {i > 0 ? ' · ' : ''}
-                  <a href={src(`${s}/Dockerfile`).href}>{s}</a>
-                </span>
-              ))}
-            </p>
-            <div class="ns-grid ns-grid-2">
-              {C[lang].overview.cards.map((card: any, i: number) => (
-                <article class="ns-card">
-                  <h3>{card.title}</h3>
-                  <p>{card.body}</p>
-                  {i === 3 ? (
-                    <p class="ns-note">{C[lang].overview.recordNote}</p>
-                  ) : (
-                    <p class="ns-note">
-                      {(overviewLinks[i] || []).map((l, j) => (
-                        <span>
-                          {j > 0 ? ' · ' : ''}
-                          <a href={l.href}>{l.label}</a>
-                        </span>
+        <div class="ns-wrap">
+          {langs.map((lang) => (
+            <div data-lang-block={lang} hidden={lang === 'en'}>
+              <div class="ns-section-title ns-reveal">
+                <div>
+                  <h2><span>{C[lang].workflow.kicker}</span> {C[lang].workflow.title}</h2>
+                  <p class="ns-sub">{C[lang].workflow.sub}</p>
+                </div>
+              </div>
+              <div class="ns-wf-grid ns-reveal">
+                <div class="ns-wf">
+                  <div class="ns-wf-hd">
+                    <span>{C[lang].workflow.hdLeft}</span>
+                    <span><i>●</i> {C[lang].workflow.hdRight}</span>
+                  </div>
+                  {C[lang].workflow.rows.map((row: any[], ri: number) => (
+                    <div class="ns-wf-row">
+                      {row.map((node: any, ni: number) => (
+                        <>
+                          <div class={`ns-node${node.gate ? ' ns-node-gate' : ''}`} style={`--i:${ri * 3 + ni}`}>
+                            <b>{node.name}</b>
+                            <small class="ns-role">{node.role}</small>
+                          </div>
+                          {ni < row.length - 1 ? <span class="ns-arrow">→</span> : null}
+                        </>
                       ))}
-                    </p>
-                  )}
-                </article>
-              ))}
+                    </div>
+                  ))}
+                  <div class="ns-loop"><span>↺</span>{C[lang].workflow.loop}</div>
+                  <div class="ns-legend">
+                    <span><i></i>{C[lang].workflow.legend[0]}</span>
+                    <span><i class="ns-g"></i>{C[lang].workflow.legend[1]}</span>
+                  </div>
+                </div>
+                <div class="ns-log">
+                  <div class="ns-log-t">{C[lang].workflow.logTitle}</div>
+                  {C[lang].workflow.log.map((parts: any[], i: number) => (
+                    <div class="ns-log-line" style={`--i:${i}`}>
+                      {parts.map((part: any) => (
+                        <span class={part.c ? `ns-log-${part.c}` : undefined}>{part.s}</span>
+                      ))}
+                    </div>
+                  ))}
+                </div>
+              </div>
             </div>
-          </div>
-        ))}
+          ))}
+        </div>
       </section>
-      <section id="how" class="ns-section">
-        {langs.map((lang) => (
-          <div data-lang-block={lang} hidden={lang === 'en'}>
-            <h2>{C[lang].acts.title}</h2>
-            <p class="ns-lede">{C[lang].acts.lede}</p>
-            <div class="ns-tabs" data-tabs>
-              <div class="ns-tablist" role="tablist" aria-label={C[lang].acts.title}>
-                {C[lang].acts.tabs.map((label: string, i: number) => (
-                  <button
-                    type="button"
-                    class="ns-tab-btn"
-                    role="tab"
-                    id={`${lang}-act-tab-${i}`}
-                    aria-controls={`${lang}-act-${i}`}
-                    aria-selected={i === 0 ? 'true' : 'false'}
-                    tabindex={i === 0 ? 0 : -1}
-                  >{label}</button>
+
+      <section id="capabilities" class="ns-section">
+        <div class="ns-wrap">
+          {langs.map((lang) => (
+            <div data-lang-block={lang} hidden={lang === 'en'}>
+              <div class="ns-section-title ns-reveal">
+                <div>
+                  <h2><span>{C[lang].capabilities.kicker}</span> {C[lang].capabilities.title}</h2>
+                </div>
+              </div>
+              <div class="ns-caps ns-reveal">
+                {C[lang].capabilities.cards.map((card: any, i: number) => (
+                  <article class="ns-cap">
+                    <div class="ns-cap-ic"><InlineIcon name={card.icon} size={22} /></div>
+                    <p class="ns-big">
+                      <span class="ns-big-num">{card.number}</span>
+                      <span class="ns-big-unit">{card.unit}</span>
+                    </p>
+                    <h3>{card.title}</h3>
+                    <p>{card.body}</p>
+                    <p class="ns-cap-note">{card.note}</p>
+                    <div class="ns-kv">
+                      {(card.kv ?? []).map((k: string) => <span>{k}</span>)}
+                    </div>
+                    <details class="ns-inline-evidence">
+                      <summary>{card.evidence}</summary>
+                      <p class="ns-note">
+                        {([capabilityLinks.container, capabilityLinks.channels, capabilityLinks.audit][i] || []).map((l, j) => (
+                          <span>
+                            {j > 0 ? ' · ' : ''}
+                            <a href={l.href}>{labelOf(l, lang)}</a>
+                          </span>
+                        ))}
+                      </p>
+                    </details>
+                  </article>
                 ))}
               </div>
-              {C[lang].acts.panels.map((panel: any, i: number) => (
-                <details
-                  class="ns-tab-panel ns-act"
-                  id={`${lang}-act-${i}`}
-                  role="tabpanel"
-                  aria-labelledby={`${lang}-act-tab-${i}`}
-                  open
-                >
-                  <summary>{C[lang].acts.tabs[i]}</summary>
-                  <div class="ns-panel-body">
-                    <p>{panel.body}</p>
-                    <ul>
-                      {panel.bullets.map((b: string) => <li>{b}</li>)}
-                    </ul>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section id="security" class="ns-section">
+        <div class="ns-wrap">
+          {langs.map((lang) => (
+            <div data-lang-block={lang} hidden={lang === 'en'}>
+              <div class="ns-section-title ns-reveal">
+                <div>
+                  <h2><span>{C[lang].security.kicker}</span> {C[lang].security.title}</h2>
+                  <p class="ns-sub">{C[lang].security.lede}</p>
+                </div>
+              </div>
+              <div class="ns-gov ns-reveal">
+                {C[lang].security.items.slice(0, 4).map((item: any, i: number) => (
+                  <div class="ns-gov-card">
+                    <b>{item.title}</b>
+                    <p>{item.body}</p>
                     <p class="ns-note">
-                      {(actLinks[i] || []).map((l, j) => (
+                      {(securityItemLinks[i] || []).map((l, j) => (
                         <span>
                           {j > 0 ? ' · ' : ''}
-                          <a href={l.href}>{l.label}</a>
+                          <a href={l.href}>{labelOf(l, lang)}</a>
                         </span>
                       ))}
                     </p>
                   </div>
-                </details>
-              ))}
-            </div>
-          </div>
-        ))}
-      </section>
-
-      <section id="capabilities" class="ns-section">
-        {langs.map((lang) => (
-          <div data-lang-block={lang} hidden={lang === 'en'}>
-            <h2>{C[lang].capabilities.title}</h2>
-            <div class="ns-grid ns-grid-3">
-              {C[lang].capabilities.cards.map((card: any, i: number) => (
-                <article class="ns-card ns-cap">
-                  <p class="ns-big">
-                    <span class="ns-big-num">{card.number}</span>
-                    <span class="ns-big-unit">{card.unit}</span>
-                  </p>
-                  <h3>{card.title}</h3>
-                  <p>{card.body}</p>
-                  <p class="ns-cap-note">{card.note}</p>
-                  <details class="ns-inline-evidence">
-                    <summary>{card.evidence}</summary>
-                    <p class="ns-note">
-                      {([capabilityLinks.container, capabilityLinks.channels, capabilityLinks.audit][i] || []).map((l, j) => (
-                        <span>
-                          {j > 0 ? ' · ' : ''}
-                          <a href={l.href}>{l.label}</a>
-                        </span>
-                      ))}
-                    </p>
-                  </details>
-                </article>
-              ))}
-            </div>
-          </div>
-        ))}
-      </section>
-
-      <section id="screens" class="ns-section">
-        {langs.map((lang) => (
-          <div data-lang-block={lang} hidden={lang === 'en'}>
-            <h2>{C[lang].shots.title}</h2>
-            <p class="ns-lede">{C[lang].shots.lede}</p>
-            <div class="ns-tabs" data-tabs>
-              <div class="ns-tablist" role="tablist" aria-label={C[lang].shots.title}>
-                {C[lang].shots.tabs.map((label: string, i: number) => (
-                  <button
-                    type="button"
-                    class="ns-tab-btn"
-                    role="tab"
-                    id={`${lang}-shot-tab-${i}`}
-                    aria-controls={`${lang}-shot-${i}`}
-                    aria-selected={i === 0 ? 'true' : 'false'}
-                    tabindex={i === 0 ? 0 : -1}
-                  >{label}</button>
                 ))}
               </div>
-              {shots.map((item, i) => (
-                <details
-                  class="ns-tab-panel ns-shot-panel"
-                  id={`${lang}-shot-${i}`}
-                  role="tabpanel"
-                  aria-labelledby={`${lang}-shot-tab-${i}`}
-                  open
-                >
-                  <summary>{C[lang].shots.tabs[i]}</summary>
-                  <figure class="ns-shot">
-                    <img
-                      src={`/assets/${item.stem}-1280x800.webp`}
-                      srcset={srcsetFor(item)}
-                      sizes="(max-width: 60rem) 100vw, 64rem"
-                      width="2020"
-                      height="1263"
-                      loading="lazy"
-                      decoding="async"
-                      alt={C[lang].shots.alts[i]}
-                    />
-                    <figcaption>{C[lang].shots.captions[i]}</figcaption>
-                  </figure>
-                </details>
-              ))}
+              <div class="ns-actions">
+                <a class="ns-btn" href={C[lang].security.moreHref}>{C[lang].security.more}</a>
+              </div>
               <p class="ns-note">
-                {shotLinks.map((l, j) => (
+                {securityLinks.slice(0, 4).map((l, j) => (
                   <span>
                     {j > 0 ? ' · ' : ''}
-                    <a href={l.href}>{l.label}</a>
+                    <a href={l.href}>{labelOf(l, lang)}</a>
                   </span>
                 ))}
               </p>
             </div>
-          </div>
-        ))}
+          ))}
+        </div>
       </section>
 
       <section id="channels" class="ns-section">
-        {langs.map((lang) => (
-          <div data-lang-block={lang} hidden={lang === 'en'}>
-            <h2>{C[lang].channels.title}</h2>
-            <p class="ns-lede">{C[lang].channels.lede}</p>
-            <div class="ns-grid ns-grid-3">
-              {C[lang].channels.items.map((item: any) => (
-                <article class="ns-card ns-channel">
-                  <h3>{item.name}</h3>
-                  <p>{item.note}</p>
-                </article>
-              ))}
+        <div class="ns-wrap">
+          {langs.map((lang) => (
+            <div data-lang-block={lang} hidden={lang === 'en'}>
+              <div class="ns-section-title ns-reveal">
+                <div>
+                  <h2>{C[lang].channels.title}</h2>
+                  <p class="ns-sub">{C[lang].channels.lede}</p>
+                </div>
+              </div>
+              <div class="ns-chips ns-reveal">
+                {C[lang].channels.items.map((item: any) => (
+                  <span class="ns-chip">
+                    <InlineIcon name={item.icon} size={18} />
+                    <span>{item.name}</span>
+                  </span>
+                ))}
+              </div>
+              <p class="ns-note" style="margin-top:1.25rem">{C[lang].overview.services}</p>
+              <div class="ns-svc ns-reveal">
+                {services.map((s) => <span>{s}</span>)}
+              </div>
+              <div class="ns-actions">
+                <a class="ns-btn" href={C[lang].channels.moreHref}>{C[lang].channels.more}</a>
+                <a class="ns-btn" href={C[lang].channels.guideHref}>{C[lang].channels.guide}</a>
+              </div>
+              <p class="ns-note">
+                {capabilityLinks.channels.map((l, j) => (
+                  <span>
+                    {j > 0 ? ' · ' : ''}
+                    <a href={l.href}>{labelOf(l, lang)}</a>
+                  </span>
+                ))}
+              </p>
             </div>
-            <p class="ns-note">
-              {capabilityLinks.channels.map((l, j) => (
-                <span>
-                  {j > 0 ? ' · ' : ''}
-                  <a href={l.href}>{l.label}</a>
-                </span>
-              ))}
-            </p>
-            <p class="ns-actions">
-              <a class="ns-btn" href={C[lang].channels.moreHref}>{C[lang].channels.more}</a>
-              <a class="ns-btn" href={C[lang].channels.guideHref}>{C[lang].channels.guide}</a>
-            </p>
-          </div>
-        ))}
+          ))}
+        </div>
       </section>
 
       <section id="deploy" class="ns-section">
-        {langs.map((lang) => (
-          <div data-lang-block={lang} hidden={lang === 'en'}>
-            <h2>{C[lang].deploy.title}</h2>
-            <p class="ns-lede">{C[lang].deploy.lede}</p>
-            <ol class="ns-steps">
-              {C[lang].deploy.steps.map((step: any, i: number) => (
-                <li class="ns-step">
-                  <p class="ns-step-title">{step.title}</p>
-                  <div class="ns-code">
-                    <pre><code>{step.code}</code></pre>
-                    <button
-                      type="button"
-                      class="ns-copy"
-                      data-copy-text={step.code}
-                      data-fail-label={C[lang].deploy.copyFailed}
-                    >
-                      <span class="ns-copy-idle"><span data-lang-inline="zh">{landingCopy.zh.deploy.copy}</span><span data-lang-inline="en" hidden>{landingCopy.en.deploy.copy}</span></span>
-                      <span class="ns-copy-done" hidden><span data-lang-inline="zh">{landingCopy.zh.deploy.copied}</span><span data-lang-inline="en" hidden>{landingCopy.en.deploy.copied}</span></span>
-                    </button>
+        <div class="ns-wrap">
+          {langs.map((lang) => (
+            <div data-lang-block={lang} hidden={lang === 'en'}>
+              <div class="ns-section-title ns-reveal">
+                <div>
+                  <h2><span>{C[lang].deploy.kicker}</span> {C[lang].deploy.title}</h2>
+                  <p class="ns-sub">{C[lang].deploy.lede}</p>
+                </div>
+              </div>
+              <div class="ns-code-block ns-reveal">
+                <button
+                  type="button"
+                  class="ns-copy"
+                  data-copy-text={C[lang].deploy.steps.map((s: any) => (s.note ? `${s.code} # ${s.note}` : s.code)).join('\n')}
+                  data-fail-label={C[lang].deploy.copyFailed}
+                >
+                  <span class="ns-copy-idle"><span data-lang-inline="zh">{landingCopy.zh.deploy.copy}</span><span data-lang-inline="en" hidden>{landingCopy.en.deploy.copy}</span></span>
+                  <span class="ns-copy-done" hidden><span data-lang-inline="zh">{landingCopy.zh.deploy.copied}</span><span data-lang-inline="en" hidden>{landingCopy.en.deploy.copied}</span></span>
+                </button>
+                {C[lang].deploy.steps.map((step: any) => (
+                  <div><b>$</b> {step.code}{step.note ? <span> # {step.note}</span> : null}</div>
+                ))}
+              </div>
+              <p class="ns-note">{C[lang].deploy.steps[1].note}</p>
+              <div class="ns-dep ns-reveal">
+                {C[lang].deploy.formsList.map((form: any) => (
+                  <div>
+                    <b>{form.name}</b>
+                    <span>{form.desc}</span>
                   </div>
-                  {step.note ? <p class="ns-step-note">{step.note}</p> : null}
-                </li>
-              ))}
-            </ol>
-            <p class="ns-actions">
-              <a class="ns-btn ns-btn-primary" href={C[lang].deploy.fullHref}>{C[lang].deploy.full}</a>
-              <a class="ns-btn" href={C[lang].deploy.formsHref}>{C[lang].deploy.forms}</a>
-              <a class="ns-btn" href={C[lang].deploy.guideHref}>{C[lang].deploy.guide}</a>
-            </p>
-            <details class="ns-details">
-              <summary>{C[lang].deploy.portsSummary}</summary>
-              <div class="ns-table-wide" role="region" aria-label={C[lang].deploy.portsSummary} tabindex="0">
-                <table>
+                ))}
+              </div>
+              <div class="ns-actions">
+                <a class="ns-btn ns-btn-primary" href={C[lang].deploy.fullHref}>{C[lang].deploy.full}</a>
+                <a class="ns-btn" href={C[lang].deploy.formsHref}>{C[lang].deploy.forms}</a>
+                <a class="ns-btn" href={C[lang].deploy.guideHref}>{C[lang].deploy.guide}</a>
+              </div>
+              <details class="ns-details">
+                <summary>{C[lang].deploy.portsSummary}</summary>
+                <div class="ns-table-wide" role="region" aria-label={C[lang].deploy.portsSummary} tabindex="0">
+                  <table>
+                    <thead>
+                      <tr>
+                        {C[lang].deploy.portsHead.map((h: string) => <th>{h}</th>)}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {C[lang].deploy.ports.map((row: string[]) => (
+                        <tr>
+                          <td><code>{row[0]}</code></td>
+                          <td>{row[1]}</td>
+                          <td>{row[2]}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </details>
+              <details class="ns-details">
+                <summary>{C[lang].deploy.moreSummary}</summary>
+                <ul>
+                  {C[lang].deploy.more.map((line: string) => <li>{line}</li>)}
+                </ul>
+              </details>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section id="compare" class="ns-section">
+        <div class="ns-wrap">
+          {langs.map((lang) => (
+            <div data-lang-block={lang} hidden={lang === 'en'}>
+              <div class="ns-section-title ns-reveal">
+                <div>
+                  <h2><span>{C[lang].compare.kicker}</span> {C[lang].compare.title}</h2>
+                  <p class="ns-sub">{C[lang].compare.lede}</p>
+                </div>
+              </div>
+              <div class="ns-table-wide ns-reveal" role="region" aria-label={C[lang].compare.title} tabindex="0">
+                <table class="ns-compare-table">
                   <thead>
                     <tr>
-                      {C[lang].deploy.portsHead.map((h: string) => <th>{h}</th>)}
+                      {C[lang].compare.head.map((h: string) => <th>{h}</th>)}
                     </tr>
                   </thead>
                   <tbody>
-                    {C[lang].deploy.ports.map((row: string[]) => (
+                    {C[lang].compare.rows.map((row: string[]) => (
                       <tr>
-                        <td><code>{row[0]}</code></td>
+                        <th scope="row">{row[0]}</th>
                         <td>{row[1]}</td>
                         <td>{row[2]}</td>
+                        <td>{row[3]}</td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
               </div>
-            </details>
-            <details class="ns-details">
-              <summary>{C[lang].deploy.moreSummary}</summary>
+              <p class="ns-note">{C[lang].compare.pickTitle}</p>
               <ul>
-                {C[lang].deploy.more.map((line: string) => <li>{line}</li>)}
+                {C[lang].compare.pick.map((line: string) => <li>{line}</li>)}
               </ul>
-            </details>
-            <p class="ns-note">
-              {deployLinks.map((l, j) => (
-                <span>
-                  {j > 0 ? ' · ' : ''}
-                  <a href={l.href}>{l.label}</a>
-                </span>
-              ))}
-            </p>
-          </div>
-        ))}
-      </section>
-
-      <section id="compare" class="ns-section">
-        {langs.map((lang) => (
-          <div data-lang-block={lang} hidden={lang === 'en'}>
-            <h2>{C[lang].compare.title}</h2>
-            <p class="ns-lede">{C[lang].compare.lede}</p>
-            <div class="ns-table-wide" role="region" aria-label={C[lang].compare.title} tabindex="0">
-              <table class="ns-compare-table">
-                <thead>
-                  <tr>
-                    {C[lang].compare.head.map((h: string, i: number) => <th scope="col">{h || '\u00a0'}</th>)}
-                  </tr>
-                </thead>
-                <tbody>
-                  {C[lang].compare.rows.map((row: string[]) => (
-                    <tr>
-                      <th scope="row">{row[0]}</th>
-                      <td>{row[1]}</td>
-                      <td>{row[2]}</td>
-                      <td class="ns-compare-ours">{row[3]}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+              <div class="ns-actions">
+                <a class="ns-btn" href={C[lang].compare.moreIndexHref}>{C[lang].compare.moreIndex}</a>
+                <a class="ns-btn" href={C[lang].compare.moreOpenbotHref}>{C[lang].compare.moreOpenbot}</a>
+              </div>
+              <p class="ns-note">
+                {compareLinks.slice(0, 5).map((l, j) => (
+                  <span>
+                    {j > 0 ? ' · ' : ''}
+                    <a href={l.href}>{labelOf(l, lang)}</a>
+                  </span>
+                ))}
+              </p>
             </div>
-            <h3>{C[lang].compare.pickTitle}</h3>
-            <ul>
-              {C[lang].compare.pick.map((line: string) => <li>{line}</li>)}
-            </ul>
-            <p class="ns-note">
-              {compareLinks.map((l, j) => (
-                <span>
-                  {j > 0 ? ' · ' : ''}
-                  <a href={l.href}>{l.label}</a>
-                </span>
-              ))}
-            </p>
-            <p class="ns-actions">
-              <a class="ns-btn" href={C[lang].compare.moreIndexHref}>{C[lang].compare.moreIndex}</a>
-              <a class="ns-btn" href={C[lang].compare.moreOpenbotHref}>{C[lang].compare.moreOpenbot}</a>
-            </p>
-          </div>
-        ))}
-      </section>
-
-      <section id="security" class="ns-section">
-        {langs.map((lang) => (
-          <div data-lang-block={lang} hidden={lang === 'en'}>
-            <h2>{C[lang].security.title}</h2>
-            <p class="ns-lede">{C[lang].security.lede}</p>
-            <div class="ns-grid ns-grid-2">
-              {C[lang].security.items.map((item: any, i: number) => (
-                <article class="ns-card">
-                  <h3>{item.title}</h3>
-                  <p>{item.body}</p>
-                  <p class="ns-note">
-                    {(securityItemLinks[i] || []).map((l, j) => (
-                      <span>
-                        {j > 0 ? ' · ' : ''}
-                        <a href={l.href}>{l.label}</a>
-                      </span>
-                    ))}
-                  </p>
-                </article>
-              ))}
-            </div>
-            <p class="ns-actions">
-              <a class="ns-btn" href={C[lang].security.moreHref}>{C[lang].security.more}</a>
-            </p>
-            <p class="ns-note">
-              {securityLinks.map((l, j) => (
-                <span>
-                  {j > 0 ? ' · ' : ''}
-                  <a href={l.href}>{l.label}</a>
-                </span>
-              ))}
-            </p>
-          </div>
-        ))}
+          ))}
+        </div>
       </section>
 
       <section id="faq" class="ns-section">
-        {langs.map((lang) => (
-          <div data-lang-block={lang} hidden={lang === 'en'}>
-            <h2>{C[lang].faq.title}</h2>
-            <div class="ns-faq-list">
-              {C[lang].faq.items.slice(0, 5).map((item: any, i: number) => (
-                <details class="ns-faq">
-                  <summary>{item.q}</summary>
-                  <div class="ns-faq-body">
-                    <p>{item.a}</p>
-                    <p class="ns-note">
-                      {(faqLinks[i] || []).map((l, j) => (
-                        <span>
-                          {j > 0 ? ' · ' : ''}
-                          <a href={l.href}>{l.label}</a>
-                        </span>
-                      ))}
-                    </p>
-                  </div>
-                </details>
-              ))}
+        <div class="ns-wrap">
+          {langs.map((lang) => (
+            <div data-lang-block={lang} hidden={lang === 'en'}>
+              <div class="ns-section-title ns-reveal">
+                <div>
+                  <h2>{C[lang].faq.title}</h2>
+                </div>
+              </div>
+              <div class="ns-faq-list">
+                {C[lang].faq.items.slice(0, 5).map((item: any, i: number) => (
+                  <details class="ns-faq">
+                    <summary>{item.q}</summary>
+                    <div class="ns-faq-body">
+                      <p>{item.a}</p>
+                      <p class="ns-note">
+                        {(faqLinks[i] || []).map((l, j) => (
+                          <span>
+                            {j > 0 ? ' · ' : ''}
+                            <a href={l.href}>{labelOf(l, lang)}</a>
+                          </span>
+                        ))}
+                      </p>
+                    </div>
+                  </details>
+                ))}
+              </div>
+              <div class="ns-actions">
+                <a class="ns-btn" href={C[lang].faq.moreHref}>{C[lang].faq.more}</a>
+              </div>
             </div>
-            <p class="ns-actions">
-              <a class="ns-btn" href={C[lang].faq.moreHref}>{C[lang].faq.more}</a>
-            </p>
-          </div>
-        ))}
+          ))}
+        </div>
       </section>
 
       <section id="evidence" class="ns-section">
-        {langs.map((lang) => (
-          <details class="ns-evidence" data-lang-block={lang} hidden={lang === 'en'}>
-            <summary>{C[lang].evidence.title}</summary>
-            <div class="ns-evidence-body">
-              <p class="ns-note">{C[lang].evidence.lede}</p>
-              <p class="ns-note">{C[lang].evidence.note}</p>
-              <p class="ns-note">{C[lang].evidence.tenantNote}</p>
-              {evidenceGroups.map((group) => (
-                <div class="ns-evidence-group">
-                  <h3>{lang === 'zh' ? group.zh : group.en}</h3>
-                  <ul class="ns-srclist">
-                    {group.items.map((l) => (
-                      <li><a href={l.href}>{l.label}</a></li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
-            </div>
-          </details>
-        ))}
+        <div class="ns-wrap">
+          {langs.map((lang) => (
+            <details class="ns-evidence" data-lang-block={lang} hidden={lang === 'en'}>
+              <summary>{C[lang].evidence.title}</summary>
+              <div class="ns-evidence-body">
+                <p class="ns-note">{C[lang].evidence.lede}</p>
+                <p class="ns-note">{C[lang].evidence.note}</p>
+                <p class="ns-note">{C[lang].evidence.tenantNote}</p>
+                {evidenceGroups.map((group) => (
+                  <div class="ns-evidence-group">
+                    <h3>{lang === 'zh' ? group.zh : group.en}</h3>
+                    <ul class="ns-srclist">
+                      {group.items.map((l) => (
+                        <li><a href={l.href}>{labelOf(l, lang)}</a></li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+              </div>
+            </details>
+          ))}
+        </div>
       </section>
     </main>
 

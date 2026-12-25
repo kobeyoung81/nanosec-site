@@ -35,7 +35,7 @@
 3. 字体：中文用系统字体；英文/数字配 Inter 或 IBM Plex Sans（OFL）；等宽 JetBrains Mono / IBM Plex Mono；中文标题可选得意黑（OFL）。
 4. 图标 Lucide / Tabler（MIT）内联 SVG；渠道图标 Simple Icons（CC0）；插画自绘 SVG。
 5. 截图重拍 2020 宽，深浅各一套，加窗口框。
-6. 动效只用 CSS `@keyframes`，尊重 `prefers-reduced-motion`。
+6. 动效只用 CSS `@keyframes`，**常开**（2026-12-25 站点负责人拍板，覆盖本文早先「尊重 `prefers-reduced-motion`」的意见；实现以 `site-style` 与 `design/README.md` 为准）。
 7. 守住 Chrome 103：不用 `:has()`、`color-mix()`、区间媒体查询、容器查询、popover。
 
 ## 4. 样稿自测

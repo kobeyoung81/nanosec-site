@@ -1,0 +1,87 @@
+/* 设计变量（视觉基座，2026-12-25 起）：浅灰底 #f6f8fc、白色卡片、品牌蓝 #155dfc → 紫 #7c5cff 渐变。
+   字体自托管（OFL）：Inter（英文与数字）、JetBrains Mono（等宽）；中文走系统字体。 */
+
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url('/assets/fonts/inter-latin-var.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304,
+    U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('/assets/fonts/jetbrains-mono-latin-var.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304,
+    U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* Tailwind v4 主题：颜色用十六进制（不用 oklch / color-mix），Chrome 103 能直接解析。 */
+@theme {
+  --color-*: initial;
+  --font-*: initial;
+  --radius-*: initial;
+  --shadow-*: initial;
+  --ease-*: initial;
+  --animate-*: initial;
+  --blur-*: initial;
+  --perspective-*: initial;
+  --aspect-*: initial;
+
+  --color-brand: #155dfc;
+  --color-brand-2: #7c5cff;
+  --color-ink: #0f172a;
+  --color-mute: #5b6577;
+  --color-line: #e3e8f2;
+  --color-surface: #f6f8fc;
+  --color-card: #ffffff;
+  --color-ok: #16a34a;
+  --color-warn: #d97706;
+  --color-soft: #f1f5f9;
+  --color-tint: #e8efff;
+
+  --font-sans: 'Inter', -apple-system, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei',
+    'Noto Sans SC', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas,
+    'Noto Sans Mono CJK SC', monospace;
+
+  --radius-card: 16px;
+  --radius-sm: 12px;
+  --radius-pill: 999px;
+
+  --shadow-card: 0 12px 32px rgba(21, 93, 252, 0.1);
+  --shadow-frame: 0 20px 50px rgba(15, 23, 42, 0.16);
+  --shadow-scene: 0 30px 70px rgba(15, 23, 42, 0.14);
+  --shadow-btn: 0 8px 20px rgba(21, 93, 252, 0.28);
+}
+
+/* 旧组件沿用的变量名（landing.css / site.css 的 .ns-* 类）。 */
+:root {
+  color-scheme: light;
+  --bg: #f6f8fc;
+  --bg-soft: #eef2f9;
+  --card: #ffffff;
+  --text: #0f172a;
+  --muted: #5b6577;
+  --border: #e3e8f2;
+  --accent: #155dfc;
+  --accent-strong: #0d47d9;
+  --accent-ink: #ffffff;
+  --accent-2: #7c5cff;
+  --code-bg: #0f172a;
+  --code-fg: #e2e8f0;
+  --focus: #155dfc;
+  --radius: 16px;
+  --max: 72.5rem;
+  --top-h: 4rem;
+  --shadow: 0 12px 32px rgba(21, 93, 252, 0.1);
+  --font-sans: 'Inter', -apple-system, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei',
+    'Noto Sans SC', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas,
+    'Noto Sans Mono CJK SC', monospace;
+}

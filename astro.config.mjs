@@ -1,6 +1,7 @@
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 import sitemap from '@astrojs/sitemap';
+import tailwindcss from '@tailwindcss/vite';
 import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -33,9 +34,13 @@ function legacyCss() {
 
 export default defineConfig({
   site: 'https://nanosec.dev',
+  // 预览通道用 `/preview/<分支>/` 作为子路径构建；正式站仍是根路径。
+  base: process.env.PREVIEW_BASE || '/',
   vite: {
+    plugins: [tailwindcss()],
     build: {
-      // 旧浏览器基线：Chrome 103（不再把 min-width 改写成 width>= 等范围语法）。
+      // 旧浏览器基线：Chrome 103（四件套之一：target 与 cssTarget 都设 chrome103）。
+      target: ['chrome103'],
       cssTarget: ['chrome103'],
     },
   },
@@ -65,6 +70,7 @@ export default defineConfig({
       ],
       components: {
         Head: './src/components/Head.astro',
+        ThemeProvider: './src/components/ThemeProvider.astro',
         Header: './src/components/Header.astro',
         PageFrame: './src/components/PageFrame.astro',
         MobileMenuToggle: './src/components/MobileMenuToggle.astro',

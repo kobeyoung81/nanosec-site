@@ -1,5 +1,43 @@
 /* NanoSec 站点样式：在 Starlight 主题变量之上加一组官网/文档共用组件。 */
 
+/* 全站视觉基座（2026-12-25 起）：浅灰底 #f6f8fc、白色卡片、品牌蓝 #155dfc → 紫 #7c5cff。
+   字体与 tokens.css 同源（Inter + JetBrains Mono 自托管，OFL）。 */
+:root:root,
+:root[data-theme='light'] {
+  --sl-font: 'Inter', -apple-system, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei',
+    'Noto Sans SC', system-ui, sans-serif;
+  --sl-font-system: var(--sl-font);
+  --sl-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --sl-color-accent-low: #dbe6ff;
+  --sl-color-accent: #155dfc;
+  --sl-color-accent-high: #0d47d9;
+  --sl-color-text-accent: #155dfc;
+  --sl-color-text-invert: #ffffff;
+  --sl-color-white: #0f172a;
+  --sl-color-gray-1: #0f172a;
+  --sl-color-gray-2: #334155;
+  --sl-color-gray-3: #5b6577;
+  --sl-color-gray-4: #94a3b8;
+  --sl-color-gray-5: #e3e8f2;
+  --sl-color-gray-6: #f1f5f9;
+  --sl-color-gray-7: #f6f8fc;
+  --sl-color-black: #ffffff;
+  --sl-color-bg: #f6f8fc;
+  --sl-color-bg-nav: #ffffff;
+  --sl-color-bg-sidebar: #ffffff;
+  --sl-color-bg-inline-code: #eef2f9;
+  --sl-color-bg-accent: #155dfc;
+  --sl-color-hairline: #e3e8f2;
+  --sl-color-hairline-light: #e3e8f2;
+  --sl-color-hairline-shade: #e3e8f2;
+  --sl-color-text: #0f172a;
+}
+
+/* 文档页顶部导航与内容卡片用企业蓝视觉基座。 */
+.ns-page-title {
+  letter-spacing: -0.01em;
+}
+
 :root:root {
   /* 44px：手机/平板触控目标的最小边长（Starlight 的 :root 声明在后面，需更高优先级覆盖）。 */
   --sl-menu-button-size: 2.75rem;

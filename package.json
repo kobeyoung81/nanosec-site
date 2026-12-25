@@ -16,5 +16,11 @@
     "@astrojs/sitemap": "^3.7.0",
     "@astrojs/starlight": "^0.43.4",
     "astro": "^7.5.3"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "postcss": "^8.5.35",
+    "postcss-media-minmax": "^5.0.0",
+    "tailwindcss": "^4.3.5"
   }
 }
