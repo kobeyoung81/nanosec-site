@@ -273,7 +273,7 @@ export const channels: Channel[] = [
       ),
       p(
         '不随 compose 栈部署，需要带域名的 HTTPS 源；网关的「五个渠道开箱」不含小程序。',
-        'Not part of the compose stack; needs an HTTPS origin with a registered domain; the gateway README lists five channels out of the box, without the Mini Program.',
+        'Not part of the compose stack; needs an HTTPS origin with a registered domain; the gateway guide lists five channels out of the box, without the Mini Program.',
         [
           src('nanoui/README.md', 6, 7),
           src('nanoui/README.md', 24, 24),

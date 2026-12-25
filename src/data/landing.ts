@@ -415,7 +415,7 @@ export const landingCopy: Record<Lang, any> = {
       kicker: '04',
       title: '三条命令，装进机房',
       formsList: [
-        { name: '单机 Compose', desc: '一条命令起 10 个服务，适合试用与小团队' },
+        { name: '单机 Compose', desc: '一条命令起 9 个常驻服务（另有 2 个一次性初始化容器），适合试用与小团队' },
         { name: 'Docker Swarm', desc: '多节点、容器可迁移，适合一个机房内几台机器' },
         { name: 'Kubernetes', desc: '按档位限配额，接入现有运维体系' },
       ],
@@ -774,7 +774,7 @@ export const landingCopy: Record<Lang, any> = {
       kicker: '04',
       title: 'Three commands, into your own machine room',
       formsList: [
-        { name: 'Single-node Compose', desc: 'Ten services in one command, for trials and small teams' },
+        { name: 'Single-node Compose', desc: 'Nine long-running services in one command (plus two one-shot init containers), for trials and small teams' },
         { name: 'Docker Swarm', desc: 'Multiple nodes with movable containers, for a few machines in one room' },
         { name: 'Kubernetes', desc: 'Tiered quotas, fitting your existing operations stack' },
       ],

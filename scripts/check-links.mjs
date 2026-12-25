@@ -368,6 +368,15 @@ if (!homeText.includes('containers have tiered quotas and storage has a per-user
   fail('首页英文能力卡应区分容器档位配额与存储按用户上限（B-1）');
 }
 if (!homeText.includes('十个服务')) fail('首页缺少「十个服务」口径');
+if (/一条命令起\s*10\s*个服务|Ten services in one command/.test(homeText)) {
+  fail('首页部署形态不应写「一条命令起 10 个服务」（up 起 9 个常驻 + 2 个一次性，nanosec 在 agent profile）（B-1）');
+}
+if (!homeText.includes('9 个常驻服务') || !homeText.includes('Nine long-running services')) {
+  fail('首页部署形态应写「9 个常驻服务（另有 2 个一次性初始化容器）」（B-1）');
+}
+if (homeText.includes('nanoadmin 实现') || !homeText.includes('nanoadmin 镜像')) {
+  fail('首页证据区的服务 Dockerfile 证据应使用镜像业务标签（N-2）');
+}
 for (const service of [
   'nanoadmin',
   'nanoagent',

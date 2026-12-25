@@ -72,5 +72,8 @@ export function sourceLabel(path: string): { zh: string; en: string } {
   const known = SOURCE_LABELS[path];
   if (known) return known;
   const head = path.split('/')[0] || 'repository';
+  if (path.endsWith('/Dockerfile')) {
+    return { zh: `${head} 镜像`, en: `${head} image` };
+  }
   return { zh: `${head} 实现`, en: `${head} source` };
 }

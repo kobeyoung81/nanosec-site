@@ -325,8 +325,8 @@ docker compose build nanosec`,
           },
           {
             text: {
-              zh: '发布状态：尚无正式 release；仓库里的 tag 全部是 -rc 预发布，CHANGELOG 的 [Unreleased] 也没有条目。',
-              en: 'Release status: there is no stable release yet; every tag is a -rc pre-release and CHANGELOG’s [Unreleased] is empty.',
+              zh: '发布状态：尚无正式 release；仓库里的 tag 全部是 -rc 预发布，变更记录的 [Unreleased] 也没有条目。',
+              en: 'Release status: there is no stable release yet; every tag is a -rc pre-release and the changelog’s [Unreleased] is empty.',
             },
             links: [src('CHANGELOG.md', 10, 23)],
           },
