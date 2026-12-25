@@ -16,6 +16,7 @@ export const navItems: { href: string; zh: string; en: string }[] = [
   { href: '#product', zh: '产品', en: 'Product' },
   { href: '#orchestration', zh: '编排', en: 'Orchestration' },
   { href: '/channels/', zh: '渠道', en: 'Channels' },
+  { href: '/guides/', zh: '指南', en: 'Guides' },
   { href: '#deploy', zh: '部署', en: 'Deploy' },
   { href: '/compare/', zh: '对比', en: 'Compare' },
   { href: '/faq/', zh: 'FAQ', en: 'FAQ' },
@@ -327,6 +328,8 @@ export const landingCopy: Record<Lang, any> = {
       lede: '六条渠道进同一个人、同一份历史。',
       more: '每条渠道怎么接、能干什么、限制',
       moreHref: '/channels/',
+      guide: '指南：在企业微信里接入 NanoSec',
+      guideHref: '/guides/wecom/',
       items: [
         { name: '网页对话', note: '控制台里的对话入口' },
         { name: '企业微信', note: '企业微信渠道' },
@@ -355,6 +358,8 @@ export const landingCopy: Record<Lang, any> = {
       fullHref: '/docs/quickstart/',
       forms: '三种部署形态',
       formsHref: '/deploy/',
+      guide: '指南：升级、备份与回滚',
+      guideHref: '/guides/upgrade-backup-rollback/',
       portsSummary: '端口表：14403 对外，其余只映射到 127.0.0.1',
       portsHead: ['端口', '服务', '监听'],
       ports: [
@@ -470,6 +475,7 @@ export const landingCopy: Record<Lang, any> = {
     },
     footer: {
       channels: '渠道',
+      guides: '指南',
       compare: '对比',
       compareOpenbot: '对比 OpenBot',
       faq: 'FAQ',
@@ -605,6 +611,8 @@ export const landingCopy: Record<Lang, any> = {
       lede: 'Six channels reach the same person and the same history.',
       more: 'How to connect each channel, what it does and its limits',
       moreHref: '/channels/',
+      guide: 'Guide: connect NanoSec to WeCom',
+      guideHref: '/guides/wecom/',
       items: [
         { name: 'Web chat', note: 'Chat inside the console' },
         { name: 'WeCom', note: 'WeCom channel' },
@@ -633,6 +641,8 @@ export const landingCopy: Record<Lang, any> = {
       fullHref: '/docs/quickstart/',
       forms: 'Three deployment forms',
       formsHref: '/deploy/',
+      guide: 'Guide: upgrade, backup and rollback',
+      guideHref: '/guides/upgrade-backup-rollback/',
       portsSummary: 'Ports: 14403 is public; the rest bind to 127.0.0.1',
       portsHead: ['Port', 'Service', 'Listen'],
       ports: [
@@ -748,6 +758,7 @@ export const landingCopy: Record<Lang, any> = {
     },
     footer: {
       channels: 'Channels',
+      guides: 'Guides',
       compare: 'Compare',
       compareOpenbot: 'Compare OpenBot',
       faq: 'FAQ',

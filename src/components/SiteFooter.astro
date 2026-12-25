@@ -5,6 +5,7 @@ import { landingCopy } from '../data/landing';
 const C = landingCopy;
 const links = [
   { href: '/channels/' },
+  { href: '/guides/' },
   { href: '/compare/' },
   { href: '/compare/openbot/' },
   { href: '/faq/' },
@@ -15,7 +16,7 @@ const links = [
   { href: '/changelog/' },
 ];
 const label = (key: string) => ({ zh: C.zh.footer[key], en: C.en.footer[key] });
-const extra = [label('channels'), label('compare'), label('compareOpenbot'), label('faq'), label('brand'), label('docs'), label('deploy'), label('security'), label('changelog')];
+const extra = [label('channels'), label('guides'), label('compare'), label('compareOpenbot'), label('faq'), label('brand'), label('docs'), label('deploy'), label('security'), label('changelog')];
 ---
 
 <footer class="ns-footer">
